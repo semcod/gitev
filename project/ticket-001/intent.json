@@ -1,0 +1,133 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-001",
+  "summary": "Adopt wellmanifest new-project governance",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-001/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".aider.conf.yml",
+    ".cursor/rules/**",
+    ".gitattributes",
+    ".githooks/**",
+    ".github/copilot-instructions.md",
+    ".github/workflows/new-project-branch-hygiene.yml",
+    ".github/workflows/new-project-governance.yml",
+    ".gitignore",
+    ".governance/**",
+    ".subactor/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "project.bat",
+    "project.sh",
+    "project/**",
+    "scripts/install-agent-hosts.sh",
+    "scripts/runtime.sh",
+    "wellmanifest_governance.py",
+    "worktree-guard.yaml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "2fce8e06ecc24305de1934c0869b172aa86976f1",
+    "targetBranch": "main",
+    "outcome": "Adopt wellmanifest/new-project v0.20.176 governance pack, Git hooks, and wellman baseline requirements for semcod/gitev.",
+    "nonGoals": [
+      "Do not modify gitev, uriops, or wellmanifest/refactoring application code or tests.",
+      "Do not modify root VERSION or create integration-owned docs/README.md in this governance ticket."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 30,
+    "standardAdoption": {
+      "sourceRepository": "wellmanifest/new-project",
+      "fromRevision": null,
+      "toRevision": "fbb3607dee7f8048f9b960e6d38a3d64dfb49949"
+    },
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Install immutable wellmanifest/new-project v0.20.176 managed governance files, hooks, and wellman baseline standard requirements on ticket-001.",
+      "components": [
+        {
+          "name": "governance-pack",
+          "paths": [
+            ".governance/**",
+            ".githooks/**",
+            ".github/**",
+            ".subactor/**",
+            "project/**",
+            "scripts/install-agent-hosts.sh",
+            "scripts/runtime.sh"
+          ]
+        },
+        {
+          "name": "agent-host-files",
+          "paths": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            "GEMINI.md",
+            ".aider.conf.yml",
+            ".cursor/rules/**",
+            ".gitattributes",
+            ".gitignore",
+            "TODO.md",
+            "project.sh",
+            "project.bat",
+            "wellmanifest_governance.py",
+            "worktree-guard.yaml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-001 branch before merge; main stays untouched at acceptedBaseSha."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./scripts/install-agent-hosts.sh"
+        ],
+        "evidence": "core.hooksPath=.githooks active and pre-commit/commit-msg/pre-push pass with lease fencing"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base main"
+        ],
+        "evidence": "GOV-PASS (0 errors)"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "wellman check --json"
+        ],
+        "evidence": "Baseline standard requirements registered; remaining GOV-DOCS-MISSING and GOV-LOGS-MISSING tracked in TODO.md for post-merge integration/governance follow-up"
+      }
+    ]
+  }
+}

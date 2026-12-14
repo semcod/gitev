@@ -20,3 +20,11 @@ reports/
 registry/
 registry-preview/
 qualification-preview6/
+
+# Repository-local worktrees and operational state
+/.subactor/leases/
+/.subactor/sessions/
+/.subactor/recovery/
+/.subactor/receipts/
+/.subactor/cache/
+/.subactor/snapshots/
