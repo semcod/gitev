@@ -1,0 +1,514 @@
+[
+  {
+    "id": "observe.scan",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "observe.inventory",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "observe.fingerprint",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "observe.dependency_graph",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "observe.baseline",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "observe.trace",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "observe.profile",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "observe.coverage",
+    "family": "observe",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "design.partition",
+    "family": "design",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "design.propose_extraction",
+    "family": "design",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "design.compare_architecture",
+    "family": "design",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "design.plan_migration",
+    "family": "design",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.rename_symbol",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.move_symbol",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.extract_function",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.inline_function",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.extract_class",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.split_module",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.merge_module",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.move_file",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.rename_file",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.extract_package",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.split_repository",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.merge_repository",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.rewrite_import",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.introduce_adapter",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.remove_duplication",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.change_signature",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.encapsulate_field",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "refactor.replace_algorithm",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "repair.diagnose",
+    "family": "repair",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "repair.fix_syntax",
+    "family": "repair",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "repair.fix_import",
+    "family": "repair",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "repair.repair_regression",
+    "family": "repair",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "build.resolve_dependencies",
+    "family": "build",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "build.build_package",
+    "family": "build",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "build.build_container",
+    "family": "build",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.unit",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.integration",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.contract",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.differential",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.property",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.mutation",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.performance",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "test.security",
+    "family": "test",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "release.stage",
+    "family": "release",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "release.publish",
+    "family": "release",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "release.deploy",
+    "family": "release",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "release.readback",
+    "family": "release",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "recovery.snapshot",
+    "family": "recovery",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "recovery.rollback",
+    "family": "recovery",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "recovery.restore",
+    "family": "recovery",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "recovery.replay",
+    "family": "recovery",
+    "effects": [
+      "read"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "registry.discover",
+    "family": "registry",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "registry.qualify",
+    "family": "registry",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "registry.regenerate",
+    "family": "registry",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "registry.retire",
+    "family": "registry",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "registry.rebind",
+    "family": "registry",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "maintenance.update_docs",
+    "family": "maintenance",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "maintenance.update_tests",
+    "family": "maintenance",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "maintenance.update_dependency",
+    "family": "maintenance",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "maintenance.format",
+    "family": "maintenance",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "maintenance.lint",
+    "family": "maintenance",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "id": "maintenance.migrate_schema",
+    "family": "maintenance",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
+  }
+]

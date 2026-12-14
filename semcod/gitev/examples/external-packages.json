@@ -1,0 +1,93 @@
+{
+  "schema": "gitev.external-packages.v1",
+  "candidates": [
+    {
+      "source": "installed",
+      "name": "pytest",
+      "version": "9.0.2",
+      "summary": "pytest: simple powerful testing with Python",
+      "license_expression": "MIT",
+      "license_declared": null,
+      "requires": [
+        "colorama>=0.4; sys_platform == \"win32\"",
+        "exceptiongroup>=1; python_version < \"3.11\"",
+        "iniconfig>=1.0.1",
+        "packaging>=22",
+        "pluggy<2,>=1.5",
+        "pygments>=2.7.2",
+        "tomli>=1; python_version < \"3.11\"",
+        "argcomplete; extra == \"dev\"",
+        "attrs>=19.2; extra == \"dev\"",
+        "hypothesis>=3.56; extra == \"dev\"",
+        "mock; extra == \"dev\"",
+        "requests; extra == \"dev\"",
+        "setuptools; extra == \"dev\"",
+        "xmlschema; extra == \"dev\""
+      ]
+    },
+    {
+      "source": "installed",
+      "name": "pytest-asyncio",
+      "version": "1.3.0",
+      "summary": "Pytest support for asyncio",
+      "license_expression": "Apache-2.0",
+      "license_declared": null,
+      "requires": [
+        "backports-asyncio-runner<2,>=1.1; python_version < \"3.11\"",
+        "pytest<10,>=8.2",
+        "typing-extensions>=4.12; python_version < \"3.13\"",
+        "sphinx>=5.3; extra == \"docs\"",
+        "sphinx-rtd-theme>=1; extra == \"docs\"",
+        "coverage>=6.2; extra == \"testing\"",
+        "hypothesis>=5.7.1; extra == \"testing\""
+      ]
+    },
+    {
+      "source": "installed",
+      "name": "pytest-cov",
+      "version": "7.0.0",
+      "summary": "Pytest plugin for measuring coverage.",
+      "license_expression": "MIT",
+      "license_declared": null,
+      "requires": [
+        "coverage[toml]>=7.10.6",
+        "pluggy>=1.2",
+        "pytest>=7",
+        "process-tests; extra == 'testing'",
+        "pytest-xdist; extra == 'testing'",
+        "virtualenv; extra == 'testing'"
+      ]
+    },
+    {
+      "source": "installed",
+      "name": "pytest-json-report",
+      "version": "1.5.0",
+      "summary": "A pytest plugin to report test results as JSON files",
+      "license_expression": null,
+      "license_declared": "MIT",
+      "requires": [
+        "pytest (>=3.8.0)",
+        "pytest-metadata"
+      ]
+    },
+    {
+      "source": "installed",
+      "name": "pytest-metadata",
+      "version": "3.1.1",
+      "summary": "pytest plugin for test session metadata",
+      "license_expression": "MPL-2.0",
+      "license_declared": null,
+      "requires": [
+        "pytest>=7.0.0",
+        "black>=22.1.0; extra == 'test'",
+        "flake8>=4.0.1; extra == 'test'",
+        "pre-commit>=2.17.0; extra == 'test'",
+        "tox>=3.24.5; extra == 'test'"
+      ]
+    }
+  ],
+  "license_verified": false,
+  "vulnerability_verified": false,
+  "execution_authorized": false,
+  "publication_authorized": false
+}

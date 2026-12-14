@@ -1,0 +1,74 @@
+{
+  "schema": "wellmanifest.refactoring/plan/v1",
+  "steps": [
+    {
+      "id": "scan",
+      "operation": "observe.scan",
+      "after": [],
+      "execution_authorized": false
+    },
+    {
+      "id": "graph",
+      "operation": "observe.dependency_graph",
+      "after": [
+        "scan"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "id": "baseline",
+      "operation": "observe.baseline",
+      "after": [
+        "scan"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "id": "design",
+      "operation": "design.plan_migration",
+      "after": [
+        "graph",
+        "baseline"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "id": "extract",
+      "operation": "refactor.extract_function",
+      "after": [
+        "design"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "id": "imports",
+      "operation": "refactor.rewrite_import",
+      "after": [
+        "extract"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "id": "tests",
+      "operation": "test.differential",
+      "after": [
+        "imports"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "id": "refresh",
+      "operation": "registry.regenerate",
+      "after": [
+        "tests"
+      ],
+      "execution_authorized": false
+    }
+  ],
+  "execution_authorized": false,
+  "name": "ExtractParser",
+  "version": 1,
+  "scope": "scope://github.com/semcod/gitev",
+  "registry_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_sha256": "c262abb3932f5a09f9d01b77675911b5cd041fe63a288b560ec7acbf2d961ee7"
+}

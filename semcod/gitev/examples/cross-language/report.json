@@ -1,0 +1,53 @@
+{
+  "schema": "gitev.cross-language.v1",
+  "contract_sha256": "fae67958d6584abb6ed073733dee9fa7f8d1ca41bf90e9c5d94f4e16a6d55fa0",
+  "suite_sha256": "0b24f7b6a122db6acfae60c528e80aac3eeb039cca06596b9f06527f5728987e",
+  "cases": [
+    {
+      "id": "negative",
+      "left": {
+        "status": "ok",
+        "sha256": "cf3bae39dd692048a8bf961182e6a34dfd323eeb0748e162eaf055107f1cb873",
+        "elapsed_ms": 762.089
+      },
+      "right": {
+        "status": "ok",
+        "sha256": "cf3bae39dd692048a8bf961182e6a34dfd323eeb0748e162eaf055107f1cb873",
+        "elapsed_ms": 35.704
+      },
+      "status": "match"
+    },
+    {
+      "id": "zero",
+      "left": {
+        "status": "ok",
+        "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "elapsed_ms": 665.548
+      },
+      "right": {
+        "status": "ok",
+        "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "elapsed_ms": 27.757
+      },
+      "status": "match"
+    },
+    {
+      "id": "positive",
+      "left": {
+        "status": "ok",
+        "sha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "elapsed_ms": 699.318
+      },
+      "right": {
+        "status": "ok",
+        "sha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "elapsed_ms": 27.303
+      },
+      "status": "match"
+    }
+  ],
+  "observed_match": true,
+  "behavioral_verified": false,
+  "execution_authorized": false,
+  "publication_authorized": false
+}

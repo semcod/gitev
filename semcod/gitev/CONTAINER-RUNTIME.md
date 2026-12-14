@@ -1,0 +1,3 @@
+# Container runtime v0.76 (preview)
+
+Use `gitev-container-probe --engine docker` or `--engine podman` to check CLI and engine readiness. Both qualification CLIs accept `--engine`. Default remains Docker. The native runner names each container and attempts forced removal on timeout; failed cleanup raises an explicit error. Existing injected test runners retain their original contract. Use trusted digest-pinned images and independent test suites. No native engine was available in the development environment. Podman compatibility is not verified. This is not a security boundary for hostile code. No publication authority is granted.

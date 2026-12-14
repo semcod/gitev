@@ -1,0 +1,2 @@
+# Offline autonomy benchmark
+Run `gitev-autonomy-benchmark`. Synthetic import tasks use actual recipe mining and AST rewrite. Training and holdout symbols differ from evaluation symbols; module mappings overlap intentionally. Cold has one predefined mapping; learned has two. Offline autonomous is a control identical to learned, not a full agent. Exact text checks only. Timing excludes learning and is not an end-to-end speed comparison. No LLM, Docker, URTLog or human baseline measured. No publication authority.

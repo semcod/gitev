@@ -1,0 +1,2 @@
+# Runtime preview
+Run scripts/install.sh, activate .venv, then gitev init --root ROOT --source SOURCE --target TARGET --state STATE. State must be outside root. Use gitev doctor/discover/status/start --config STATE/runtime.json. Start currently reports readiness only. Existing refactor command remains assessment-only. No production authorization. Installer not tested; native engines not qualified.

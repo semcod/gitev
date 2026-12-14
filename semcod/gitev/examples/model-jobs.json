@@ -1,0 +1,1 @@
+[{"id":"decision-1","model":"d1:3b","required_mib":4096},{"id":"generate-1","model":"qwen3:4b","required_mib":6144}]

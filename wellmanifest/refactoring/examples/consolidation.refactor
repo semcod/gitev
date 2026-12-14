@@ -1,0 +1,11 @@
+REFACTOR Consolidate
+VERSION 2
+SCOPE scope://github.com/org/a
+REGISTRY aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+STEP s1 observe.baseline WITH '{"project": "org/a"}'
+STEP s2 test.contract WITH '{"project": "org/a", "contract_ref": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}' AFTER s1
+STEP s3 refactor.remove_duplication WITH '{"source": "org/a/core.py", "target": "org/b/core.py", "symbol": "calculate", "target_symbol": "increment", "evidence_ref": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}' AFTER s2
+STEP s4 registry.regenerate WITH '{"project": "org/a"}' AFTER s3
+STEP s5 registry.regenerate WITH '{"project": "org/b"}' AFTER s4
+STEP s6 test.differential WITH '{"project": "org/a", "baseline_ref": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}' AFTER s5
+END

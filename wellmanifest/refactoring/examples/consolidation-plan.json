@@ -1,0 +1,81 @@
+{
+  "schema": "wellmanifest.refactoring/plan/v1",
+  "steps": [
+    {
+      "id": "s1",
+      "operation": "observe.baseline",
+      "after": [],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "org/a"
+      }
+    },
+    {
+      "id": "s2",
+      "operation": "test.contract",
+      "after": [
+        "s1"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "org/a",
+        "contract_ref": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "s3",
+      "operation": "refactor.remove_duplication",
+      "after": [
+        "s2"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "source": "org/a/core.py",
+        "target": "org/b/core.py",
+        "symbol": "calculate",
+        "target_symbol": "increment",
+        "evidence_ref": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "s4",
+      "operation": "registry.regenerate",
+      "after": [
+        "s3"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "org/a"
+      }
+    },
+    {
+      "id": "s5",
+      "operation": "registry.regenerate",
+      "after": [
+        "s4"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "org/b"
+      }
+    },
+    {
+      "id": "s6",
+      "operation": "test.differential",
+      "after": [
+        "s5"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "org/a",
+        "baseline_ref": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "name": "Consolidate",
+  "version": 2,
+  "scope": "scope://github.com/org/a",
+  "registry_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_sha256": "164cec51c4df3e6626c29b7852c1e08d1e4e7cd7416e2cc821b5633286dc3602"
+}

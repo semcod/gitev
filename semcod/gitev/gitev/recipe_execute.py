@@ -1,0 +1,165 @@
+"""Bounded local DSL execution on disposable copies, never publication."""
+import argparse
+import ast
+import hashlib
+import json
+from pathlib import Path
+from . import multi_repo, integration
+from .four_state import inventory
+from .repair_loop import rewrite
+from .live import Events
+from uriops.refresh import refresh
+from uriops.discovery import digest
+from uriops.epoch import validate_epoch
+
+OPS = {'observe.scan','observe.baseline','observe.dependency_graph','design.plan_migration','refactor.extract_function','refactor.rewrite_import','registry.regenerate','test.differential'}
+
+def move(src, dst, name):
+    # Conservative subset: literal/self-contained functions only; no global dependencies.
+    text=src.read_text(); tree=ast.parse(text)
+    nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name==name]
+    if len(nodes)!=1: raise ValueError('unique top-level function required')
+    n=nodes[0]
+    if n.decorator_list or n.returns or n.args.defaults or any(n.args.kw_defaults) or n.args.vararg or n.args.kwarg or any(a.annotation for a in n.args.posonlyargs+n.args.args+n.args.kwonlyargs): raise ValueError('unsupported signature')
+    allowed=(ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.Constant,ast.Name,ast.Load,ast.BinOp,ast.UnaryOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.USub,ast.UAdd)
+    names={a.arg for a in n.args.posonlyargs+n.args.args+n.args.kwonlyargs}
+    if any(not isinstance(x,allowed) or isinstance(x,ast.Name) and x.id not in names for x in ast.walk(n)): raise ValueError('dependency closure not established')
+    if any(isinstance(x,ast.Name) and x.id==name for x in ast.walk(tree)): raise ValueError('source consumer requires explicit migration')
+    old=dst.read_text() if dst.exists() else ''
+    if any(isinstance(x,(ast.Name,ast.arg)) and getattr(x,'id',getattr(x,'arg',None))==name or isinstance(x,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)) and x.name==name or isinstance(x,ast.ImportFrom) or isinstance(x,ast.Import) for x in ast.walk(ast.parse(old))): raise ValueError('target collision or imports')
+    lines=text.splitlines(keepends=True); code=''.join(lines[n.lineno-1:n.end_lineno]); rest=''.join(lines[:n.lineno-1]+lines[n.end_lineno:]); new=old.rstrip()+'\n\n'+code if old.strip() else code
+    ast.parse(rest); ast.parse(new); dst.write_text(new); src.write_text(rest)
+
+def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imports=(), model_repair_file=None, model_port=11434, urt_state=None, urt_principal=None, urt_factory=None, record_replay=False, engine="docker", cancel_check=None, local_policy=None, authorization_check=None):
+    if urt_state is not None and not (urt_principal and urt_principal.strip()): raise ValueError('URTLog principal required')
+    out=Path(out).resolve(); steps=plan['steps']; seen=set()
+    if plan.get('schema')!='wellmanifest.refactoring/plan/v1' or plan.get('version')!=2 or not steps: raise ValueError('typed plan required')
+    for s in steps:
+        if s['operation'] not in OPS or s['id'] in seen or not set(s['after'])<=seen: raise ValueError('unsupported operation or DAG')
+        seen.add(s['id'])
+    if local_policy is None:
+        raise ValueError("local policy required")
+    from .executor_policy import LocalPolicy
+    gate = LocalPolicy(local_policy, plan, projects)
+    if repair_imports or model_repair_file:
+        raise ValueError("implicit repairs denied under local policy")
+    if authorization_check: authorization_check()
+    manifest=multi_repo.prepare(projects,out); base=out/'candidate'; events=Events(out/'events.jsonl','refactor-001'); completed=[]; revision=None; dirty=False
+    recorder = None
+    if record_replay:
+        from .historical_replay import Recorder
+        recorder = Recorder(out)
+    def checkpoint(stage):
+        if recorder is not None:
+            recorder.capture(stage)
+    def file(value):
+        p=Path(value); key='/'.join(p.parts[:2]); q=base/p
+        if p.is_absolute() or '..' in p.parts or key not in manifest or q.resolve()!=q or q.suffix!='.py' or not q.parent.is_dir(): raise ValueError('invalid candidate path')
+        return q
+    def reg(): return refresh(base,out/'registry')['revision']
+    def verify_epoch():
+        if authorization_check: authorization_check()
+        if gate is None: return
+        for key, entry in manifest.items():
+            if inventory(Path(entry["original"])) != entry["files"] or inventory(out/"baseline"/key) != entry["files"]:
+                raise ValueError("SOURCE_OR_BASELINE_DRIFT")
+        if candidate_inventory() != expected[0]:
+            raise ValueError("CANDIDATE_DRIFT")
+        if not dirty:
+            validate_epoch(json.loads((out/"registry/current.json").read_text()), revision, base)
+    def candidate_inventory():
+        return {key: inventory(base/key) for key in manifest}
+    expected = [candidate_inventory()]
+    def probe():
+        verify_epoch()
+        if cancel_check: cancel_check()
+        events.emit('logs','Integration sensors started')
+        report=integration.run(out,image,suite,roots,runner=runner,engine=engine)
+        verify_epoch()
+        events.emit('logs','Integration suite: '+('PASS' if report['suite_passed'] else 'FAIL'))
+        return report
+    def model_fallback():
+        from .model_repair import repair
+        attempt=repair(out,model_repair_file,probe,port=model_port)
+        result.setdefault("model_attempts",[]).append(attempt)
+    result={'status':'blocked','completed':completed,'publication_authorized':False,'execution_authorized':False,'plan_sha256':digest(plan)}
+    try:
+        checkpoint("initial")
+        revision=reg()
+        if revision!=plan['registry_revision']: raise ValueError('STALE_REGISTRY')
+        for s in steps:
+            if cancel_check: cancel_check()
+            if gate is not None:
+                gate.check(s)
+                verify_epoch()
+            op=s['operation']; a=s['arguments']; project=a.get('project')
+            events.emit('policy',s['id']+' START '+op)
+            if project is not None and project not in manifest: raise ValueError('project outside scope')
+            if op=='observe.baseline' or op=='test.differential':
+                if op=='test.differential' and a['baseline_ref']!='urn:sha256:'+digest(manifest[project]['files']): raise ValueError('baseline reference mismatch')
+                if not probe()['suite_passed']:
+                    if op != 'test.differential' or not (repair_imports or model_repair_file): raise RuntimeError('integration evidence failed or unavailable')
+                    from .repair_integration import repair
+                    for mapping in repair_imports:
+                        attempt = repair(out, mapping['source'], mapping['old_module'], mapping['new_module'], probe)
+                        result.setdefault('repair_attempts', []).append(attempt)
+                        if attempt['status'] == 'sandbox_repaired': break
+                    if model_repair_file and not result.get("model_attempts") and not probe()["suite_passed"]: model_fallback()
+                    revision = reg()
+                    if not probe()['suite_passed']: raise RuntimeError('integration evidence failed or unavailable')
+            elif op=='registry.regenerate': revision=reg(); dirty=False
+            elif op.startswith('refactor.'):
+                if dirty: raise ValueError('registry refresh required')
+                if reg()!=revision: raise ValueError('workspace drift')
+                src=file(a['source'])
+                if op=='refactor.extract_function':
+                    dst=file(a['target'])
+                    if src==dst: raise ValueError('same file')
+                    move(src,dst,a['symbol'])
+                else:
+                    text,count=rewrite(src.read_text(),a['old_module'],a['new_module'])
+                    if not count: raise ValueError('no matching import')
+                    src.write_text(text)
+                dirty=True
+                expected[0] = candidate_inventory()
+                events.emit('architecture',s['id']+' '+op,kind='SYMBOL_EXTRACTED' if op.endswith('extract_function') else 'IMPORT_REWRITTEN')
+                # Record intermediate regressions; consumers may be repaired by subsequent steps.
+                probe()
+            elif op=='design.plan_migration' and a['target_project'] not in manifest: raise ValueError('target outside scope')
+            completed.append(s['id'])
+            events.emit('policy',s['id']+' COMPLETE '+op)
+            checkpoint(s['id']+' COMPLETE '+op)
+        if dirty: raise RuntimeError('registry refresh required')
+        final = probe()
+        if not final['suite_passed'] and (repair_imports or model_repair_file):
+            from .repair_integration import repair
+            result['repair_attempts'] = []
+            for mapping in repair_imports:
+                attempt = repair(out, mapping['source'], mapping['old_module'], mapping['new_module'], probe)
+                result['repair_attempts'].append(attempt)
+                if attempt['status'] == 'sandbox_repaired': break
+            if model_repair_file and not result.get("model_attempts") and not probe()["suite_passed"]: model_fallback()
+            revision = reg()
+            final = probe()
+        if not final['suite_passed']: raise RuntimeError('final qualification failed')
+        if cancel_check: cancel_check()
+        verify_epoch()
+        result['status']='sandbox_candidate'; result['registry_revision']=revision
+    except Exception as exc:
+        result['error']=str(exc); multi_repo.rollback(out); result['status']='rolled_back'
+        result['registry_revision']=reg()
+    events.emit('logs','Execution status: '+result['status'])
+    (out/'recipe-execution.json').write_text(json.dumps(result,indent=2))
+    if urt_state is not None:
+        from .learning_receipt import observe_execution
+        receipt = observe_execution(result, urt_state, urt_principal, factory=urt_factory)
+        events.emit('logs','URTLog delivery: '+str(receipt.get('status','unknown')))
+        (out/'learning-receipt.json').write_text(json.dumps(receipt,indent=2))
+    checkpoint(result['status'])
+    return result
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for k in ('plan','projects','out','image','suite','roots'): p.add_argument('--'+k,required=True)
+    p.add_argument('--local-policy',required=True); p.add_argument('--sandbox-only',action='store_true',required=True)
+    p.add_argument('--record-replay',action='store_true'); p.add_argument('--urt-state'); p.add_argument('--urt-principal'); p.add_argument('--model-repair-file'); p.add_argument('--model-port',type=int,default=11434); p.add_argument('--repair-imports'); a=p.parse_args(); load=lambda p:json.loads(Path(p).read_text()); r=execute(load(a.plan),load(a.projects),a.out,a.image,a.suite,load(a.roots),repair_imports=load(a.repair_imports) if a.repair_imports else (),model_repair_file=a.model_repair_file,model_port=a.model_port,urt_state=a.urt_state,urt_principal=a.urt_principal,record_replay=a.record_replay,local_policy=load(a.local_policy) if a.local_policy else None); print(json.dumps(r,indent=2)); return 0 if r['status']=='sandbox_candidate' else 1

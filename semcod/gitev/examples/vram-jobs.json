@@ -1,0 +1,1 @@
+[{"id":"short","model":"example-model","context_tokens":4096},{"id":"long","model":"example-model","context_tokens":8192}]

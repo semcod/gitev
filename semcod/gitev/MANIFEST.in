@@ -1,0 +1,2 @@
+include policies/*.policy
+include goal.yaml VERSION CHANGELOG.md Makefile

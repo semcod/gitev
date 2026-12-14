@@ -1,0 +1,116 @@
+import argparse, ast, collections, itertools, json, os, pathlib, subprocess, urllib.request, re, hashlib, csv, math
+
+def git(repo,*args):
+    return subprocess.check_output(['git','-C',str(repo),*args],stderr=subprocess.PIPE).decode('utf-8','replace')
+
+def symbols(source):
+    try: tree=ast.parse(source)
+    except (SyntaxError, ValueError): return {}
+    result={}
+    def visit(node,prefix=''):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)):
+                name=prefix+child.name
+                if not isinstance(child,ast.ClassDef): result[name]=ast.dump(child,include_attributes=False)
+                visit(child,name+'.')
+            else: visit(child,prefix)
+    visit(tree); return result
+
+def blob(repo,rev,path):
+    try: return git(repo,'show',rev+':'+path)
+    except subprocess.CalledProcessError: return ''
+
+def scan(repo, since=None, all_refs=False, revisions=None, symbol_parser=symbols):
+    args=['log','--no-merges','--reverse','--format=%H%x09%ct%x09%P']
+    if since: args.append('--since='+since)
+    if revisions is not None: args.extend(['--no-walk', *revisions])
+    else: args.append('--all' if all_refs else 'HEAD')
+    for line in git(repo,*args).splitlines():
+        sha,ts,parents=line.split('\t'); parent=parents.split()[0] if parents else None
+        diff=['diff-tree','--root','--no-commit-id','-r','-M','--name-status','-z',sha]
+        fields=git(repo,*diff).split('\0'); entities=[]; i=0
+        while i<len(fields)-1:
+            status=fields[i]; old=fields[i+1]; i+=2; path=old
+            if status.startswith(('R','C')): path=fields[i]; i+=1
+            if not path.endswith(('.py','.ts','.tsx','.js','.rs','.go','.php','.java','.c','.cpp','.h')): continue
+            entities.append(path)
+            if path.endswith('.py'):
+                before=symbol_parser(blob(repo,parent,old)) if parent else {}; after=symbol_parser(blob(repo,sha,path))
+                entities.extend(path+'::'+s for s in before.keys()|after.keys() if before.get(s)!=after.get(s))
+        yield {'repo':repo.name,'sha':sha,'time':int(ts),'entities':sorted(set(entities))}
+
+def analyze(events):
+    counts=collections.Counter(); months=collections.defaultdict(collections.Counter); pairs=collections.Counter(); sizes=collections.defaultdict(list); total=collections.Counter(); evidence=collections.defaultdict(list)
+    for e in events:
+        import datetime
+        month=datetime.datetime.fromtimestamp(e['time'],datetime.timezone.utc).strftime('%Y-%m'); r=e['repo']; total[r]+=1
+        keys=[r+'/'+x for x in e['entities']]; files=[k for k in keys if '::' not in k]
+        for k in keys: counts[k]+=1; months[k][month]+=1; sizes[k].append(len(files)); evidence[k].append(e['sha'])
+        if len(keys)<=100:
+            for a,b in itertools.combinations(sorted(keys),2):
+                if ('::' in a)==('::' in b): pairs[a,b]+=1
+    edges=[]
+    for (a,b),n in pairs.items():
+        j=n/(counts[a]+counts[b]-n); lift=n*total[a.split('/')[0]]/(counts[a]*counts[b])
+        if n>=3 and j>=.5 and lift>1: edges.append(dict(a=a,b=b,support=n,jaccard=j,lift=lift))
+    rows=[]
+    for k,n in counts.most_common():
+        s=sizes[k]; mid=len(s)//2; escalation=(sum(s[mid:])/len(s[mid:])/(sum(s[:mid])/mid)) if mid else 1
+        rows.append(dict(entity=k,changes=n,active_months=len(months[k]),monthly=dict(months[k]),blast_growth=round(escalation,3),hotspot=n>=5 and len(months[k])>=2,commits=evidence[k]))
+    graph=collections.defaultdict(set)
+    for e in edges: graph[e['a']].add(e['b']); graph[e['b']].add(e['a'])
+    groups=[]; seen=set()
+    for node in sorted(graph):
+        if node in seen: continue
+        todo=[node]; group=set()
+        while todo:
+            x=todo.pop()
+            if x in group: continue
+            group.add(x); todo.extend(graph[x]-group)
+        seen.update(group)
+        groups.append({'entities':sorted(group),'recommendation':'review module boundary; verify dependencies and independent lifecycle'})
+    return dict(commits=sum(total.values()),repositories=dict(total),hotspots=rows,coupling=edges,candidates=groups)
+
+def discover(org):
+    page=1
+    while True:
+        req=urllib.request.Request(f'https://api.github.com/orgs/{org}/repos?per_page=100&page={page}',headers={'Accept':'application/vnd.github+json','User-Agent':'gitev'})
+        if os.getenv('GITHUB_TOKEN'): req.add_header('Authorization','Bearer '+os.environ['GITHUB_TOKEN'])
+        with urllib.request.urlopen(req,timeout=60) as response: data=json.load(response)
+        if not data: break
+        yield from data; page+=1
+
+def main():
+    import sys
+    if sys.argv[1:2] and sys.argv[1] in ('init','doctor','discover','status','start','plan','stop'):
+        from .runtime_launcher import main as runtime_main
+        raise SystemExit(runtime_main(sys.argv[1:]))
+    if sys.argv[1:2] == ["refactor"]:
+        from .refactor_cli import main as refactor_main
+        raise SystemExit(refactor_main(sys.argv[2:]))
+    p=argparse.ArgumentParser(); p.add_argument('--org'); p.add_argument('--repos',type=pathlib.Path,default=pathlib.Path('repos')); p.add_argument('--out',type=pathlib.Path,default=pathlib.Path('report')); p.add_argument('--since'); p.add_argument('--all-refs',action='store_true'); p.add_argument('--no-llm',action='store_true'); p.add_argument('--model',default='d1:3b'); p.add_argument('--ollama-url',default='http://127.0.0.1:11434'); p.add_argument('--decision-limit',type=int,default=30); a=p.parse_args(); a.repos.mkdir(parents=True,exist_ok=True); errors=[]; events=[]
+    if a.org:
+        for r in discover(a.org):
+            if r['fork'] or r['archived']: continue
+            dest=a.repos/r['name']
+            try:
+                if dest.exists(): git(dest,'fetch','--all','--prune'); git(dest,'merge','--ff-only','origin/'+r['default_branch'])
+                else: subprocess.run(['git','clone','--',r['clone_url'],str(dest)],check=True)
+            except (subprocess.CalledProcessError,OSError) as exc: errors.append({'repo':r['name'],'error':str(exc)})
+    for repo in sorted(a.repos.iterdir()):
+        if not (repo/'.git').exists(): continue
+        try: events.extend(scan(repo,a.since,a.all_refs))
+        except (subprocess.CalledProcessError,OSError) as exc: errors.append({'repo':repo.name,'error':str(exc)})
+    result=analyze(events); result['errors']=errors; a.out.mkdir(parents=True,exist_ok=True)
+    (a.out/'report.json').write_text(json.dumps(result,indent=2)); (a.out/'events.jsonl').write_text(''.join(json.dumps(e)+'\n' for e in events))
+    with (a.out/'hotspots.csv').open('w',newline='') as f:
+        w=csv.DictWriter(f,fieldnames=['entity','changes','active_months','blast_growth','hotspot'],extrasaction='ignore'); w.writeheader(); w.writerows(result['hotspots'])
+    if not a.no_llm:
+        from .decision import decide
+        decisions=decide(result,a.model,a.ollama_url,max(0,a.decision_limit))
+        (a.out/'decisions.json').write_text(json.dumps(decisions,indent=2))
+        from .registry import store
+        store(a.out/'hypotheses.sqlite3', decisions)
+        if any(d['status']=='unavailable' for d in decisions): print('Warning: some Ollama decisions unavailable; see decisions.json')
+    print(json.dumps({k:result[k] for k in ('commits','repositories','errors')},indent=2))
+    if errors or not events: raise SystemExit(1)

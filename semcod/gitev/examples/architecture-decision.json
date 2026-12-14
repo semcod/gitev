@@ -1,0 +1,34 @@
+{
+  "report_sha256": "eeefe666fa79703bd14c534c6518e119bf1cfbdeaa3783d906c3b9c147cc95e3",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "scopes": [
+    "scope://github.com/semcod/a"
+  ],
+  "candidates": [
+    {
+      "id": "7147da230a751d5e41e7d13138c0b8e8deb9c59645d439fd1aef20e9351e1728",
+      "entities": [
+        "semcod/a/core.py::a",
+        "semcod/a/core.py::b"
+      ],
+      "metrics": {
+        "internal_edges": 1,
+        "incoming_edges": 0,
+        "outgoing_edges": 1
+      },
+      "algorithms": [
+        "connected",
+        "greedy",
+        "louvain"
+      ],
+      "choice": "0"
+    }
+  ],
+  "options": [
+    "0",
+    "MORE_EVIDENCE",
+    "STOP"
+  ],
+  "toon": "candidates[1]{choice,symbols,internal,incoming,outgoing}:\n  0,2,1,0,1\n",
+  "gbnf": "root ::= \"0\" | \"MORE_EVIDENCE\" | \"STOP\""
+}

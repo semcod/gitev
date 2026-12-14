@@ -1,0 +1,15 @@
+REFACTOR ExtractParser
+VERSION 2
+SCOPE scope://github.com/semcod/project-a
+REGISTRY aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+STEP scan observe.scan WITH '{"project": "semcod/project-a"}'
+STEP graph observe.dependency_graph WITH '{"project": "semcod/project-a"}' AFTER scan
+STEP baseline observe.baseline WITH '{"project": "semcod/project-a"}' AFTER scan
+STEP design design.plan_migration WITH '{"project": "semcod/project-a", "target_project": "semcod/parser"}' AFTER graph,baseline
+STEP extract refactor.extract_function WITH '{"source": "semcod/project-a/core.py", "symbol": "parse", "target": "semcod/parser/core.py"}' AFTER design
+STEP import0 refactor.rewrite_import WITH '{"new_module": "parser.core", "old_module": "project_a.core", "source": "semcod/project-a/client.py"}' AFTER extract
+STEP refresh0 registry.regenerate WITH '{"project": "semcod/parser"}' AFTER import0
+STEP refresh1 registry.regenerate WITH '{"project": "semcod/project-a"}' AFTER refresh0
+STEP differential test.differential WITH '{"baseline_ref": "urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "project": "semcod/project-a"}' AFTER refresh1
+END
+

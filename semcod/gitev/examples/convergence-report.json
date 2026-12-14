@@ -1,0 +1,46 @@
+{
+  "metrics": {
+    "baseline": {
+      "symbols": 3,
+      "repositories": 1,
+      "edges": 2,
+      "cross_edges": 0,
+      "cross_ratio": 0.0,
+      "cyclic_repository_groups": []
+    },
+    "candidate": {
+      "symbols": 3,
+      "repositories": 2,
+      "edges": 2,
+      "cross_edges": 1,
+      "cross_ratio": 0.5,
+      "cyclic_repository_groups": []
+    },
+    "expected": {
+      "symbols": 3,
+      "repositories": 2,
+      "edges": 2,
+      "cross_edges": 1,
+      "cross_ratio": 0.5,
+      "cyclic_repository_groups": []
+    }
+  },
+  "distance_before": {
+    "placement_mismatches": 1,
+    "edge_mismatches": 0
+  },
+  "distance_after": {
+    "placement_mismatches": 0,
+    "edge_mismatches": 0
+  },
+  "improvement": {
+    "placement_mismatches": 1,
+    "edge_mismatches": 0
+  },
+  "direction": "improved",
+  "missing_symbols": [],
+  "added_symbols": [],
+  "behavioral_verified": false,
+  "freshness_verified": false,
+  "execution_authorized": false
+}

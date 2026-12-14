@@ -1,0 +1,7 @@
+REFACTOR ExtractParser
+VERSION 2
+SCOPE scope://github.com/semcod/gitev
+REGISTRY aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+STEP scan observe.scan WITH '{"project":"semcod/gitev"}'
+STEP extract refactor.extract_function WITH '{"source":"semcod/gitev/gitev/core.py","target":"semcod/parser/parser/core.py","symbol":"parse"}' AFTER scan
+END

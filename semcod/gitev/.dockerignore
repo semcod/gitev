@@ -1,0 +1,11 @@
+.git
+.worktrees
+.env
+.venv
+repos
+reports
+report
+dist
+build
+*.egg-info
+**/__pycache__

@@ -1,0 +1,28 @@
+import io
+import json
+import unittest
+from gitev.stream import generate
+class Events:
+    def __init__(self): self.rows=[]
+    def emit(self,p,m,**metadata): self.rows.append((p,m))
+class Backend:
+    def __init__(self,frames): self.frames=frames
+    def open(self,req,timeout):
+        self.request=json.loads(req.data)
+        return io.BytesIO(b''.join(json.dumps(x).encode()+b'\n' for x in self.frames))
+class StreamTests(unittest.TestCase):
+    def test_private_default(self):
+        e=Events(); b=Backend([{'message':{'content':'secret'},'done':False},{'done':True,'eval_count':3}])
+        r=generate('private',e,opener=b)
+        self.assertEqual(r['content'],'secret'); self.assertFalse(r['authorized']); self.assertNotIn('secret',str(e.rows)); self.assertNotIn('private',str(e.rows)); self.assertTrue(b.request['stream'])
+    def test_preview(self):
+        e=Events(); generate('hello',e,show_content=True,opener=Backend([{'message':{'content':'world'},'done':True}]))
+        self.assertIn('hello',str(e.rows)); self.assertIn('world',str(e.rows))
+    def test_incomplete(self):
+        e=Events()
+        with self.assertRaises(ValueError): generate('x',e,opener=Backend([{'message':{'content':'x'}}]))
+        self.assertIn('NOT GRANTED',str(e.rows))
+    def test_backend_error(self):
+        e=Events()
+        with self.assertRaises(ValueError): generate('x',e,opener=Backend([{'error':'secret'}]))
+        self.assertNotIn('secret',str(e.rows))

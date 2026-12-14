@@ -1,0 +1,30 @@
+{
+  "models": {
+    "d1:3b": {
+      "started": 0,
+      "finished": 0,
+      "eval_count": null,
+      "prompt_eval_count": null,
+      "total_duration": null
+    },
+    "qwen3:4b": {
+      "started": 0,
+      "finished": 0,
+      "eval_count": null,
+      "prompt_eval_count": null,
+      "total_duration": null
+    },
+    "qwen3:8b": {
+      "started": 0,
+      "finished": 0,
+      "eval_count": null,
+      "prompt_eval_count": null,
+      "total_duration": null
+    }
+  },
+  "event_counts": {},
+  "overflow": false,
+  "provenance": "local_events_not_authenticated",
+  "llm_avoidance_rate": null,
+  "verified_success_rate": null
+}

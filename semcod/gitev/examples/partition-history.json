@@ -1,0 +1,30 @@
+{
+  "hotspots": [
+    {
+      "entity": "semcod/a/core.py::a",
+      "commits": [
+        "1",
+        "2"
+      ],
+      "changes": 2,
+      "review_candidate": true
+    },
+    {
+      "entity": "semcod/a/core.py::b",
+      "commits": [
+        "1",
+        "2"
+      ],
+      "changes": 2,
+      "review_candidate": true
+    },
+    {
+      "entity": "semcod/a/core.py::c",
+      "commits": [
+        "3"
+      ],
+      "changes": 1,
+      "review_candidate": true
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "snapshot_id": "fixture",
+  "threshold": 0.5,
+  "variants": [
+    {
+      "algorithm": "connected",
+      "candidates": [
+        {
+          "entities": [
+            "semcod/a/core.py::a",
+            "semcod/a/core.py::b"
+          ],
+          "internal_edges": 1,
+          "incoming_edges": 0,
+          "outgoing_edges": 1,
+          "observed_edge_retention": 0.5,
+          "status": "review_hypothesis",
+          "extraction_qualified": false
+        }
+      ],
+      "coverage": 0.6666666666666666,
+      "retention": 0.5
+    },
+    {
+      "algorithm": "scc",
+      "candidates": [],
+      "coverage": 0.0,
+      "retention": null
+    },
+    {
+      "algorithm": "louvain",
+      "candidates": [
+        {
+          "entities": [
+            "semcod/a/core.py::a",
+            "semcod/a/core.py::b"
+          ],
+          "internal_edges": 1,
+          "incoming_edges": 0,
+          "outgoing_edges": 1,
+          "observed_edge_retention": 0.5,
+          "status": "review_hypothesis",
+          "extraction_qualified": false
+        }
+      ],
+      "coverage": 0.6666666666666666,
+      "retention": 0.5
+    },
+    {
+      "algorithm": "greedy",
+      "candidates": [
+        {
+          "entities": [
+            "semcod/a/core.py::a",
+            "semcod/a/core.py::b"
+          ],
+          "internal_edges": 1,
+          "incoming_edges": 0,
+          "outgoing_edges": 1,
+          "observed_edge_retention": 0.5,
+          "status": "review_hypothesis",
+          "extraction_qualified": false
+        }
+      ],
+      "coverage": 0.6666666666666666,
+      "retention": 0.5
+    }
+  ],
+  "pareto": [
+    "connected",
+    "louvain",
+    "greedy"
+  ],
+  "freshness_verified": false,
+  "execution_authorized": false
+}

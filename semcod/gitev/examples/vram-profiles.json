@@ -1,0 +1,1 @@
+{"example-model":{"weight_bytes":2147483648,"layers":32,"kv_heads":8,"key_dim":128,"value_dim":128,"kv_bytes_per_element":2,"max_context":32768}}

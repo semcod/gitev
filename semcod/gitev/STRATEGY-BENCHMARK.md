@@ -1,0 +1,2 @@
+# Comparative benchmark preview
+Run `gitev-strategy-benchmark` offline or add `--ollama --repeats 3` for local model requests. Three synthetic tasks, five strategies, identical input per task. Exact text comparison only; equivalent alternative patches can fail. No generated code is executed. No worktrees, URTLog retrieval or dynamic sensors are integrated into this benchmark yet. Offline model rows are unavailable, not failures. Injected backends are for tests only. Token counts are null when unavailable. No publication authority.

@@ -1,0 +1,437 @@
+[
+  {
+    "title": "Configure source / target / consumer",
+    "detail": "d1:3b | qwen3:4b | qwen3:8b | MOCK models",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::parse"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  },
+  {
+    "title": "Inspect disk",
+    "detail": "Actual multi_repo.prepare and AST snapshots",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::parse"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  },
+  {
+    "title": "Baseline PASS",
+    "detail": "3 assertions passed",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::parse"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  },
+  {
+    "title": "D1 selects extraction (MOCK)",
+    "detail": "Move parse; preserve signature and behavior",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::parse"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  },
+  {
+    "title": "Move parse() on disk",
+    "detail": "Actual writes; observed match only",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [
+      [
+        "-",
+        "semcod/project-a",
+        "core.py::parse"
+      ],
+      [
+        "+",
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "~",
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "~",
+        "semcod/project-a",
+        "core.py"
+      ]
+    ],
+    "moves": [
+      {
+        "source": [
+          "semcod/project-a",
+          "core.py::parse"
+        ],
+        "target": [
+          "semcod/parser",
+          "parser_core.py::parse"
+        ],
+        "status": "OBSERVED_MATCH"
+      }
+    ]
+  },
+  {
+    "title": "Regression FAIL",
+    "detail": "ImportError: cannot import name 'parse' from 'core' (/mnt/data/gitev-demo-v028/session/candidate/semcod/project-a/core.py)",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  },
+  {
+    "title": "Qwen3:4b proposal (MOCK)",
+    "detail": "Typed patch validated for syntax",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  },
+  {
+    "title": "Patch FAIL",
+    "detail": "ModuleNotFoundError: No module named 'missing_module'",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [
+      [
+        "~",
+        "semcod/consumer",
+        "client.py"
+      ]
+    ],
+    "moves": []
+  },
+  {
+    "title": "Rollback completed",
+    "detail": "Actual original candidate bytes restored",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [
+      [
+        "~",
+        "semcod/consumer",
+        "client.py"
+      ]
+    ],
+    "moves": []
+  },
+  {
+    "title": "Deterministic repair",
+    "detail": "Existing AST rewrite applied",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [
+      [
+        "~",
+        "semcod/consumer",
+        "client.py"
+      ]
+    ],
+    "moves": []
+  },
+  {
+    "title": "Integration PASS",
+    "detail": "3 assertions passed",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  },
+  {
+    "title": "Final report",
+    "detail": "Originals unchanged | publication blocked | no native Docker/Ollama",
+    "tree": [
+      [
+        "semcod/consumer",
+        "client.py"
+      ],
+      [
+        "semcod/consumer",
+        "client.py::run"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py"
+      ],
+      [
+        "semcod/parser",
+        "parser_core.py::parse"
+      ],
+      [
+        "semcod/project-a",
+        "core.py"
+      ],
+      [
+        "semcod/project-a",
+        "core.py::connect"
+      ]
+    ],
+    "changes": [],
+    "moves": []
+  }
+]

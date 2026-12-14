@@ -1,0 +1,21 @@
+{"panel": "logs", "trace_id": "ci-real", "message": "PRE-CI registry refresh started", "timestamp": 1797260543.7447689}
+{"panel": "architecture", "trace_id": "ci-real", "message": "CURRENT epoch 409b0093e4bb", "timestamp": 1797260543.9153538}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  semcod/gitev", "timestamp": 1797260543.9153922}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  semcod/uriops", "timestamp": 1797260543.9155517}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  wellmanifest/decision-lifecycle", "timestamp": 1797260543.9155672}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  semcod/gitev -> semcod/uriops", "timestamp": 1797260543.9155746}
+{"panel": "architecture", "trace_id": "ci-real", "message": "TARGET: not supplied", "timestamp": 1797260543.9155805}
+{"panel": "policy", "trace_id": "ci-real", "message": "Registry epoch 409b0093e4bb; execution authority not evaluated", "timestamp": 1797260543.9155867}
+{"panel": "logs", "trace_id": "ci-real", "message": "PRE-CI refresh complete; records=13", "timestamp": 1797260543.9155943}
+{"panel": "models", "trace_id": "ci-real", "message": "D1 / Qwen3: not invoked by this CI observer", "timestamp": 1797260543.9156606}
+{"panel": "logs", "trace_id": "ci-real", "message": "CI tests started", "timestamp": 1797260543.9156685}
+{"panel": "logs", "trace_id": "ci-real", "message": "CI tests exit=0", "timestamp": 1797260546.6173863}
+{"panel": "logs", "trace_id": "ci-real", "message": "POST-CI registry refresh started", "timestamp": 1797260546.6174774}
+{"panel": "architecture", "trace_id": "ci-real", "message": "CURRENT epoch 409b0093e4bb", "timestamp": 1797260546.6645877}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  semcod/gitev", "timestamp": 1797260546.664613}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  semcod/uriops", "timestamp": 1797260546.6646218}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  wellmanifest/decision-lifecycle", "timestamp": 1797260546.6646283}
+{"panel": "architecture", "trace_id": "ci-real", "message": "  semcod/gitev -> semcod/uriops", "timestamp": 1797260546.6646342}
+{"panel": "architecture", "trace_id": "ci-real", "message": "TARGET: not supplied", "timestamp": 1797260546.6646392}
+{"panel": "policy", "trace_id": "ci-real", "message": "Registry epoch 409b0093e4bb; execution authority not evaluated", "timestamp": 1797260546.6646452}
+{"panel": "logs", "trace_id": "ci-real", "message": "POST-CI refresh complete; records=13", "timestamp": 1797260546.6646516}

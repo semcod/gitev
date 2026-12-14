@@ -1,0 +1,21 @@
+REFACTOR ExtractComponent
+VERSION 2
+SCOPE scope://github.com/semcod/a
+REGISTRY aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+STEP s0 observe.scan WITH '{"project": "semcod/a"}'
+STEP s1 observe.baseline WITH '{"project": "semcod/a"}' AFTER s0
+STEP s2 observe.dependency_graph WITH '{"project": "semcod/a"}' AFTER s1
+STEP s3 observe.scan WITH '{"project": "semcod/parser"}' AFTER s2
+STEP s4 observe.baseline WITH '{"project": "semcod/parser"}' AFTER s3
+STEP s5 observe.dependency_graph WITH '{"project": "semcod/parser"}' AFTER s4
+STEP s6 design.plan_migration WITH '{"project": "semcod/a", "target_project": "semcod/parser"}' AFTER s5
+STEP s7 refactor.extract_function WITH '{"source": "semcod/a/core.py", "symbol": "a", "target": "semcod/parser/core.py"}' AFTER s6
+STEP s8 registry.regenerate WITH '{"project": "semcod/a"}' AFTER s7
+STEP s9 registry.regenerate WITH '{"project": "semcod/parser"}' AFTER s8
+STEP s10 refactor.extract_function WITH '{"source": "semcod/a/core.py", "symbol": "b", "target": "semcod/parser/core.py"}' AFTER s9
+STEP s11 registry.regenerate WITH '{"project": "semcod/a"}' AFTER s10
+STEP s12 registry.regenerate WITH '{"project": "semcod/parser"}' AFTER s11
+STEP s13 test.differential WITH '{"baseline_ref": "urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "project": "semcod/a"}' AFTER s12
+STEP s14 test.differential WITH '{"baseline_ref": "urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "project": "semcod/parser"}' AFTER s13
+END
+

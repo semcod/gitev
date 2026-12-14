@@ -1,0 +1,2 @@
+# Self-refactoring v0.91
+Three legacy digest contracts consolidated in gitev/fingerprints.py. Existing module-level digest names and keyword argument names preserved. Cross-package duplication in urt_learning and uriops.discovery intentionally retained to avoid introducing a dependency. Nine reference tests passed. Full regression attempt timed out; no full-suite pass claimed. Changes made directly in extracted workspace, not through DSL executor. No remote changes.

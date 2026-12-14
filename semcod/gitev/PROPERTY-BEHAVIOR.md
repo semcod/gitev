@@ -1,0 +1,3 @@
+# Property-based behavioral testing (preview)
+Install `pip install -e '.[property]'`. Run `gitev-property-check --left a:fn --right b:fn --trusted-local --examples 100 --seed 0`.
+Uses Hypothesis find and shrinking, reusing behavioral_similarity.compare. Only matching signatures with explicit int, bool or str positional parameters are supported. Counterexamples can be passed to gitev-behavior-compare as cases. No difference found is not proof of equivalence. Trusted local code only: no sandbox or timeout. Hypothesis is unavailable in the build environment; native tests are skipped. No automatic promotion.

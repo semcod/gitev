@@ -1,0 +1,160 @@
+{
+  "status": "unresolved",
+  "repositories": [
+    {
+      "path": "wellmanifest/scope",
+      "url": "https://github.com/wellmanifest/scope.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/registry",
+      "url": "https://github.com/wellmanifest/registry.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/policy-dsl",
+      "url": "https://github.com/wellmanifest/policy-dsl.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/new-project",
+      "url": "https://github.com/wellmanifest/new-project.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/worktrees",
+      "url": "https://github.com/wellmanifest/worktrees.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/autonomy",
+      "url": "https://github.com/wellmanifest/autonomy.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/nl-uri-dsl-llm",
+      "url": "https://github.com/wellmanifest/nl-uri-dsl-llm.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/logs",
+      "url": "https://github.com/wellmanifest/logs.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/docs",
+      "url": "https://github.com/wellmanifest/docs.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/report",
+      "url": "https://github.com/wellmanifest/report.git",
+      "revision": null
+    },
+    {
+      "path": "wellmanifest/taskand",
+      "url": "https://github.com/wellmanifest/taskand.git",
+      "revision": null
+    },
+    {
+      "path": "uritime/uribus",
+      "url": "https://github.com/uritime/uribus.git",
+      "revision": null
+    },
+    {
+      "path": "uritime/urtlog",
+      "url": "https://github.com/uritime/urtlog.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/code2llm",
+      "url": "https://github.com/semcod/code2llm.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/prefact",
+      "url": "https://github.com/semcod/prefact.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/reko",
+      "url": "https://github.com/semcod/reko.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/regix",
+      "url": "https://github.com/semcod/regix.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/regres",
+      "url": "https://github.com/semcod/regres.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/vallm",
+      "url": "https://github.com/semcod/vallm.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/algitex",
+      "url": "https://github.com/semcod/algitex.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/archpat",
+      "url": "https://github.com/semcod/archpat.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/skillm",
+      "url": "https://github.com/semcod/skillm.git",
+      "revision": null
+    },
+    {
+      "path": "semcod/goal",
+      "url": "https://github.com/semcod/goal.git",
+      "revision": null
+    },
+    {
+      "path": "autogrammar/testql",
+      "url": "https://github.com/autogrammar/testql.git",
+      "revision": null
+    },
+    {
+      "path": "autogrammar/iterun",
+      "url": "https://github.com/autogrammar/iterun.git",
+      "revision": null
+    },
+    {
+      "path": "autogrammar/intract",
+      "url": "https://github.com/autogrammar/intract.git",
+      "revision": null
+    },
+    {
+      "path": "autogrammar/nlp2uri",
+      "url": "https://github.com/autogrammar/nlp2uri.git",
+      "revision": null
+    },
+    {
+      "path": "autogrammar/code2schema",
+      "url": "https://github.com/autogrammar/code2schema.git",
+      "revision": null
+    },
+    {
+      "path": "multigit-com/python",
+      "url": "https://github.com/multigit-com/python.git",
+      "revision": null
+    },
+    {
+      "path": "multigit-com/meshsync",
+      "url": "https://github.com/multigit-com/meshsync.git",
+      "revision": null
+    },
+    {
+      "path": "multigit-com/willgit-fleet-rs",
+      "url": "https://github.com/multigit-com/willgit-fleet-rs.git",
+      "revision": null
+    }
+  ]
+}

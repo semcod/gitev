@@ -1,0 +1,3 @@
+# Extraction plan preview
+
+`gitev-extraction-plan --report examples/partition-report.json --spec examples/extraction-spec.json --dsl` generates an inert typed DSL plan. Compile with the existing wellmanifest/refactoring/compiler.py. The example uses synthetic baseline references and registry revision, not verified evidence. Target package creation, symbol kind, dependency closure, consumer completeness, epoch rebinding, integration and authority are explicit blockers. Import rewrites are module-wide; do not execute without checking remaining exports. No source code is moved. The JSON output preserves blockers and required scopes; the DSL alone does not encode these metadata fields.

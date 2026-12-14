@@ -1,0 +1,3423 @@
+{
+  "schema": "gitev.self_benchmark.v1",
+  "modules": 102,
+  "lines": 5968,
+  "functions": 356,
+  "internal_edges": 139,
+  "files_scanned": 116,
+  "duplicate_groups": [
+    {
+      "sha256": "11388f62a9b13724e0ddb168bd1706580313db78486057c4c336ffcc2c3baee8",
+      "occurrences": [
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/architecture_decision.py",
+          "symbol": "digest",
+          "line": 10
+        },
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/architecture_history.py",
+          "symbol": "digest",
+          "line": 10
+        },
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/distributed_cache.py",
+          "symbol": "digest",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "sha256": "4b095de594622e9425654a90584b9070117624df719908ce22c87e48aac8ef52",
+      "occurrences": [
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/urt_learning.py",
+          "symbol": "digest",
+          "line": 14
+        },
+        {
+          "project": "semcod/uriops",
+          "path": "semcod/uriops/uriops/discovery.py",
+          "symbol": "digest",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "sha256": "670b938c11987758820335a8d67478fd45b86df7010f1e248a3699e922030816",
+      "occurrences": [
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/duplication.py",
+          "symbol": "digest",
+          "line": 16
+        },
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/promotion.py",
+          "symbol": "digest",
+          "line": 13
+        },
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/typed_patch.py",
+          "symbol": "digest",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "sha256": "a837f16b92be1937f63e8f32da6b025d7a4527f488b6528b8bfc40ce679b524c",
+      "occurrences": [
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/historical_replay.py",
+          "symbol": "digest",
+          "line": 10
+        },
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/mesh_analysis.py",
+          "symbol": "digest",
+          "line": 9
+        },
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/migration_scheduler.py",
+          "symbol": "digest",
+          "line": 9
+        },
+        {
+          "project": "semcod/gitev",
+          "path": "semcod/gitev/gitev/registry_evolution.py",
+          "symbol": "digest",
+          "line": 9
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "modules": [
+      {
+        "module": "console",
+        "lines": 237,
+        "functions": [
+          {
+            "name": "screen",
+            "line": 94,
+            "lines": 123
+          },
+          {
+            "name": "main",
+            "line": 219,
+            "lines": 17
+          },
+          {
+            "name": "__init__",
+            "line": 17,
+            "lines": 23
+          },
+          {
+            "name": "accept",
+            "line": 41,
+            "lines": 14
+          },
+          {
+            "name": "capture",
+            "line": 56,
+            "lines": 27
+          },
+          {
+            "name": "switch",
+            "line": 84,
+            "lines": 5
+          },
+          {
+            "name": "dump",
+            "line": 90,
+            "lines": 2
+          },
+          {
+            "name": "put",
+            "line": 113,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "animation_events",
+          "auto_view",
+          "dsl_view",
+          "live_graph",
+          "multi_animation",
+          "performance"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "animation_events",
+          "auto_view",
+          "dsl_view",
+          "live_graph",
+          "multi_animation",
+          "performance"
+        ]
+      },
+      {
+        "module": "animation",
+        "lines": 185,
+        "functions": [
+          {
+            "name": "snapshot",
+            "line": 16,
+            "lines": 25
+          },
+          {
+            "name": "frame",
+            "line": 43,
+            "lines": 12
+          },
+          {
+            "name": "safe",
+            "line": 57,
+            "lines": 2
+          },
+          {
+            "name": "tree_rows",
+            "line": 61,
+            "lines": 17
+          },
+          {
+            "name": "arrow",
+            "line": 80,
+            "lines": 4
+          },
+          {
+            "name": "render",
+            "line": 86,
+            "lines": 32
+          },
+          {
+            "name": "main",
+            "line": 120,
+            "lines": 64
+          },
+          {
+            "name": "put",
+            "line": 88,
+            "lines": 4
+          },
+          {
+            "name": "save",
+            "line": 134,
+            "lines": 6
+          },
+          {
+            "name": "loop",
+            "line": 145,
+            "lines": 37
+          },
+          {
+            "name": "visit",
+            "line": 33,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "animation_events",
+          "animation_impact",
+          "grapholog_bridge",
+          "live_graph"
+        ],
+        "consumers": [
+          "auto_view",
+          "dsl_view",
+          "multi_animation"
+        ],
+        "internal_dependencies": [
+          "animation_events",
+          "animation_impact",
+          "grapholog_bridge",
+          "live_graph"
+        ]
+      },
+      {
+        "module": "recipe_execute",
+        "lines": 134,
+        "functions": [
+          {
+            "name": "move",
+            "line": 16,
+            "lines": 15
+          },
+          {
+            "name": "execute",
+            "line": 32,
+            "lines": 97
+          },
+          {
+            "name": "main",
+            "line": 130,
+            "lines": 5
+          },
+          {
+            "name": "checkpoint",
+            "line": 44,
+            "lines": 3
+          },
+          {
+            "name": "file",
+            "line": 47,
+            "lines": 4
+          },
+          {
+            "name": "reg",
+            "line": 51,
+            "lines": 1
+          },
+          {
+            "name": "probe",
+            "line": 52,
+            "lines": 5
+          },
+          {
+            "name": "model_fallback",
+            "line": 57,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "four_state",
+          "historical_replay",
+          "learning_receipt",
+          "live",
+          "model_repair",
+          "repair_integration",
+          "repair_loop"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "four_state",
+          "historical_replay",
+          "learning_receipt",
+          "live",
+          "model_repair",
+          "repair_integration",
+          "repair_loop"
+        ]
+      },
+      {
+        "module": "__init__",
+        "lines": 113,
+        "functions": [
+          {
+            "name": "git",
+            "line": 3,
+            "lines": 2
+          },
+          {
+            "name": "symbols",
+            "line": 6,
+            "lines": 12
+          },
+          {
+            "name": "blob",
+            "line": 19,
+            "lines": 3
+          },
+          {
+            "name": "scan",
+            "line": 23,
+            "lines": 18
+          },
+          {
+            "name": "analyze",
+            "line": 42,
+            "lines": 31
+          },
+          {
+            "name": "discover",
+            "line": 74,
+            "lines": 8
+          },
+          {
+            "name": "main",
+            "line": 83,
+            "lines": 31
+          },
+          {
+            "name": "visit",
+            "line": 10,
+            "lines": 7
+          }
+        ],
+        "imports": [
+          "decision",
+          "refactor_cli",
+          "registry"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "decision",
+          "refactor_cli",
+          "registry"
+        ]
+      },
+      {
+        "module": "typed_patch",
+        "lines": 95,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 13,
+            "lines": 2
+          },
+          {
+            "name": "validate",
+            "line": 17,
+            "lines": 19
+          },
+          {
+            "name": "run",
+            "line": 38,
+            "lines": 46
+          },
+          {
+            "name": "main",
+            "line": 86,
+            "lines": 8
+          },
+          {
+            "name": "unique",
+            "line": 18,
+            "lines": 6
+          },
+          {
+            "name": "state",
+            "line": 51,
+            "lines": 2
+          }
+        ],
+        "imports": [
+          "four_state",
+          "live",
+          "repair_animation",
+          "stream"
+        ],
+        "consumers": [
+          "full_demo",
+          "model_repair",
+          "parallel_strategy",
+          "strategy_benchmark"
+        ],
+        "internal_dependencies": [
+          "four_state",
+          "live",
+          "repair_animation",
+          "stream"
+        ]
+      },
+      {
+        "module": "orchestrate",
+        "lines": 91,
+        "functions": [
+          {
+            "name": "run",
+            "line": 11,
+            "lines": 68
+          },
+          {
+            "name": "main",
+            "line": 81,
+            "lines": 9
+          },
+          {
+            "name": "learn",
+            "line": 24,
+            "lines": 14
+          },
+          {
+            "name": "finish",
+            "line": 39,
+            "lines": 3
+          },
+          {
+            "name": "inspect",
+            "line": 42,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "instrumentation",
+          "live"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "instrumentation",
+          "live"
+        ]
+      },
+      {
+        "module": "tui",
+        "lines": 88,
+        "functions": [
+          {
+            "name": "clean",
+            "line": 11,
+            "lines": 2
+          },
+          {
+            "name": "screen",
+            "line": 52,
+            "lines": 29
+          },
+          {
+            "name": "main",
+            "line": 82,
+            "lines": 5
+          },
+          {
+            "name": "__init__",
+            "line": 15,
+            "lines": 3
+          },
+          {
+            "name": "accept",
+            "line": 18,
+            "lines": 10
+          },
+          {
+            "name": "__init__",
+            "line": 30,
+            "lines": 2
+          },
+          {
+            "name": "poll",
+            "line": 32,
+            "lines": 18
+          },
+          {
+            "name": "put",
+            "line": 62,
+            "lines": 4
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "historical_replay"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "multi_repo",
+        "lines": 86,
+        "functions": [
+          {
+            "name": "prepare",
+            "line": 12,
+            "lines": 26
+          },
+          {
+            "name": "compare",
+            "line": 40,
+            "lines": 16
+          },
+          {
+            "name": "rollback",
+            "line": 58,
+            "lines": 16
+          },
+          {
+            "name": "main",
+            "line": 76,
+            "lines": 9
+          },
+          {
+            "name": "emit",
+            "line": 48,
+            "lines": 1
+          }
+        ],
+        "imports": [
+          "four_state",
+          "live"
+        ],
+        "consumers": [
+          "full_demo"
+        ],
+        "internal_dependencies": [
+          "four_state",
+          "live"
+        ]
+      },
+      {
+        "module": "semantic_duplication",
+        "lines": 84,
+        "functions": [
+          {
+            "name": "fingerprints",
+            "line": 11,
+            "lines": 31
+          },
+          {
+            "name": "analyze",
+            "line": 44,
+            "lines": 30
+          },
+          {
+            "name": "main",
+            "line": 76,
+            "lines": 6
+          },
+          {
+            "name": "encode",
+            "line": 31,
+            "lines": 10
+          }
+        ],
+        "imports": [
+          "duplication",
+          "mesh_analysis"
+        ],
+        "consumers": [
+          "consolidation"
+        ],
+        "internal_dependencies": [
+          "duplication",
+          "mesh_analysis"
+        ]
+      },
+      {
+        "module": "mesh_analysis",
+        "lines": 82,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 9,
+            "lines": 2
+          },
+          {
+            "name": "repository",
+            "line": 13,
+            "lines": 9
+          },
+          {
+            "name": "plan",
+            "line": 24,
+            "lines": 12
+          },
+          {
+            "name": "execute",
+            "line": 38,
+            "lines": 15
+          },
+          {
+            "name": "aggregate",
+            "line": 55,
+            "lines": 13
+          },
+          {
+            "name": "main",
+            "line": 70,
+            "lines": 11
+          },
+          {
+            "name": "check",
+            "line": 43,
+            "lines": 5
+          },
+          {
+            "name": "read",
+            "line": 77,
+            "lines": 1
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "consolidation",
+          "duplication",
+          "mesh_auth",
+          "mesh_bus",
+          "mesh_dispatch",
+          "mesh_transactions",
+          "semantic_duplication",
+          "worker_scheduler",
+          "worker_sensors"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "side_effects",
+        "lines": 82,
+        "functions": [
+          {
+            "name": "snapshot",
+            "line": 18,
+            "lines": 12
+          },
+          {
+            "name": "observe",
+            "line": 32,
+            "lines": 10
+          },
+          {
+            "name": "run",
+            "line": 44,
+            "lines": 9
+          },
+          {
+            "name": "compare",
+            "line": 55,
+            "lines": 13
+          },
+          {
+            "name": "main",
+            "line": 70,
+            "lines": 11
+          }
+        ],
+        "imports": [
+          "behavioral_similarity",
+          "logic_bridge"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "behavioral_similarity",
+          "logic_bridge"
+        ]
+      },
+      {
+        "module": "benchmark",
+        "lines": 81,
+        "functions": [
+          {
+            "name": "benchmark",
+            "line": 12,
+            "lines": 53
+          },
+          {
+            "name": "main",
+            "line": 67,
+            "lines": 12
+          },
+          {
+            "name": "collect",
+            "line": 21,
+            "lines": 14
+          }
+        ],
+        "imports": [
+          "history_cache"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "history_cache"
+        ]
+      },
+      {
+        "module": "extraction",
+        "lines": 80,
+        "functions": [
+          {
+            "name": "generate",
+            "line": 10,
+            "lines": 62
+          },
+          {
+            "name": "main",
+            "line": 74,
+            "lines": 5
+          },
+          {
+            "name": "path",
+            "line": 13,
+            "lines": 4
+          },
+          {
+            "name": "step",
+            "line": 50,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "architecture_qualification"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "migration_scheduler",
+        "lines": 78,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 9,
+            "lines": 2
+          },
+          {
+            "name": "schedule",
+            "line": 13,
+            "lines": 56
+          },
+          {
+            "name": "main",
+            "line": 71,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "partition",
+        "lines": 78,
+        "functions": [
+          {
+            "name": "partition",
+            "line": 8,
+            "lines": 61
+          },
+          {
+            "name": "main",
+            "line": 71,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "multi_partition",
+          "partition_benchmark"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "integration",
+        "lines": 77,
+        "functions": [
+          {
+            "name": "run",
+            "line": 14,
+            "lines": 54
+          },
+          {
+            "name": "main",
+            "line": 70,
+            "lines": 6
+          },
+          {
+            "name": "capture",
+            "line": 29,
+            "lines": 12
+          }
+        ],
+        "imports": [
+          "container_runtime",
+          "four_state",
+          "live",
+          "sensors"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "container_runtime",
+          "four_state",
+          "live",
+          "sensors"
+        ]
+      },
+      {
+        "module": "timeline",
+        "lines": 77,
+        "functions": [
+          {
+            "name": "clean",
+            "line": 10,
+            "lines": 2
+          },
+          {
+            "name": "read_timeline",
+            "line": 14,
+            "lines": 28
+          },
+          {
+            "name": "render",
+            "line": 44,
+            "lines": 8
+          },
+          {
+            "name": "main",
+            "line": 54,
+            "lines": 20
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "parallel_strategy",
+        "lines": 76,
+        "functions": [
+          {
+            "name": "run",
+            "line": 16,
+            "lines": 52
+          },
+          {
+            "name": "main",
+            "line": 70,
+            "lines": 5
+          },
+          {
+            "name": "execute",
+            "line": 29,
+            "lines": 32
+          },
+          {
+            "name": "ask",
+            "line": 31,
+            "lines": 8
+          }
+        ],
+        "imports": [
+          "repair_loop",
+          "strategy_benchmark",
+          "typed_patch",
+          "worktrees"
+        ],
+        "consumers": [
+          "candidate_selection"
+        ],
+        "internal_dependencies": [
+          "repair_loop",
+          "strategy_benchmark",
+          "typed_patch",
+          "worktrees"
+        ]
+      },
+      {
+        "module": "repair_loop",
+        "lines": 75,
+        "functions": [
+          {
+            "name": "rewrite",
+            "line": 10,
+            "lines": 19
+          },
+          {
+            "name": "run",
+            "line": 31,
+            "lines": 37
+          },
+          {
+            "name": "main",
+            "line": 70,
+            "lines": 4
+          },
+          {
+            "name": "probe",
+            "line": 44,
+            "lines": 1
+          },
+          {
+            "name": "healthy",
+            "line": 46,
+            "lines": 2
+          }
+        ],
+        "imports": [
+          "four_state",
+          "live"
+        ],
+        "consumers": [
+          "full_demo",
+          "parallel_strategy",
+          "recipe_execute",
+          "recipe_learning",
+          "recipe_promotion",
+          "recipe_qualification",
+          "recipe_reuse",
+          "repair_integration",
+          "strategy_benchmark"
+        ],
+        "internal_dependencies": [
+          "four_state",
+          "live"
+        ]
+      },
+      {
+        "module": "urt_learning",
+        "lines": 74,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 14,
+            "lines": 2
+          },
+          {
+            "name": "correlate",
+            "line": 17,
+            "lines": 39
+          },
+          {
+            "name": "query",
+            "line": 57,
+            "lines": 7
+          },
+          {
+            "name": "main",
+            "line": 65,
+            "lines": 8
+          }
+        ],
+        "imports": [
+          "learning",
+          "recipe_learning"
+        ],
+        "consumers": [
+          "experience_qualification",
+          "instrumentation",
+          "recipe_promotion"
+        ],
+        "internal_dependencies": [
+          "learning",
+          "recipe_learning"
+        ]
+      },
+      {
+        "module": "duplication",
+        "lines": 72,
+        "functions": [
+          {
+            "name": "run_git",
+            "line": 12,
+            "lines": 2
+          },
+          {
+            "name": "digest",
+            "line": 16,
+            "lines": 2
+          },
+          {
+            "name": "analyze",
+            "line": 20,
+            "lines": 41
+          },
+          {
+            "name": "main",
+            "line": 63,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "mesh_analysis"
+        ],
+        "consumers": [
+          "consolidation",
+          "semantic_duplication"
+        ],
+        "internal_dependencies": [
+          "mesh_analysis"
+        ]
+      },
+      {
+        "module": "external_packages",
+        "lines": 72,
+        "functions": [
+          {
+            "name": "normalize",
+            "line": 9,
+            "lines": 4
+          },
+          {
+            "name": "installed",
+            "line": 15,
+            "lines": 14
+          },
+          {
+            "name": "pypi",
+            "line": 31,
+            "lines": 20
+          },
+          {
+            "name": "discover",
+            "line": 53,
+            "lines": 7
+          },
+          {
+            "name": "main",
+            "line": 62,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "multilang_packages",
+          "package_qualification"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "four_state",
+        "lines": 72,
+        "functions": [
+          {
+            "name": "inventory",
+            "line": 14,
+            "lines": 12
+          },
+          {
+            "name": "prepare",
+            "line": 27,
+            "lines": 21
+          },
+          {
+            "name": "compare",
+            "line": 49,
+            "lines": 14
+          },
+          {
+            "name": "main",
+            "line": 64,
+            "lines": 7
+          },
+          {
+            "name": "emit",
+            "line": 55,
+            "lines": 1
+          }
+        ],
+        "imports": [
+          "live"
+        ],
+        "consumers": [
+          "auto_view",
+          "dynamic_qualification",
+          "integration",
+          "model_repair",
+          "multi_repo",
+          "promotion",
+          "recipe_execute",
+          "repair_integration",
+          "repair_loop",
+          "typed_patch"
+        ],
+        "internal_dependencies": [
+          "live"
+        ]
+      },
+      {
+        "module": "stream",
+        "lines": 72,
+        "functions": [
+          {
+            "name": "generate",
+            "line": 13,
+            "lines": 48
+          },
+          {
+            "name": "main",
+            "line": 62,
+            "lines": 9
+          },
+          {
+            "name": "emit",
+            "line": 20,
+            "lines": 1
+          }
+        ],
+        "imports": [
+          "decision",
+          "live"
+        ],
+        "consumers": [
+          "model_repair",
+          "typed_patch"
+        ],
+        "internal_dependencies": [
+          "decision",
+          "live"
+        ]
+      },
+      {
+        "module": "worktrees",
+        "lines": 72,
+        "functions": [
+          {
+            "name": "git",
+            "line": 10,
+            "lines": 4
+          },
+          {
+            "name": "prepare",
+            "line": 16,
+            "lines": 36
+          },
+          {
+            "name": "inspect",
+            "line": 54,
+            "lines": 8
+          },
+          {
+            "name": "main",
+            "line": 64,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "candidate_selection",
+          "dynamic_qualification",
+          "parallel_strategy",
+          "promotion",
+          "recipe_promotion",
+          "recipe_qualification"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "gpu_scheduler",
+        "lines": 71,
+        "functions": [
+          {
+            "name": "devices",
+            "line": 8,
+            "lines": 11
+          },
+          {
+            "name": "models",
+            "line": 21,
+            "lines": 5
+          },
+          {
+            "name": "schedule",
+            "line": 28,
+            "lines": 33
+          },
+          {
+            "name": "main",
+            "line": 63,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "architecture_decision",
+        "lines": 70,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 10,
+            "lines": 2
+          },
+          {
+            "name": "project",
+            "line": 14,
+            "lines": 25
+          },
+          {
+            "name": "decide",
+            "line": 41,
+            "lines": 21
+          },
+          {
+            "name": "main",
+            "line": 64,
+            "lines": 5
+          },
+          {
+            "name": "read",
+            "line": 44,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "decision"
+        ],
+        "consumers": [
+          "architecture_qualification"
+        ],
+        "internal_dependencies": [
+          "decision"
+        ]
+      },
+      {
+        "module": "convergence",
+        "lines": 70,
+        "functions": [
+          {
+            "name": "normalize",
+            "line": 7,
+            "lines": 26
+          },
+          {
+            "name": "metrics",
+            "line": 35,
+            "lines": 9
+          },
+          {
+            "name": "distance",
+            "line": 46,
+            "lines": 5
+          },
+          {
+            "name": "compare",
+            "line": 53,
+            "lines": 8
+          },
+          {
+            "name": "main",
+            "line": 63,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "architecture_history"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "behavioral_similarity",
+        "lines": 68,
+        "functions": [
+          {
+            "name": "canonical",
+            "line": 11,
+            "lines": 11
+          },
+          {
+            "name": "probe",
+            "line": 24,
+            "lines": 11
+          },
+          {
+            "name": "compare",
+            "line": 37,
+            "lines": 17
+          },
+          {
+            "name": "main",
+            "line": 56,
+            "lines": 11
+          },
+          {
+            "name": "load",
+            "line": 62,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "logic_bridge"
+        ],
+        "consumers": [
+          "property_behavior",
+          "side_effects"
+        ],
+        "internal_dependencies": [
+          "logic_bridge"
+        ]
+      },
+      {
+        "module": "historical_replay",
+        "lines": 68,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 10,
+            "lines": 2
+          },
+          {
+            "name": "load",
+            "line": 39,
+            "lines": 15
+          },
+          {
+            "name": "main",
+            "line": 56,
+            "lines": 11
+          },
+          {
+            "name": "__init__",
+            "line": 15,
+            "lines": 8
+          },
+          {
+            "name": "capture",
+            "line": 24,
+            "lines": 13
+          }
+        ],
+        "imports": [
+          "live_refactor",
+          "tui"
+        ],
+        "consumers": [
+          "recipe_execute",
+          "session_export"
+        ],
+        "internal_dependencies": [
+          "live_refactor",
+          "tui"
+        ]
+      },
+      {
+        "module": "live",
+        "lines": 68,
+        "functions": [
+          {
+            "name": "architecture",
+            "line": 23,
+            "lines": 13
+          },
+          {
+            "name": "run",
+            "line": 38,
+            "lines": 21
+          },
+          {
+            "name": "main",
+            "line": 61,
+            "lines": 6
+          },
+          {
+            "name": "__init__",
+            "line": 10,
+            "lines": 2
+          },
+          {
+            "name": "emit",
+            "line": 12,
+            "lines": 9
+          },
+          {
+            "name": "update",
+            "line": 42,
+            "lines": 8
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "four_state",
+          "full_demo",
+          "integration",
+          "learning",
+          "model_repair",
+          "multi_repo",
+          "ollama_runtime",
+          "orchestrate",
+          "recipe_execute",
+          "refactor_cli",
+          "repair_integration",
+          "repair_loop",
+          "runtime_demo",
+          "sensor_live",
+          "stream",
+          "typed_patch"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "repair_integration",
+        "lines": 68,
+        "functions": [
+          {
+            "name": "repair",
+            "line": 12,
+            "lines": 57
+          },
+          {
+            "name": "snapshot",
+            "line": 22,
+            "lines": 3
+          },
+          {
+            "name": "observe",
+            "line": 25,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "four_state",
+          "live",
+          "repair_loop",
+          "reuse_registry"
+        ],
+        "consumers": [
+          "recipe_execute"
+        ],
+        "internal_dependencies": [
+          "four_state",
+          "live",
+          "repair_loop",
+          "reuse_registry"
+        ]
+      },
+      {
+        "module": "strategy_benchmark",
+        "lines": 68,
+        "functions": [
+          {
+            "name": "chat",
+            "line": 19,
+            "lines": 10
+          },
+          {
+            "name": "run",
+            "line": 31,
+            "lines": 31
+          },
+          {
+            "name": "main",
+            "line": 64,
+            "lines": 3
+          },
+          {
+            "name": "ask",
+            "line": 38,
+            "lines": 7
+          }
+        ],
+        "imports": [
+          "decision",
+          "repair_loop",
+          "typed_patch"
+        ],
+        "consumers": [
+          "parallel_strategy"
+        ],
+        "internal_dependencies": [
+          "decision",
+          "repair_loop",
+          "typed_patch"
+        ]
+      },
+      {
+        "module": "live_refactor",
+        "lines": 66,
+        "functions": [
+          {
+            "name": "screen",
+            "line": 21,
+            "lines": 36
+          },
+          {
+            "name": "main",
+            "line": 58,
+            "lines": 9
+          },
+          {
+            "name": "__init__",
+            "line": 9,
+            "lines": 3
+          },
+          {
+            "name": "capture",
+            "line": 12,
+            "lines": 8
+          },
+          {
+            "name": "put",
+            "line": 33,
+            "lines": 4
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "historical_replay"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "dynamic_qualification",
+        "lines": 65,
+        "functions": [
+          {
+            "name": "run",
+            "line": 16,
+            "lines": 43
+          },
+          {
+            "name": "main",
+            "line": 61,
+            "lines": 5
+          },
+          {
+            "name": "capture",
+            "line": 30,
+            "lines": 2
+          }
+        ],
+        "imports": [
+          "candidate_selection",
+          "container_runtime",
+          "four_state",
+          "worktrees"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "candidate_selection",
+          "container_runtime",
+          "four_state",
+          "worktrees"
+        ]
+      },
+      {
+        "module": "worker_sensors",
+        "lines": 65,
+        "functions": [
+          {
+            "name": "probe",
+            "line": 12,
+            "lines": 5
+          },
+          {
+            "name": "memory",
+            "line": 19,
+            "lines": 8
+          },
+          {
+            "name": "observe",
+            "line": 29,
+            "lines": 25
+          },
+          {
+            "name": "main",
+            "line": 56,
+            "lines": 8
+          }
+        ],
+        "imports": [
+          "mesh_analysis"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "mesh_analysis"
+        ]
+      },
+      {
+        "module": "graph_refresh",
+        "lines": 64,
+        "functions": [
+          {
+            "name": "publish",
+            "line": 14,
+            "lines": 8
+          },
+          {
+            "name": "refresh_graph",
+            "line": 24,
+            "lines": 34
+          },
+          {
+            "name": "main",
+            "line": 60,
+            "lines": 3
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "multilang_packages",
+        "lines": 64,
+        "functions": [
+          {
+            "name": "lookup",
+            "line": 10,
+            "lines": 43
+          },
+          {
+            "name": "main",
+            "line": 55,
+            "lines": 8
+          }
+        ],
+        "imports": [
+          "external_packages"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "external_packages"
+        ]
+      },
+      {
+        "module": "architecture_history",
+        "lines": 63,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 10,
+            "lines": 2
+          },
+          {
+            "name": "append",
+            "line": 14,
+            "lines": 15
+          },
+          {
+            "name": "_read",
+            "line": 31,
+            "lines": 10
+          },
+          {
+            "name": "history",
+            "line": 43,
+            "lines": 4
+          },
+          {
+            "name": "main",
+            "line": 49,
+            "lines": 13
+          }
+        ],
+        "imports": [
+          "convergence"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "convergence"
+        ]
+      },
+      {
+        "module": "ollama_runtime",
+        "lines": 63,
+        "functions": [
+          {
+            "name": "select",
+            "line": 12,
+            "lines": 40
+          },
+          {
+            "name": "main",
+            "line": 54,
+            "lines": 8
+          },
+          {
+            "name": "blocked",
+            "line": 15,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "advisor",
+          "decision",
+          "live"
+        ],
+        "consumers": [
+          "model_repair"
+        ],
+        "internal_dependencies": [
+          "advisor",
+          "decision",
+          "live"
+        ]
+      },
+      {
+        "module": "promotion",
+        "lines": 63,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 13,
+            "lines": 2
+          },
+          {
+            "name": "export",
+            "line": 17,
+            "lines": 41
+          },
+          {
+            "name": "main",
+            "line": 60,
+            "lines": 2
+          },
+          {
+            "name": "capture",
+            "line": 35,
+            "lines": 5
+          }
+        ],
+        "imports": [
+          "candidate_selection",
+          "four_state",
+          "worktrees"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "candidate_selection",
+          "four_state",
+          "worktrees"
+        ]
+      },
+      {
+        "module": "distributed_cache",
+        "lines": 62,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 12,
+            "lines": 2
+          },
+          {
+            "name": "export_cache",
+            "line": 16,
+            "lines": 5
+          },
+          {
+            "name": "import_cache",
+            "line": 23,
+            "lines": 26
+          },
+          {
+            "name": "main",
+            "line": 51,
+            "lines": 10
+          }
+        ],
+        "imports": [
+          "ast_cache"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "ast_cache"
+        ]
+      },
+      {
+        "module": "session_export",
+        "lines": 62,
+        "functions": [
+          {
+            "name": "lines",
+            "line": 11,
+            "lines": 14
+          },
+          {
+            "name": "svg",
+            "line": 27,
+            "lines": 6
+          },
+          {
+            "name": "export",
+            "line": 35,
+            "lines": 22
+          },
+          {
+            "name": "main",
+            "line": 59,
+            "lines": 2
+          }
+        ],
+        "imports": [
+          "historical_replay"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "historical_replay"
+        ]
+      },
+      {
+        "module": "package_qualification",
+        "lines": 60,
+        "functions": [
+          {
+            "name": "osv_query",
+            "line": 12,
+            "lines": 7
+          },
+          {
+            "name": "qualify",
+            "line": 21,
+            "lines": 26
+          },
+          {
+            "name": "main",
+            "line": 49,
+            "lines": 9
+          }
+        ],
+        "imports": [
+          "external_packages"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "external_packages"
+        ]
+      },
+      {
+        "module": "self_audit",
+        "lines": 60,
+        "functions": [
+          {
+            "name": "audit",
+            "line": 10,
+            "lines": 41
+          },
+          {
+            "name": "main",
+            "line": 53,
+            "lines": 5
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "self_benchmark"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "consolidation",
+        "lines": 59,
+        "functions": [
+          {
+            "name": "propose",
+            "line": 12,
+            "lines": 37
+          },
+          {
+            "name": "main",
+            "line": 51,
+            "lines": 7
+          },
+          {
+            "name": "step",
+            "line": 40,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "duplication",
+          "mesh_analysis",
+          "semantic_duplication"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "duplication",
+          "mesh_analysis",
+          "semantic_duplication"
+        ]
+      },
+      {
+        "module": "model_repair",
+        "lines": 59,
+        "functions": [
+          {
+            "name": "repair",
+            "line": 12,
+            "lines": 48
+          },
+          {
+            "name": "state",
+            "line": 21,
+            "lines": 2
+          },
+          {
+            "name": "observe",
+            "line": 23,
+            "lines": 4
+          },
+          {
+            "name": "registry",
+            "line": 27,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "four_state",
+          "live",
+          "ollama_runtime",
+          "stream",
+          "typed_patch"
+        ],
+        "consumers": [
+          "recipe_execute"
+        ],
+        "internal_dependencies": [
+          "four_state",
+          "live",
+          "ollama_runtime",
+          "stream",
+          "typed_patch"
+        ]
+      },
+      {
+        "module": "performance",
+        "lines": 58,
+        "functions": [
+          {
+            "name": "main",
+            "line": 49,
+            "lines": 9
+          },
+          {
+            "name": "__init__",
+            "line": 8,
+            "lines": 4
+          },
+          {
+            "name": "accept",
+            "line": 12,
+            "lines": 20
+          },
+          {
+            "name": "report",
+            "line": 32,
+            "lines": 9
+          },
+          {
+            "name": "rows",
+            "line": 41,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "console"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "recipe_qualification",
+        "lines": 58,
+        "functions": [
+          {
+            "name": "qualify",
+            "line": 11,
+            "lines": 38
+          },
+          {
+            "name": "main",
+            "line": 51,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "recipe_learning",
+          "repair_loop",
+          "worktrees"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "recipe_learning",
+          "repair_loop",
+          "worktrees"
+        ]
+      },
+      {
+        "module": "experience_qualification",
+        "lines": 56,
+        "functions": [
+          {
+            "name": "qualify",
+            "line": 8,
+            "lines": 34
+          },
+          {
+            "name": "main",
+            "line": 44,
+            "lines": 9
+          }
+        ],
+        "imports": [
+          "urt_learning"
+        ],
+        "consumers": [
+          "recipe_promotion"
+        ],
+        "internal_dependencies": [
+          "urt_learning"
+        ]
+      },
+      {
+        "module": "sensors",
+        "lines": 56,
+        "functions": [
+          {
+            "name": "snapshot",
+            "line": 15,
+            "lines": 21
+          },
+          {
+            "name": "compare",
+            "line": 37,
+            "lines": 10
+          },
+          {
+            "name": "main",
+            "line": 48,
+            "lines": 7
+          },
+          {
+            "name": "emit",
+            "line": 51,
+            "lines": 1
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "integration",
+          "refactor_cli"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "recipe_promotion",
+        "lines": 55,
+        "functions": [
+          {
+            "name": "promote",
+            "line": 11,
+            "lines": 34
+          },
+          {
+            "name": "main",
+            "line": 47,
+            "lines": 7
+          },
+          {
+            "name": "sha",
+            "line": 26,
+            "lines": 1
+          }
+        ],
+        "imports": [
+          "experience_qualification",
+          "repair_loop",
+          "urt_learning",
+          "worktrees"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "experience_qualification",
+          "repair_loop",
+          "urt_learning",
+          "worktrees"
+        ]
+      },
+      {
+        "module": "recipe_learning",
+        "lines": 54,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 10,
+            "lines": 2
+          },
+          {
+            "name": "mine",
+            "line": 14,
+            "lines": 34
+          },
+          {
+            "name": "main",
+            "line": 50,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "repair_loop"
+        ],
+        "consumers": [
+          "recipe_qualification",
+          "urt_learning"
+        ],
+        "internal_dependencies": [
+          "repair_loop"
+        ]
+      },
+      {
+        "module": "property_behavior",
+        "lines": 53,
+        "functions": [
+          {
+            "name": "check",
+            "line": 9,
+            "lines": 32
+          },
+          {
+            "name": "main",
+            "line": 43,
+            "lines": 9
+          },
+          {
+            "name": "differs",
+            "line": 27,
+            "lines": 7
+          },
+          {
+            "name": "load",
+            "line": 49,
+            "lines": 2
+          }
+        ],
+        "imports": [
+          "behavioral_similarity"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "behavioral_similarity"
+        ]
+      },
+      {
+        "module": "worker_scheduler",
+        "lines": 53,
+        "functions": [
+          {
+            "name": "schedule",
+            "line": 8,
+            "lines": 35
+          },
+          {
+            "name": "main",
+            "line": 45,
+            "lines": 7
+          }
+        ],
+        "imports": [
+          "mesh_analysis"
+        ],
+        "consumers": [
+          "mesh_dispatch"
+        ],
+        "internal_dependencies": [
+          "mesh_analysis"
+        ]
+      },
+      {
+        "module": "organization",
+        "lines": 51,
+        "functions": [
+          {
+            "name": "load",
+            "line": 7,
+            "lines": 16
+          },
+          {
+            "name": "compare",
+            "line": 25,
+            "lines": 14
+          },
+          {
+            "name": "lines",
+            "line": 41,
+            "lines": 11
+          },
+          {
+            "name": "count",
+            "line": 46,
+            "lines": 1
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "experience",
+        "lines": 49,
+        "functions": [
+          {
+            "name": "rank",
+            "line": 9,
+            "lines": 30
+          },
+          {
+            "name": "from_exports",
+            "line": 40,
+            "lines": 3
+          },
+          {
+            "name": "main",
+            "line": 44,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "advisor",
+          "learning"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "full_demo",
+        "lines": 49,
+        "functions": [
+          {
+            "name": "run",
+            "line": 12,
+            "lines": 32
+          },
+          {
+            "name": "main",
+            "line": 46,
+            "lines": 2
+          },
+          {
+            "name": "capture",
+            "line": 21,
+            "lines": 3
+          },
+          {
+            "name": "probe",
+            "line": 25,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "live",
+          "multi_animation",
+          "multi_repo",
+          "repair_animation",
+          "repair_loop",
+          "typed_patch"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "live",
+          "multi_animation",
+          "multi_repo",
+          "repair_animation",
+          "repair_loop",
+          "typed_patch"
+        ]
+      },
+      {
+        "module": "registry_evolution",
+        "lines": 49,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 9,
+            "lines": 2
+          },
+          {
+            "name": "generate",
+            "line": 13,
+            "lines": 19
+          },
+          {
+            "name": "project",
+            "line": 34,
+            "lines": 6
+          },
+          {
+            "name": "main",
+            "line": 42,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "recipe_reuse"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "mesh_transactions",
+        "lines": 48,
+        "functions": [
+          {
+            "name": "run_once",
+            "line": 13,
+            "lines": 30
+          },
+          {
+            "name": "worker_once",
+            "line": 45,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "mesh_analysis",
+          "mesh_auth"
+        ],
+        "consumers": [
+          "mesh_dispatch"
+        ],
+        "internal_dependencies": [
+          "mesh_analysis",
+          "mesh_auth"
+        ]
+      },
+      {
+        "module": "recipe_reuse",
+        "lines": 48,
+        "functions": [
+          {
+            "name": "propose",
+            "line": 10,
+            "lines": 29
+          },
+          {
+            "name": "main",
+            "line": 41,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "registry_evolution",
+          "repair_loop"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "registry_evolution",
+          "repair_loop"
+        ]
+      },
+      {
+        "module": "reuse_registry",
+        "lines": 48,
+        "functions": [
+          {
+            "name": "lookup",
+            "line": 9,
+            "lines": 30
+          },
+          {
+            "name": "main",
+            "line": 41,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "repair_integration"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "multi_partition",
+        "lines": 47,
+        "functions": [
+          {
+            "name": "compare",
+            "line": 8,
+            "lines": 32
+          },
+          {
+            "name": "main",
+            "line": 42,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "partition"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "partition"
+        ]
+      },
+      {
+        "module": "mesh_auth",
+        "lines": 46,
+        "functions": [
+          {
+            "name": "sign",
+            "line": 9,
+            "lines": 6
+          },
+          {
+            "name": "_mac",
+            "line": 17,
+            "lines": 3
+          },
+          {
+            "name": "verify",
+            "line": 22,
+            "lines": 11
+          },
+          {
+            "name": "worker",
+            "line": 35,
+            "lines": 4
+          },
+          {
+            "name": "collect",
+            "line": 41,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "mesh_analysis"
+        ],
+        "consumers": [
+          "mesh_dispatch",
+          "mesh_transactions"
+        ],
+        "internal_dependencies": [
+          "mesh_analysis"
+        ]
+      },
+      {
+        "module": "self_benchmark",
+        "lines": 46,
+        "functions": [
+          {
+            "name": "benchmark",
+            "line": 12,
+            "lines": 26
+          },
+          {
+            "name": "main",
+            "line": 40,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "self_audit"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "self_audit"
+        ]
+      },
+      {
+        "module": "urt_receipt",
+        "lines": 46,
+        "functions": [
+          {
+            "name": "publish",
+            "line": 9,
+            "lines": 28
+          },
+          {
+            "name": "main",
+            "line": 38,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "learning_receipt"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "advisor",
+        "lines": 45,
+        "functions": [
+          {
+            "name": "advise",
+            "line": 9,
+            "lines": 28
+          },
+          {
+            "name": "native_advisor",
+            "line": 38,
+            "lines": 3
+          },
+          {
+            "name": "repair_order",
+            "line": 42,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "experience"
+        ],
+        "consumers": [
+          "decision_bridge",
+          "observe",
+          "ollama_runtime"
+        ],
+        "internal_dependencies": [
+          "experience"
+        ]
+      },
+      {
+        "module": "architecture_qualification",
+        "lines": 45,
+        "functions": [
+          {
+            "name": "prepare",
+            "line": 12,
+            "lines": 25
+          },
+          {
+            "name": "main",
+            "line": 39,
+            "lines": 5
+          }
+        ],
+        "imports": [
+          "architecture_decision",
+          "extraction"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "architecture_decision",
+          "extraction"
+        ]
+      },
+      {
+        "module": "candidate_selection",
+        "lines": 45,
+        "functions": [
+          {
+            "name": "select",
+            "line": 11,
+            "lines": 25
+          },
+          {
+            "name": "main",
+            "line": 38,
+            "lines": 6
+          }
+        ],
+        "imports": [
+          "parallel_strategy",
+          "worktrees"
+        ],
+        "consumers": [
+          "dynamic_qualification",
+          "promotion"
+        ],
+        "internal_dependencies": [
+          "parallel_strategy",
+          "worktrees"
+        ]
+      },
+      {
+        "module": "mesh_bus",
+        "lines": 45,
+        "functions": [
+          {
+            "name": "register",
+            "line": 12,
+            "lines": 7
+          },
+          {
+            "name": "dispatch",
+            "line": 21,
+            "lines": 9
+          },
+          {
+            "name": "main",
+            "line": 32,
+            "lines": 11
+          },
+          {
+            "name": "handler",
+            "line": 14,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "mesh_analysis"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "mesh_analysis"
+        ]
+      },
+      {
+        "module": "multi_animation",
+        "lines": 45,
+        "functions": [
+          {
+            "name": "__init__",
+            "line": 9,
+            "lines": 8
+          },
+          {
+            "name": "scan",
+            "line": 18,
+            "lines": 8
+          },
+          {
+            "name": "capture",
+            "line": 27,
+            "lines": 15
+          },
+          {
+            "name": "rows",
+            "line": 43,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "animation"
+        ],
+        "consumers": [
+          "console",
+          "full_demo"
+        ],
+        "internal_dependencies": [
+          "animation"
+        ]
+      },
+      {
+        "module": "refactor_cli",
+        "lines": 44,
+        "functions": [
+          {
+            "name": "run",
+            "line": 9,
+            "lines": 28
+          },
+          {
+            "name": "main",
+            "line": 39,
+            "lines": 6
+          },
+          {
+            "name": "emit",
+            "line": 28,
+            "lines": 1
+          }
+        ],
+        "imports": [
+          "live",
+          "sensors"
+        ],
+        "consumers": [
+          "__init__"
+        ],
+        "internal_dependencies": [
+          "live",
+          "sensors"
+        ]
+      },
+      {
+        "module": "vram_estimation",
+        "lines": 43,
+        "functions": [
+          {
+            "name": "positive",
+            "line": 8,
+            "lines": 4
+          },
+          {
+            "name": "estimate",
+            "line": 14,
+            "lines": 10
+          },
+          {
+            "name": "prepare",
+            "line": 26,
+            "lines": 8
+          },
+          {
+            "name": "main",
+            "line": 36,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "container_runtime",
+        "lines": 42,
+        "functions": [
+          {
+            "name": "probe",
+            "line": 9,
+            "lines": 10
+          },
+          {
+            "name": "execute",
+            "line": 21,
+            "lines": 16
+          },
+          {
+            "name": "main",
+            "line": 39,
+            "lines": 4
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "dynamic_qualification",
+          "integration"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "epoch_binding",
+        "lines": 42,
+        "functions": [
+          {
+            "name": "content",
+            "line": 9,
+            "lines": 3
+          },
+          {
+            "name": "bind",
+            "line": 14,
+            "lines": 18
+          },
+          {
+            "name": "main",
+            "line": 34,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "instrumentation",
+        "lines": 41,
+        "functions": [
+          {
+            "name": "emit_attempt",
+            "line": 9,
+            "lines": 23
+          },
+          {
+            "name": "sensor_maps",
+            "line": 34,
+            "lines": 8
+          },
+          {
+            "name": "row",
+            "line": 16,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "learning",
+          "urt_learning"
+        ],
+        "consumers": [
+          "orchestrate"
+        ],
+        "internal_dependencies": [
+          "learning",
+          "urt_learning"
+        ]
+      },
+      {
+        "module": "live_graph",
+        "lines": 41,
+        "functions": [
+          {
+            "name": "projection",
+            "line": 8,
+            "lines": 34
+          }
+        ],
+        "imports": [
+          "grapholog_bridge"
+        ],
+        "consumers": [
+          "animation",
+          "console"
+        ],
+        "internal_dependencies": [
+          "grapholog_bridge"
+        ]
+      },
+      {
+        "module": "decision",
+        "lines": 40,
+        "functions": [
+          {
+            "name": "decide",
+            "line": 9,
+            "lines": 28
+          },
+          {
+            "name": "redirect_request",
+            "line": 39,
+            "lines": 2
+          }
+        ],
+        "imports": [
+          "policy"
+        ],
+        "consumers": [
+          "__init__",
+          "architecture_decision",
+          "ollama_runtime",
+          "strategy_benchmark",
+          "stream"
+        ],
+        "internal_dependencies": [
+          "policy"
+        ]
+      },
+      {
+        "module": "dsl_view",
+        "lines": 40,
+        "functions": [
+          {
+            "name": "__init__",
+            "line": 7,
+            "lines": 10
+          },
+          {
+            "name": "key",
+            "line": 17,
+            "lines": 7
+          },
+          {
+            "name": "rows",
+            "line": 24,
+            "lines": 17
+          }
+        ],
+        "imports": [
+          "animation"
+        ],
+        "consumers": [
+          "console"
+        ],
+        "internal_dependencies": [
+          "animation"
+        ]
+      },
+      {
+        "module": "mesh_dispatch",
+        "lines": 40,
+        "functions": [
+          {
+            "name": "dispatch",
+            "line": 10,
+            "lines": 31
+          }
+        ],
+        "imports": [
+          "mesh_analysis",
+          "mesh_auth",
+          "mesh_transactions",
+          "worker_scheduler"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "mesh_analysis",
+          "mesh_auth",
+          "mesh_transactions",
+          "worker_scheduler"
+        ]
+      },
+      {
+        "module": "policy_qualification",
+        "lines": 40,
+        "functions": [
+          {
+            "name": "review",
+            "line": 9,
+            "lines": 20
+          },
+          {
+            "name": "main",
+            "line": 31,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "sensor_live",
+        "lines": 40,
+        "functions": [
+          {
+            "name": "observe",
+            "line": 9,
+            "lines": 16
+          },
+          {
+            "name": "main",
+            "line": 27,
+            "lines": 12
+          },
+          {
+            "name": "emit",
+            "line": 10,
+            "lines": 2
+          }
+        ],
+        "imports": [
+          "live"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "live"
+        ]
+      },
+      {
+        "module": "partition_benchmark",
+        "lines": 39,
+        "functions": [
+          {
+            "name": "benchmark",
+            "line": 9,
+            "lines": 20
+          },
+          {
+            "name": "main",
+            "line": 31,
+            "lines": 7
+          }
+        ],
+        "imports": [
+          "partition"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "partition"
+        ]
+      },
+      {
+        "module": "registry",
+        "lines": 39,
+        "functions": [
+          {
+            "name": "canonical",
+            "line": 8,
+            "lines": 2
+          },
+          {
+            "name": "digest",
+            "line": 12,
+            "lines": 2
+          },
+          {
+            "name": "store",
+            "line": 16,
+            "lines": 15
+          },
+          {
+            "name": "history",
+            "line": 33,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "__init__"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "animation_impact",
+        "lines": 37,
+        "functions": [
+          {
+            "name": "references",
+            "line": 7,
+            "lines": 23
+          },
+          {
+            "name": "enrich",
+            "line": 32,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "animation"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "decision_bridge",
+        "lines": 36,
+        "functions": [
+          {
+            "name": "propose",
+            "line": 10,
+            "lines": 27
+          },
+          {
+            "name": "blocked",
+            "line": 14,
+            "lines": 3
+          }
+        ],
+        "imports": [
+          "advisor",
+          "observe"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "advisor",
+          "observe"
+        ]
+      },
+      {
+        "module": "learning",
+        "lines": 36,
+        "functions": [
+          {
+            "name": "record",
+            "line": 11,
+            "lines": 6
+          },
+          {
+            "name": "summarize",
+            "line": 19,
+            "lines": 9
+          },
+          {
+            "name": "main",
+            "line": 30,
+            "lines": 5
+          }
+        ],
+        "imports": [
+          "experience",
+          "live"
+        ],
+        "consumers": [
+          "instrumentation",
+          "urt_learning"
+        ],
+        "internal_dependencies": [
+          "experience",
+          "live"
+        ]
+      },
+      {
+        "module": "logic_bridge",
+        "lines": 35,
+        "functions": [
+          {
+            "name": "digest",
+            "line": 8,
+            "lines": 2
+          },
+          {
+            "name": "compare",
+            "line": 12,
+            "lines": 14
+          },
+          {
+            "name": "main",
+            "line": 28,
+            "lines": 5
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "behavioral_similarity",
+          "side_effects"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "observe",
+        "lines": 35,
+        "functions": [
+          {
+            "name": "observed_advise",
+            "line": 30,
+            "lines": 6
+          },
+          {
+            "name": "__init__",
+            "line": 7,
+            "lines": 3
+          },
+          {
+            "name": "decide_choice_questions",
+            "line": 11,
+            "lines": 18
+          }
+        ],
+        "imports": [
+          "advisor"
+        ],
+        "consumers": [
+          "decision_bridge"
+        ],
+        "internal_dependencies": [
+          "advisor"
+        ]
+      },
+      {
+        "module": "grapholog_bridge",
+        "lines": 34,
+        "functions": [
+          {
+            "name": "project_graph",
+            "line": 6,
+            "lines": 22
+          },
+          {
+            "name": "attach",
+            "line": 30,
+            "lines": 5
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "animation",
+          "live_graph"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "history_cache",
+        "lines": 33,
+        "functions": [
+          {
+            "name": "cached_scan",
+            "line": 12,
+            "lines": 22
+          }
+        ],
+        "imports": [
+          "ast_cache"
+        ],
+        "consumers": [
+          "benchmark"
+        ],
+        "internal_dependencies": [
+          "ast_cache"
+        ]
+      },
+      {
+        "module": "ast_cache",
+        "lines": 32,
+        "functions": [
+          {
+            "name": "__init__",
+            "line": 11,
+            "lines": 5
+          },
+          {
+            "name": "__call__",
+            "line": 17,
+            "lines": 13
+          },
+          {
+            "name": "flush",
+            "line": 31,
+            "lines": 2
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "distributed_cache",
+          "history_cache"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "auto_view",
+        "lines": 30,
+        "functions": [
+          {
+            "name": "route",
+            "line": 14,
+            "lines": 3
+          },
+          {
+            "name": "comparison",
+            "line": 18,
+            "lines": 13
+          }
+        ],
+        "imports": [
+          "animation",
+          "four_state"
+        ],
+        "consumers": [
+          "console"
+        ],
+        "internal_dependencies": [
+          "animation",
+          "four_state"
+        ]
+      },
+      {
+        "module": "sensor_policy",
+        "lines": 30,
+        "functions": [
+          {
+            "name": "facts",
+            "line": 8,
+            "lines": 11
+          },
+          {
+            "name": "packet",
+            "line": 21,
+            "lines": 5
+          },
+          {
+            "name": "main",
+            "line": 28,
+            "lines": 3
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "policy",
+        "lines": 27,
+        "functions": [
+          {
+            "name": "evaluate",
+            "line": 7,
+            "lines": 21
+          }
+        ],
+        "imports": [
+          "falsification"
+        ],
+        "consumers": [
+          "decision"
+        ],
+        "internal_dependencies": [
+          "falsification"
+        ]
+      },
+      {
+        "module": "animation_events",
+        "lines": 26,
+        "functions": [
+          {
+            "name": "project",
+            "line": 6,
+            "lines": 21
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "animation",
+          "console"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "diff_view",
+        "lines": 23,
+        "functions": [
+          {
+            "name": "read_diff",
+            "line": 6,
+            "lines": 11
+          },
+          {
+            "name": "color",
+            "line": 18,
+            "lines": 6
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "falsification",
+        "lines": 19,
+        "functions": [
+          {
+            "name": "assess",
+            "line": 4,
+            "lines": 16
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "policy"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "operations",
+        "lines": 17,
+        "functions": [
+          {
+            "name": "migration_plan",
+            "line": 2,
+            "lines": 3
+          },
+          {
+            "name": "migration_plan_bus",
+            "line": 6,
+            "lines": 3
+          },
+          {
+            "name": "observed_migration_plan",
+            "line": 11,
+            "lines": 7
+          }
+        ],
+        "imports": [],
+        "consumers": [],
+        "internal_dependencies": []
+      },
+      {
+        "module": "repair_animation",
+        "lines": 12,
+        "functions": [
+          {
+            "name": "emit_diff",
+            "line": 5,
+            "lines": 8
+          }
+        ],
+        "imports": [],
+        "consumers": [
+          "full_demo",
+          "typed_patch"
+        ],
+        "internal_dependencies": []
+      },
+      {
+        "module": "learning_receipt",
+        "lines": 11,
+        "functions": [
+          {
+            "name": "observe_execution",
+            "line": 5,
+            "lines": 7
+          }
+        ],
+        "imports": [
+          "urt_receipt"
+        ],
+        "consumers": [
+          "recipe_execute"
+        ],
+        "internal_dependencies": [
+          "urt_receipt"
+        ]
+      },
+      {
+        "module": "runtime_demo",
+        "lines": 10,
+        "functions": [
+          {
+            "name": "main",
+            "line": 6,
+            "lines": 4
+          }
+        ],
+        "imports": [
+          "live"
+        ],
+        "consumers": [],
+        "internal_dependencies": [
+          "live"
+        ]
+      }
+    ],
+    "errors": [],
+    "history": null,
+    "history_status": "unavailable",
+    "execution_authorized": false
+  },
+  "errors": [],
+  "duration_seconds": 0.382945,
+  "llm_calls": 0,
+  "execution_authorized": false,
+  "publication_authorized": false
+}

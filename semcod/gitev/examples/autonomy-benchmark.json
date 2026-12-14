@@ -1,0 +1,98 @@
+{
+  "schema": "gitev.autonomy-benchmark.v1",
+  "fixture": true,
+  "validation": "exact_text_only",
+  "rows": [
+    {
+      "mode": "cold",
+      "task": "a",
+      "status": "pass",
+      "elapsed_ns": 22454,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "cold",
+      "task": "b",
+      "status": "unresolved",
+      "elapsed_ns": 681,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "cold",
+      "task": "c",
+      "status": "unresolved",
+      "elapsed_ns": 321,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "learned",
+      "task": "a",
+      "status": "pass",
+      "elapsed_ns": 16345,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "learned",
+      "task": "b",
+      "status": "pass",
+      "elapsed_ns": 16234,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "learned",
+      "task": "c",
+      "status": "unresolved",
+      "elapsed_ns": 551,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "offline_autonomous",
+      "task": "a",
+      "status": "pass",
+      "elapsed_ns": 13971,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "offline_autonomous",
+      "task": "b",
+      "status": "pass",
+      "elapsed_ns": 12989,
+      "llm_calls": 0,
+      "tokens": 0
+    },
+    {
+      "mode": "offline_autonomous",
+      "task": "c",
+      "status": "unresolved",
+      "elapsed_ns": 331,
+      "llm_calls": 0,
+      "tokens": 0
+    }
+  ],
+  "summary": {
+    "cold": {
+      "pass": 1,
+      "fail": 0,
+      "unresolved": 2
+    },
+    "learned": {
+      "pass": 2,
+      "fail": 0,
+      "unresolved": 1
+    },
+    "offline_autonomous": {
+      "pass": 2,
+      "fail": 0,
+      "unresolved": 1
+    }
+  },
+  "autonomous_scope": "offline routing only; no model escalation",
+  "publication_authorized": false
+}

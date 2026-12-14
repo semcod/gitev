@@ -1,0 +1,27 @@
+version: "1.0"
+project:
+  name: gitev
+  type: [python]
+  description: Git Evolution Engine
+versioning:
+  strategy: semver
+  files: [VERSION, 'pyproject.toml:version']
+git:
+  commit:
+    strategy: conventional
+    scope: gitev
+  changelog:
+    enabled: true
+    output: CHANGELOG.md
+  tag:
+    enabled: true
+    prefix: v
+strategies:
+  python:
+    test: python -m unittest discover -s tests -v
+    build: python -m build
+    publish: python -m twine upload dist/*
+registries:
+  pypi:
+    url: https://pypi.org/simple/
+    token_env: PYPI_TOKEN

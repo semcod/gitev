@@ -1,0 +1,24 @@
+{
+  "dsl": "REFACTOR ExtractComponent\nVERSION 2\nSCOPE scope://github.com/semcod/a\nREGISTRY aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nSTEP s0 observe.scan WITH '{\"project\": \"semcod/a\"}'\nSTEP s1 observe.baseline WITH '{\"project\": \"semcod/a\"}' AFTER s0\nSTEP s2 observe.dependency_graph WITH '{\"project\": \"semcod/a\"}' AFTER s1\nSTEP s3 observe.scan WITH '{\"project\": \"semcod/parser\"}' AFTER s2\nSTEP s4 observe.baseline WITH '{\"project\": \"semcod/parser\"}' AFTER s3\nSTEP s5 observe.dependency_graph WITH '{\"project\": \"semcod/parser\"}' AFTER s4\nSTEP s6 design.plan_migration WITH '{\"project\": \"semcod/a\", \"target_project\": \"semcod/parser\"}' AFTER s5\nSTEP s7 refactor.extract_function WITH '{\"source\": \"semcod/a/core.py\", \"symbol\": \"a\", \"target\": \"semcod/parser/core.py\"}' AFTER s6\nSTEP s8 registry.regenerate WITH '{\"project\": \"semcod/a\"}' AFTER s7\nSTEP s9 registry.regenerate WITH '{\"project\": \"semcod/parser\"}' AFTER s8\nSTEP s10 refactor.extract_function WITH '{\"source\": \"semcod/a/core.py\", \"symbol\": \"b\", \"target\": \"semcod/parser/core.py\"}' AFTER s9\nSTEP s11 registry.regenerate WITH '{\"project\": \"semcod/a\"}' AFTER s10\nSTEP s12 registry.regenerate WITH '{\"project\": \"semcod/parser\"}' AFTER s11\nSTEP s13 test.differential WITH '{\"baseline_ref\": \"urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"project\": \"semcod/a\"}' AFTER s12\nSTEP s14 test.differential WITH '{\"baseline_ref\": \"urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"project\": \"semcod/parser\"}' AFTER s13\nEND\n",
+  "dsl_sha256": "a2b7d5cdcbe348c6662471359e89a4e3ffe15def2e7696a3cb0834c5afdad4c7",
+  "snapshot_id": "fixture",
+  "required_scopes": [
+    "scope://github.com/semcod/a",
+    "scope://github.com/semcod/parser"
+  ],
+  "refresh_after_steps": [
+    "s7",
+    "s10"
+  ],
+  "blockers": [
+    "verify_graph_freshness",
+    "verify_symbol_kind_and_dependency_closure",
+    "prepare_target_package",
+    "discover_all_consumers",
+    "verify_baseline_bindings",
+    "cross_repository_integration",
+    "policy_and_authority",
+    "rebind_epoch_after_mutation"
+  ],
+  "execution_authorized": false
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "grapholog.graph.v1",
+  "snapshot_id": "fixture",
+  "nodes": [
+    {
+      "id": "p",
+      "kind": "project",
+      "label": "semcod/a"
+    },
+    {
+      "id": "a",
+      "kind": "symbol",
+      "project_id": "q",
+      "path": "core.py",
+      "symbol": {
+        "qualname": "a"
+      }
+    },
+    {
+      "id": "b",
+      "kind": "symbol",
+      "project_id": "p",
+      "path": "core.py",
+      "symbol": {
+        "qualname": "b"
+      }
+    },
+    {
+      "id": "c",
+      "kind": "symbol",
+      "project_id": "p",
+      "path": "core.py",
+      "symbol": {
+        "qualname": "c"
+      }
+    },
+    {
+      "id": "q",
+      "kind": "project",
+      "label": "semcod/parser"
+    }
+  ],
+  "edges": [
+    {
+      "source": "a",
+      "target": "b",
+      "kind": "calls"
+    },
+    {
+      "source": "b",
+      "target": "c",
+      "kind": "calls"
+    }
+  ]
+}

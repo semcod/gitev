@@ -1,0 +1,3 @@
+# Review-only candidate promotion (v0.52)
+
+Run `gitev-promote-preview --out SESSION --export NEW_DIRECTORY` after dynamic qualification. The exporter checks the existing ranking, test IDs, worktree status and content inventory against the qualification report. It exports tracked Git diffs under org/repo and a SHA-256 manifest. It does not apply, commit, push or authorize changes. Mock evidence is accepted only for review artifacts. Use trusted, quiescent sessions and private export directories; patches may contain secrets. Untracked files are rejected. Inventory excludes caches and does not attest file modes. Native policy, authenticated receipts and registry epoch checks remain blockers. No transaction or PR creation is implemented.

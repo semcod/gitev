@@ -1,0 +1,5 @@
+# URTLog learning preview
+
+`gitev-urt-learning --state /path/to/state --principal operator --problem import --environment py311` invokes the installed URTLog CLI. Alternatively use `--export records.json` (JSON array). Native CLI integration has not been tested here. See https://github.com/uritime/urtlog.
+
+The producer must explicitly emit a completed LOG at `proc://gitev/experience/evaluate/v1` with metadata.gitev_learning containing refs (decision, patch, sensor event IDs), payload and sha256 (canonical sorted JSON digest). Each referenced completed LOG must contain metadata.gitev_evidence with role, attempt_id and payload_sha256. See tests/test_urt_learning.py for a fixture. The payload includes problem, environment, strategy, before/after sensor maps, duration_seconds, attempt_id and optionally example (old_module, new_module, before, after, split). Holdout assignment must be independent. No automatic producer instrumentation yet. Content binding is not authentication; outputs are advisory. Run URTLog verify-chain separately. Do not export secrets.

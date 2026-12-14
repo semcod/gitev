@@ -1,0 +1,4 @@
+# Preview 4: review-only automatic extraction
+
+Run `gitev plan --config runtime.json --target-file core.py --compiler wellmanifest/refactoring/compiler.py --out /tmp/plan-review`.
+The planner scans source Python functions, tests the existing move primitive on temporary files, generates a sandbox registry and baseline hashes, and compiles the first eligible candidate with the existing compiler. Review proposal.json, plan.refactor and plan.json before using start. No source changes or execution authorization are granted. The compiler must be trusted. Consumer discovery, duplicate ranking, dynamic qualification and policy checks remain mandatory before promotion. The target file is explicitly selected; the first eligible function is chosen lexically by file and source order, not by architectural merit.

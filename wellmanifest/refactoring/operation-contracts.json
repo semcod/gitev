@@ -1,0 +1,456 @@
+[
+  {
+    "operation": "build.build_container",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "build.build_package",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "build.resolve_dependencies",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "design.compare_architecture",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "design.partition",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "design.plan_migration",
+    "status": "draft",
+    "required": [
+      "project",
+      "target_project"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "design.propose_extraction",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "maintenance.format",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "maintenance.lint",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "maintenance.migrate_schema",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "maintenance.update_dependency",
+    "status": "draft",
+    "required": [
+      "project",
+      "dependency",
+      "version_pin"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "maintenance.update_docs",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "maintenance.update_tests",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.baseline",
+    "status": "draft",
+    "required": [
+      "project"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.coverage",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.dependency_graph",
+    "status": "draft",
+    "required": [
+      "project"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.fingerprint",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.inventory",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.profile",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.scan",
+    "status": "draft",
+    "required": [
+      "project"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "observe.trace",
+    "status": "draft",
+    "required": [
+      "project",
+      "suite_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "recovery.replay",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "recovery.restore",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "recovery.rollback",
+    "status": "draft",
+    "required": [
+      "project",
+      "snapshot_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "recovery.snapshot",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.change_signature",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.encapsulate_field",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.extract_class",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.extract_function",
+    "status": "draft",
+    "required": [
+      "source",
+      "target",
+      "symbol"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.extract_package",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.inline_function",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.introduce_adapter",
+    "status": "draft",
+    "required": [
+      "source",
+      "target",
+      "symbol",
+      "target_symbol",
+      "evidence_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.merge_module",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.merge_repository",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.move_file",
+    "status": "draft",
+    "required": [
+      "source",
+      "target"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.move_symbol",
+    "status": "draft",
+    "required": [
+      "source",
+      "target",
+      "symbol"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.remove_duplication",
+    "status": "draft",
+    "required": [
+      "source",
+      "target",
+      "symbol",
+      "target_symbol",
+      "evidence_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.rename_file",
+    "status": "draft",
+    "required": [
+      "source",
+      "target"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.rename_symbol",
+    "status": "draft",
+    "required": [
+      "source",
+      "symbol",
+      "new_name"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.replace_algorithm",
+    "status": "draft",
+    "required": [
+      "source",
+      "target",
+      "symbol",
+      "target_symbol",
+      "evidence_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.rewrite_import",
+    "status": "draft",
+    "required": [
+      "source",
+      "old_module",
+      "new_module"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.split_module",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "refactor.split_repository",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "registry.discover",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "registry.qualify",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "registry.rebind",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "registry.regenerate",
+    "status": "draft",
+    "required": [
+      "project"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "registry.retire",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "release.deploy",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "release.publish",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "release.readback",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "release.stage",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "repair.diagnose",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "repair.fix_import",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "repair.fix_syntax",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "repair.repair_regression",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.contract",
+    "status": "draft",
+    "required": [
+      "project",
+      "contract_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.differential",
+    "status": "draft",
+    "required": [
+      "project",
+      "baseline_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.integration",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.mutation",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.performance",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.property",
+    "status": "draft",
+    "required": [
+      "project",
+      "suite_ref"
+    ],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.security",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  },
+  {
+    "operation": "test.unit",
+    "status": "undefined",
+    "required": [],
+    "execution_allowed": false
+  }
+]

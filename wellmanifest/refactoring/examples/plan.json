@@ -1,0 +1,12 @@
+{
+  "operation": "refactor.extract_function",
+  "scope": "scope://github.com/semcod/gitev",
+  "registry_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "evidence": {
+    "static_ready": true,
+    "baseline_ready": true,
+    "dynamic_verified": false,
+    "contract_verified": false,
+    "epoch_current": true
+  }
+}

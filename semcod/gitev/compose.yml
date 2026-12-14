@@ -1,0 +1,10 @@
+services:
+  gitev:
+    build: .
+    network_mode: none
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - ./repos:/repos:ro
+      - ./reports:/reports:rw
+    command: [--repos, /repos, --out, /reports, --no-llm]

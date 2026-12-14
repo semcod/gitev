@@ -1,0 +1,181 @@
+{
+  "schema": "wellmanifest.refactoring/plan/v1",
+  "steps": [
+    {
+      "id": "s0",
+      "operation": "observe.scan",
+      "after": [],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/a"
+      }
+    },
+    {
+      "id": "s1",
+      "operation": "observe.baseline",
+      "after": [
+        "s0"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/a"
+      }
+    },
+    {
+      "id": "s2",
+      "operation": "observe.dependency_graph",
+      "after": [
+        "s1"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/a"
+      }
+    },
+    {
+      "id": "s3",
+      "operation": "observe.scan",
+      "after": [
+        "s2"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/parser"
+      }
+    },
+    {
+      "id": "s4",
+      "operation": "observe.baseline",
+      "after": [
+        "s3"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/parser"
+      }
+    },
+    {
+      "id": "s5",
+      "operation": "observe.dependency_graph",
+      "after": [
+        "s4"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/parser"
+      }
+    },
+    {
+      "id": "s6",
+      "operation": "design.plan_migration",
+      "after": [
+        "s5"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/a",
+        "target_project": "semcod/parser"
+      }
+    },
+    {
+      "id": "s7",
+      "operation": "refactor.extract_function",
+      "after": [
+        "s6"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "source": "semcod/a/core.py",
+        "symbol": "a",
+        "target": "semcod/parser/core.py"
+      }
+    },
+    {
+      "id": "s8",
+      "operation": "registry.regenerate",
+      "after": [
+        "s7"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/a"
+      }
+    },
+    {
+      "id": "s9",
+      "operation": "registry.regenerate",
+      "after": [
+        "s8"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/parser"
+      }
+    },
+    {
+      "id": "s10",
+      "operation": "refactor.extract_function",
+      "after": [
+        "s9"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "source": "semcod/a/core.py",
+        "symbol": "b",
+        "target": "semcod/parser/core.py"
+      }
+    },
+    {
+      "id": "s11",
+      "operation": "registry.regenerate",
+      "after": [
+        "s10"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/a"
+      }
+    },
+    {
+      "id": "s12",
+      "operation": "registry.regenerate",
+      "after": [
+        "s11"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/parser"
+      }
+    },
+    {
+      "id": "s13",
+      "operation": "test.differential",
+      "after": [
+        "s12"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "baseline_ref": "urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "project": "semcod/a"
+      }
+    },
+    {
+      "id": "s14",
+      "operation": "test.differential",
+      "after": [
+        "s13"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "baseline_ref": "urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "project": "semcod/parser"
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "name": "ExtractComponent",
+  "version": 2,
+  "scope": "scope://github.com/semcod/a",
+  "registry_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_sha256": "440a67120097df20ce29d9510c239736dd774ef56e64e379d8d17c946b7a0b33"
+}

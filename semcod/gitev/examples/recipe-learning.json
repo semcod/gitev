@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "old_module": "old.core",
+    "new_module": "new.core",
+    "before": "from old.core import parse as p1\n",
+    "after": "from new.core import parse as p1\n",
+    "split": "train"
+  },
+  {
+    "id": "2",
+    "old_module": "old.core",
+    "new_module": "new.core",
+    "before": "from old.core import parse as p2\n",
+    "after": "from new.core import parse as p2\n",
+    "split": "train"
+  },
+  {
+    "id": "3",
+    "old_module": "old.core",
+    "new_module": "new.core",
+    "before": "from old.core import parse as p3\n",
+    "after": "from new.core import parse as p3\n",
+    "split": "holdout"
+  }
+]

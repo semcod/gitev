@@ -1,0 +1,3 @@
+# Architecture decision v0.55
+
+`gitev-architecture-decide --report variants.json --registry current.json --root ~/github --scope scope://github.com/semcod/a` generates an advisory menu. Add `--budget 1` for one local Ollama d1:3b call. The registry epoch is checked before and after inference. Scope filtering is not authorization. Graph freshness is not established. The GBNF projection is informational; Ollama receives a JSON schema. The menu groups identical individual components, not entire partitions. More than four candidates requires narrowing scope. No automatic extraction or publication. The fixture projection uses a synthetic revision and is not a live registry check.

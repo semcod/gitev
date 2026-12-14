@@ -1,0 +1,958 @@
+{
+  "schema": "wellmanifest.refactoring.registry-preview/v1",
+  "inputs": {
+    "catalog.json": "16881d1739cb14ec359852f61051482e902a158ebdaf88ecb28416a1edf2267b",
+    "contracts.py": "4738e2cb865d535c3576f1efbb9a183237541fa5c25435f9829d32922b9371cc",
+    "conditions.py": "0af09b762ed7b0578951b62005ec83a59bf9b37a8a2ea8191e03a42f40b7fcde",
+    "recipes.py": "adea04582e186739740811b88dee0067f6ab931643959037603ee0cafe6082c2",
+    "policies/refactoring.policy": "39f3cac3c1515378d0b840f6273e7ec7985dca811b69dd051369fdafc551d191",
+    "registry_compiler.py": "711748a9584c3296a0a1d7ab415ba192657284c26c697bf2cd5203b1ab7c1144"
+  },
+  "operations": [
+    {
+      "operation": "build.build_container",
+      "intent_uri": "urn:wellmanifest:refactoring:build.build_container",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "build.build_package",
+      "intent_uri": "urn:wellmanifest:refactoring:build.build_package",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "build.resolve_dependencies",
+      "intent_uri": "urn:wellmanifest:refactoring:build.resolve_dependencies",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "design.compare_architecture",
+      "intent_uri": "urn:wellmanifest:refactoring:design.compare_architecture",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "design.partition",
+      "intent_uri": "urn:wellmanifest:refactoring:design.partition",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "design.plan_migration",
+      "intent_uri": "urn:wellmanifest:refactoring:design.plan_migration",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "project",
+        "target_project"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked"
+        ],
+        "post": [
+          "result_observed"
+        ],
+        "preserve": []
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "design.propose_extraction",
+      "intent_uri": "urn:wellmanifest:refactoring:design.propose_extraction",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "maintenance.format",
+      "intent_uri": "urn:wellmanifest:refactoring:maintenance.format",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "maintenance.lint",
+      "intent_uri": "urn:wellmanifest:refactoring:maintenance.lint",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "maintenance.migrate_schema",
+      "intent_uri": "urn:wellmanifest:refactoring:maintenance.migrate_schema",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "maintenance.update_dependency",
+      "intent_uri": "urn:wellmanifest:refactoring:maintenance.update_dependency",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "maintenance.update_docs",
+      "intent_uri": "urn:wellmanifest:refactoring:maintenance.update_docs",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "maintenance.update_tests",
+      "intent_uri": "urn:wellmanifest:refactoring:maintenance.update_tests",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.baseline",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.baseline",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "project"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked"
+        ],
+        "post": [
+          "result_observed"
+        ],
+        "preserve": []
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.coverage",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.coverage",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.dependency_graph",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.dependency_graph",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "project"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked"
+        ],
+        "post": [
+          "result_observed"
+        ],
+        "preserve": []
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.fingerprint",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.fingerprint",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.inventory",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.inventory",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.profile",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.profile",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.scan",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.scan",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "project"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked"
+        ],
+        "post": [
+          "result_observed"
+        ],
+        "preserve": []
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "observe.trace",
+      "intent_uri": "urn:wellmanifest:refactoring:observe.trace",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "recovery.replay",
+      "intent_uri": "urn:wellmanifest:refactoring:recovery.replay",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "recovery.restore",
+      "intent_uri": "urn:wellmanifest:refactoring:recovery.restore",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "recovery.rollback",
+      "intent_uri": "urn:wellmanifest:refactoring:recovery.rollback",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "recovery.snapshot",
+      "intent_uri": "urn:wellmanifest:refactoring:recovery.snapshot",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.change_signature",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.change_signature",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.encapsulate_field",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.encapsulate_field",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.extract_class",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.extract_class",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.extract_function",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.extract_function",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "source",
+        "target",
+        "symbol"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked",
+          "baseline_captured",
+          "dependencies_checked",
+          "sandbox_ready"
+        ],
+        "post": [
+          "syntax_valid",
+          "effect_observed"
+        ],
+        "preserve": [
+          "public_contract",
+          "observable_behavior"
+        ]
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.extract_package",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.extract_package",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.inline_function",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.inline_function",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.introduce_adapter",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.introduce_adapter",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.merge_module",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.merge_module",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.merge_repository",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.merge_repository",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.move_file",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.move_file",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "source",
+        "target"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked",
+          "baseline_captured",
+          "dependencies_checked",
+          "sandbox_ready"
+        ],
+        "post": [
+          "syntax_valid",
+          "effect_observed"
+        ],
+        "preserve": [
+          "public_contract",
+          "observable_behavior"
+        ]
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.move_symbol",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.move_symbol",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "source",
+        "target",
+        "symbol"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked",
+          "baseline_captured",
+          "dependencies_checked",
+          "sandbox_ready"
+        ],
+        "post": [
+          "syntax_valid",
+          "effect_observed"
+        ],
+        "preserve": [
+          "public_contract",
+          "observable_behavior"
+        ]
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.remove_duplication",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.remove_duplication",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.rename_file",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.rename_file",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "source",
+        "target"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked",
+          "baseline_captured",
+          "dependencies_checked",
+          "sandbox_ready"
+        ],
+        "post": [
+          "syntax_valid",
+          "effect_observed"
+        ],
+        "preserve": [
+          "public_contract",
+          "observable_behavior"
+        ]
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.rename_symbol",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.rename_symbol",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "source",
+        "symbol",
+        "new_name"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked",
+          "baseline_captured",
+          "dependencies_checked",
+          "sandbox_ready"
+        ],
+        "post": [
+          "syntax_valid",
+          "effect_observed"
+        ],
+        "preserve": [
+          "public_contract",
+          "observable_behavior"
+        ]
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.replace_algorithm",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.replace_algorithm",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.rewrite_import",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.rewrite_import",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "source",
+        "old_module",
+        "new_module"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked",
+          "baseline_captured",
+          "dependencies_checked",
+          "sandbox_ready"
+        ],
+        "post": [
+          "syntax_valid",
+          "effect_observed"
+        ],
+        "preserve": [
+          "public_contract",
+          "observable_behavior"
+        ]
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.split_module",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.split_module",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "refactor.split_repository",
+      "intent_uri": "urn:wellmanifest:refactoring:refactor.split_repository",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "registry.discover",
+      "intent_uri": "urn:wellmanifest:refactoring:registry.discover",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "registry.qualify",
+      "intent_uri": "urn:wellmanifest:refactoring:registry.qualify",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "registry.rebind",
+      "intent_uri": "urn:wellmanifest:refactoring:registry.rebind",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "registry.regenerate",
+      "intent_uri": "urn:wellmanifest:refactoring:registry.regenerate",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "project"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked"
+        ],
+        "post": [
+          "result_observed"
+        ],
+        "preserve": []
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "registry.retire",
+      "intent_uri": "urn:wellmanifest:refactoring:registry.retire",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "release.deploy",
+      "intent_uri": "urn:wellmanifest:refactoring:release.deploy",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "release.publish",
+      "intent_uri": "urn:wellmanifest:refactoring:release.publish",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "release.readback",
+      "intent_uri": "urn:wellmanifest:refactoring:release.readback",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "release.stage",
+      "intent_uri": "urn:wellmanifest:refactoring:release.stage",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "repair.diagnose",
+      "intent_uri": "urn:wellmanifest:refactoring:repair.diagnose",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "repair.fix_import",
+      "intent_uri": "urn:wellmanifest:refactoring:repair.fix_import",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "repair.fix_syntax",
+      "intent_uri": "urn:wellmanifest:refactoring:repair.fix_syntax",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "repair.repair_regression",
+      "intent_uri": "urn:wellmanifest:refactoring:repair.repair_regression",
+      "effects": [
+        "unknown"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.contract",
+      "intent_uri": "urn:wellmanifest:refactoring:test.contract",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.differential",
+      "intent_uri": "urn:wellmanifest:refactoring:test.differential",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": true,
+      "arguments": [
+        "project",
+        "baseline_ref"
+      ],
+      "conditions": {
+        "pre": [
+          "scope_checked"
+        ],
+        "post": [
+          "result_observed"
+        ],
+        "preserve": []
+      },
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.integration",
+      "intent_uri": "urn:wellmanifest:refactoring:test.integration",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.mutation",
+      "intent_uri": "urn:wellmanifest:refactoring:test.mutation",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.performance",
+      "intent_uri": "urn:wellmanifest:refactoring:test.performance",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.property",
+      "intent_uri": "urn:wellmanifest:refactoring:test.property",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.security",
+      "intent_uri": "urn:wellmanifest:refactoring:test.security",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    },
+    {
+      "operation": "test.unit",
+      "intent_uri": "urn:wellmanifest:refactoring:test.unit",
+      "effects": [
+        "read"
+      ],
+      "contract_defined": false,
+      "arguments": [],
+      "conditions": null,
+      "providers": [],
+      "execution_allowed": false
+    }
+  ],
+  "discovered_providers": [],
+  "execution_authorized": false,
+  "revision": "1260ed6aedbe99c8d5eba1c3d17d19564cd1ad9ccd7b55711dca85f7cd0c35ac"
+}

@@ -1,0 +1,4 @@
+{"panel":"architecture","trace_id":"demo","message":"CURRENT project-a -> TARGET parser + validator (planned)"}
+{"panel":"logs","trace_id":"demo","message":"DEMO baseline PASS; import regression"}
+{"panel":"models","trace_id":"demo","message":"DEMO D1 choice: inspect; Qwen idle"}
+{"panel":"policy","trace_id":"demo","message":"DEMO authority: not granted"}

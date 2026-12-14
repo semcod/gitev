@@ -1,0 +1,21 @@
+[
+  {
+    "recipe": {
+      "operation": "refactor.rewrite_import",
+      "arguments": {
+        "old_module": "old.core",
+        "new_module": "new.core"
+      },
+      "required_runtime_arguments": [
+        "source"
+      ]
+    },
+    "recipe_sha256": "a40b6fb0a2a3911577063cd69304259f95b7c281058f16bc6814fa0e3612bca5",
+    "train_cases": 2,
+    "independent_holdout_cases": 1,
+    "failed_examples": [],
+    "status": "replay_candidate",
+    "execution_authorized": false,
+    "registry_qualified": false
+  }
+]

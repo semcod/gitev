@@ -1,0 +1,13 @@
+REFACTOR ExtractParser
+VERSION 1
+SCOPE scope://github.com/semcod/gitev
+REGISTRY aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+STEP scan observe.scan
+STEP graph observe.dependency_graph AFTER scan
+STEP baseline observe.baseline AFTER scan
+STEP design design.plan_migration AFTER graph,baseline
+STEP extract refactor.extract_function AFTER design
+STEP imports refactor.rewrite_import AFTER extract
+STEP tests test.differential AFTER imports
+STEP refresh registry.regenerate AFTER tests
+END

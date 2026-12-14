@@ -1,0 +1,105 @@
+{
+  "snapshot_id": "fixture",
+  "variants": [
+    {
+      "threshold": 0.3,
+      "components": 1,
+      "covered_symbols": 2,
+      "coverage": 0.6666666666666666,
+      "retention": 0.5,
+      "seconds": 4.6409999413299374e-05,
+      "candidates": [
+        {
+          "entities": [
+            "semcod/a/core.py::a",
+            "semcod/a/core.py::b"
+          ],
+          "internal_edges": 1,
+          "incoming_edges": 0,
+          "outgoing_edges": 1,
+          "observed_edge_retention": 0.5,
+          "changes": 4,
+          "status": "review_hypothesis",
+          "extraction_qualified": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "components": 1,
+      "covered_symbols": 2,
+      "coverage": 0.6666666666666666,
+      "retention": 0.5,
+      "seconds": 2.524800038372632e-05,
+      "candidates": [
+        {
+          "entities": [
+            "semcod/a/core.py::a",
+            "semcod/a/core.py::b"
+          ],
+          "internal_edges": 1,
+          "incoming_edges": 0,
+          "outgoing_edges": 1,
+          "observed_edge_retention": 0.5,
+          "changes": 4,
+          "status": "review_hypothesis",
+          "extraction_qualified": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "components": 1,
+      "covered_symbols": 2,
+      "coverage": 0.6666666666666666,
+      "retention": 0.5,
+      "seconds": 1.7996999304159544e-05,
+      "candidates": [
+        {
+          "entities": [
+            "semcod/a/core.py::a",
+            "semcod/a/core.py::b"
+          ],
+          "internal_edges": 1,
+          "incoming_edges": 0,
+          "outgoing_edges": 1,
+          "observed_edge_retention": 0.5,
+          "changes": 4,
+          "status": "review_hypothesis",
+          "extraction_qualified": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "components": 1,
+      "covered_symbols": 2,
+      "coverage": 0.6666666666666666,
+      "retention": 0.5,
+      "seconds": 1.4040999303688295e-05,
+      "candidates": [
+        {
+          "entities": [
+            "semcod/a/core.py::a",
+            "semcod/a/core.py::b"
+          ],
+          "internal_edges": 1,
+          "incoming_edges": 0,
+          "outgoing_edges": 1,
+          "observed_edge_retention": 0.5,
+          "changes": 4,
+          "status": "review_hypothesis",
+          "extraction_qualified": false
+        }
+      ]
+    }
+  ],
+  "pareto_thresholds": [
+    0.3,
+    0.5,
+    0.7,
+    0.9
+  ],
+  "execution_authorized": false,
+  "architecture_verified": false
+}

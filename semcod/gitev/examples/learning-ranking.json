@@ -1,0 +1,30 @@
+{
+  "ranking": [
+    {
+      "strategy": "deterministic",
+      "attempts": 1,
+      "successes": 1,
+      "failures": 0,
+      "estimated_success": 0.6666666666666666,
+      "mean_seconds": 1.0,
+      "evidence_urns": [
+        "urn:sha256:0b89fb35b7b75089e1678e0911e66ee4f6038488babb6533ae8309ca3353e1cc"
+      ],
+      "authorized": false
+    },
+    {
+      "strategy": "qwen3:4b",
+      "attempts": 1,
+      "successes": 0,
+      "failures": 1,
+      "estimated_success": 0.3333333333333333,
+      "mean_seconds": 2.0,
+      "evidence_urns": [
+        "urn:sha256:969b92067c0e9346c597e51a2567294418611170c787878608c8a57484d486f2"
+      ],
+      "authorized": false
+    }
+  ],
+  "provenance": "local_reports_not_authenticated",
+  "execution_authorized": false
+}

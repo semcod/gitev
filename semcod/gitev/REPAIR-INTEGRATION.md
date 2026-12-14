@@ -1,0 +1,5 @@
+# Automatic repair integration (v0.64 preview)
+
+Opt-in `gitev-recipe-execute --repair-imports mappings.json` connects the multi-repository executor to a bounded deterministic import repair. The JSON file is an array of objects with `source` (org/repo/file.py), `old_module`, `new_module`. Use the existing required executor arguments and `--sandbox-only`.
+
+The adapter observes the integration report, refreshes the generated registry, searches for imported names within the manifest scope, rewrites imports using the existing repair loop, refreshes again and probes. Failed attempts restore the file and refresh the registry. The executor retains its whole-session rollback. Lookup results are advisory, not proof of target exports. No model is called by this adapter. No publication is authorized. Only trusted, exclusive local sandbox sessions are supported. Docker and end-to-end executor integration have not been tested natively; unit tests use injected probes. A passing integration suite is not proof of behavioral equivalence.

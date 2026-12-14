@@ -1,0 +1,4 @@
+# RC1.3 — Registry Epoch Enforcement (partial)
+With --local-policy, executor checks original and baseline inventories, expected candidate inventory and current registry epoch before steps and around sensors. Authorized transformations update expected candidate inventory; registry regeneration remains mandatory before subsequent transformations and final qualification. Drift triggers existing rollback. No publication authority.
+
+Tests: 10 passed (see rc13-tests.txt). Sensors mocked in new integration tests. No native container qualification. Policy remains optional; no atomic snapshot, authenticated evidence, persistent nonce or complete source Git identity binding. Existing epoch_binding API remains advisory. Inventory exclusions apply. Concurrent writes during an authorized transformation may be incorporated into expected state; use exclusive workspace access. Rollback may fail if baseline is damaged.

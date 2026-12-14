@@ -1,0 +1,33 @@
+{"panel": "architecture", "trace_id": "refactor-001", "message": "semcod/consumer: 1 files copied", "timestamp": 1797267546.431073, "kind": "SNAPSHOT_CREATED"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "semcod/parser: 1 files copied", "timestamp": 1797267546.4316874, "kind": "SNAPSHOT_CREATED"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "semcod/project-a: 1 files copied", "timestamp": 1797267546.432125, "kind": "SNAPSHOT_CREATED"}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Configure source / target / consumer | d1:3b | qwen3:4b | qwen3:8b | MOCK models", "timestamp": 1797267546.433511}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Inspect disk | Actual multi_repo.prepare and AST snapshots", "timestamp": 1797267546.434113}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Baseline PASS | 3 assertions passed", "timestamp": 1797267547.266323}
+{"panel": "logs", "trace_id": "refactor-001", "message": "D1 selects extraction (MOCK) | Move parse; preserve signature and behavior", "timestamp": 1797267547.2669957}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Move parse() on disk | Actual writes; observed match only", "timestamp": 1797267547.2686546}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Regression FAIL | ImportError: cannot import name 'parse' from 'core' (/mnt/data/gitev-demo-v028/session/candidate/semcod/project-a/core.py)", "timestamp": 1797267548.0357232}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Qwen3:4b proposal (MOCK) | Typed patch validated for syntax", "timestamp": 1797267548.0365007}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "REPAIR_DIFF_FORWARD consumer/client.py", "timestamp": 1797267548.0367603, "kind": "REPAIR_DIFF_FORWARD"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "--- consumer/client.py before", "timestamp": 1797267548.0367842, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "+++ consumer/client.py after", "timestamp": 1797267548.0367937, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "@@ -1,4 +1,4 @@", "timestamp": 1797267548.0368006, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "-from core import parse", "timestamp": 1797267548.0368068, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "+from missing_module import parse", "timestamp": 1797267548.0368128, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": " ", "timestamp": 1797267548.0368187, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": " def run(value):", "timestamp": 1797267548.0368257, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "     return parse(value)", "timestamp": 1797267548.0368319, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Patch FAIL | ModuleNotFoundError: No module named 'missing_module'", "timestamp": 1797267548.7404542}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "REPAIR_DIFF_REVERSE consumer/client.py", "timestamp": 1797267548.740719, "kind": "REPAIR_DIFF_REVERSE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "--- consumer/client.py before", "timestamp": 1797267548.7407427, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "+++ consumer/client.py after", "timestamp": 1797267548.7407522, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "@@ -1,4 +1,4 @@", "timestamp": 1797267548.7407591, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "-from missing_module import parse", "timestamp": 1797267548.740765, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "+from core import parse", "timestamp": 1797267548.7407713, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": " ", "timestamp": 1797267548.7407825, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": " def run(value):", "timestamp": 1797267548.7407892, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "architecture", "trace_id": "refactor-001", "message": "     return parse(value)", "timestamp": 1797267548.7407951, "kind": "REPAIR_DIFF_LINE"}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Rollback completed | Actual original candidate bytes restored", "timestamp": 1797267548.7416675}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Deterministic repair | Existing AST rewrite applied", "timestamp": 1797267548.7428584}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Integration PASS | 3 assertions passed", "timestamp": 1797267549.5111585}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Final report | Originals unchanged | publication blocked | no native Docker/Ollama", "timestamp": 1797267549.511925}

@@ -1,0 +1,23 @@
+{
+  "schema": "gitev.release-review.v1",
+  "missing_checks": [
+    "gitev",
+    "recipe_e2e_fixture",
+    "uriops",
+    "refactoring",
+    "native_container",
+    "native_d1",
+    "native_qwen3",
+    "native_urtlog",
+    "native_uribus",
+    "policy_enforcement",
+    "supply_chain",
+    "epoch_binding"
+  ],
+  "blockers": [
+    "authenticated_evidence_verifier_unavailable"
+  ],
+  "status": "blocked",
+  "production_ready": false,
+  "publication_authorized": false
+}

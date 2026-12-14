@@ -1,0 +1,4 @@
+# Architecture evolution history
+
+Use `gitev-architecture-history --db history.sqlite append --baseline baseline.json --candidate candidate.json --expected expected.json --aliases aliases.json` and `gitev-architecture-history --db history.sqlite history`.
+Aliases are optional. Each observation reuses convergence.compare. Identical inputs are deduplicated. SQLite serializes writers; reports are recomputed when reading and linked by SHA-256. Target fingerprints distinguish different architecture objectives. This is a local observation ledger, not authenticated URTLog evidence; deletion of a suffix or wholesale rewriting is not detectable without an external anchor. No execution or publication authority is granted. Graph freshness and behavioral equivalence remain unverified. Full graph inputs are retained; protect the database accordingly.

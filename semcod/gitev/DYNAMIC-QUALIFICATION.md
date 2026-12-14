@@ -1,0 +1,5 @@
+# Dynamic qualification (v0.43 preview)
+
+Run `gitev-dynamic-qualify --out SESSION --suite TRUSTED_TESTS --roots roots.json --image IMAGE@sha256:DIGEST` after parallel strategy execution. Roots maps each org/repo to its Python import root (e.g. `.` or `src`). Only statically eligible variants are tested. The same independent unittest suite is used for baseline and candidates. Test IDs must match, not just counts. No Docker image is downloaded. No publication is authorized.
+
+Worktrees are copied without Git metadata before mounting read-only. Use trusted local sessions, trusted tests and an approved image. The report binds the snapshots at qualification time, not the earlier strategy execution bytes. Test output is not authenticated and can be spoofed by code; this is not a security attestation. Docker execution was not available during development; injected runner tests cover pass, failure, missing runtime and mismatched test identities. Timeouts may require operator cleanup of containers. No native Policy DSL or URTLog integration is claimed.

@@ -1,0 +1,1 @@
+Fixture demo executed successfully: baseline PASS, migration FAIL, mock patch FAIL, rollback, deterministic repair, integration PASS, originals unchanged.

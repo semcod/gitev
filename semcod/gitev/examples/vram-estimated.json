@@ -1,0 +1,14 @@
+[
+  {
+    "id": "short",
+    "model": "example-model",
+    "context_tokens": 4096,
+    "required_mib": 3687
+  },
+  {
+    "id": "long",
+    "model": "example-model",
+    "context_tokens": 8192,
+    "required_mib": 4301
+  }
+]

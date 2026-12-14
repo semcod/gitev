@@ -1,0 +1,3 @@
+# External package discovery (preview)
+
+`gitev-external-discover --query parser` searches installed distribution metadata without importing packages. `--online --pypi packaging` explicitly enables a PyPI JSON lookup for a known name, not full-text PyPI search. Metadata and artifact hashes are advisory; no downloads, installation, license approval or vulnerability clearance. URIOps integration is pending. Do not send private project names to public registries without approval. Network tests use fixtures. Registry refresh remains mandatory before CI and after structural changes; this module does not enforce it.

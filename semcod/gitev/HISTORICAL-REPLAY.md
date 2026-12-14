@@ -1,0 +1,3 @@
+# Historical replay (preview)
+
+Enable `--record-replay` on `gitev-recipe-execute`. The optional recorder saves the initial dashboard, each completed DSL step and final status in `replay.jsonl`. It records tree projections, move candidates and bounded event panels, not source contents. Use `gitev-history-replay --session PATH` to list checkpoints or add `--frame N` to inspect one. Replay does not execute code or models. SHA-256 chain detects inconsistent edits, not authenticated provenance or truncation. Recording requires a trusted exclusive session; failures can interrupt execution. No interactive playback or GIF export yet.

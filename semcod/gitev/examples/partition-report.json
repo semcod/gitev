@@ -1,0 +1,23 @@
+{
+  "snapshot_id": "fixture",
+  "matched_history_symbols": 3,
+  "graph_symbols": 3,
+  "candidates": [
+    {
+      "entities": [
+        "semcod/a/core.py::a",
+        "semcod/a/core.py::b"
+      ],
+      "internal_edges": 1,
+      "incoming_edges": 0,
+      "outgoing_edges": 1,
+      "observed_edge_retention": 0.5,
+      "changes": 4,
+      "status": "review_hypothesis",
+      "extraction_qualified": false
+    }
+  ],
+  "threshold": 0.5,
+  "freshness_verified": false,
+  "execution_authorized": false
+}

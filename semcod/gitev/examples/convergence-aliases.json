@@ -1,0 +1,8 @@
+{
+  "candidate": {
+    "semcod/parser/core.py::a": "semcod/a/core.py::a"
+  },
+  "expected": {
+    "semcod/parser/core.py::a": "semcod/a/core.py::a"
+  }
+}

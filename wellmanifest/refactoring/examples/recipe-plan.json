@@ -1,0 +1,131 @@
+{
+  "schema": "wellmanifest.refactoring/plan/v1",
+  "steps": [
+    {
+      "id": "scan",
+      "operation": "observe.scan",
+      "after": [],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/project-a"
+      }
+    },
+    {
+      "id": "graph",
+      "operation": "observe.dependency_graph",
+      "after": [
+        "scan"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/project-a"
+      }
+    },
+    {
+      "id": "baseline",
+      "operation": "observe.baseline",
+      "after": [
+        "scan"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/project-a"
+      }
+    },
+    {
+      "id": "design",
+      "operation": "design.plan_migration",
+      "after": [
+        "graph",
+        "baseline"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/project-a",
+        "target_project": "semcod/parser"
+      }
+    },
+    {
+      "id": "extract",
+      "operation": "refactor.extract_function",
+      "after": [
+        "design"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "source": "semcod/project-a/core.py",
+        "symbol": "parse",
+        "target": "semcod/parser/core.py"
+      }
+    },
+    {
+      "id": "import0",
+      "operation": "refactor.rewrite_import",
+      "after": [
+        "extract"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "new_module": "parser.core",
+        "old_module": "project_a.core",
+        "source": "semcod/project-a/client.py"
+      }
+    },
+    {
+      "id": "refresh0",
+      "operation": "registry.regenerate",
+      "after": [
+        "import0"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/parser"
+      }
+    },
+    {
+      "id": "refresh1",
+      "operation": "registry.regenerate",
+      "after": [
+        "refresh0"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/project-a"
+      }
+    },
+    {
+      "id": "differential",
+      "operation": "test.differential",
+      "after": [
+        "refresh1"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "baseline_ref": "urn:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "project": "semcod/project-a"
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "name": "ExtractParser",
+  "version": 2,
+  "scope": "scope://github.com/semcod/project-a",
+  "registry_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_sha256": "43d60b00754a2de64b953020c3dd98e716f9e3f7eae38346104003cc0a4103ae",
+  "recipe": "extract-symbol/v1",
+  "recipe_sha256": "4b924f8278a72fc519471452f0e815dcaf07211e7878ba53e59daefcadc944fe",
+  "required_scopes": [
+    "scope://github.com/semcod/parser",
+    "scope://github.com/semcod/project-a"
+  ],
+  "promotion_blockers": [
+    "independent_target_and_consumer_validation",
+    "verified_baseline_binding",
+    "scope_authority",
+    "epoch_rebinding_after_mutation"
+  ],
+  "refresh_after_steps": [
+    "extract",
+    "import0"
+  ]
+}

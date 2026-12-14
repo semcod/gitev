@@ -1,0 +1,33 @@
+{
+  "schema": "wellmanifest.refactoring/plan/v1",
+  "steps": [
+    {
+      "id": "scan",
+      "operation": "observe.scan",
+      "after": [],
+      "execution_authorized": false,
+      "arguments": {
+        "project": "semcod/gitev"
+      }
+    },
+    {
+      "id": "extract",
+      "operation": "refactor.extract_function",
+      "after": [
+        "scan"
+      ],
+      "execution_authorized": false,
+      "arguments": {
+        "source": "semcod/gitev/gitev/core.py",
+        "target": "semcod/parser/parser/core.py",
+        "symbol": "parse"
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "name": "ExtractParser",
+  "version": 2,
+  "scope": "scope://github.com/semcod/gitev",
+  "registry_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_sha256": "71b35479210e11de671e1d766ac45579607a4ff225ce58f486ac3d46ec779ea8"
+}
