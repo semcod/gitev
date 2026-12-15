@@ -62,3 +62,7 @@ def main(argv=None):
         print(json.dumps(result,indent=2)); return 0
     except (ValueError,OSError,KeyError,RuntimeError) as exc:
         print(json.dumps({'status':'blocked','error':str(exc)})); return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
