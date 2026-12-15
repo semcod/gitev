@@ -4,7 +4,7 @@ from .fingerprints import digest_json_strict
 
 class LocalPolicy:
     def __init__(self, policy, plan, projects):
-        if set(policy) != {'plan_sha256','projects','operations'}:
+        if set(policy) not in ({'plan_sha256','projects','operations'}, {'plan_sha256','projects','operations','model_profile'}):
             raise ValueError('invalid local policy')
         if policy['plan_sha256'] != digest_json_strict(plan):
             raise ValueError('policy plan mismatch')
@@ -12,6 +12,8 @@ class LocalPolicy:
             raise ValueError('policy project mismatch')
         if not isinstance(policy['operations'], list) or not all(isinstance(x,str) for x in policy['operations']):
             raise ValueError('invalid operations')
+        from .model_authorization import validate_profile
+        validate_profile(policy, plan['steps'], 11434)
         self.projects = frozenset(projects)
         self.operations = frozenset(policy['operations'])
         for step in plan['steps']:

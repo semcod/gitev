@@ -55,7 +55,12 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
         if model_port != 11434:
             raise ValueError('model repair requires default local endpoint')
     if authorization_check: authorization_check()
-    manifest=multi_repo.prepare(projects,out); base=out/'candidate'; events=Events(out/'events.jsonl','refactor-001'); completed=[]; revision=None; dirty=False
+    manifest=multi_repo.prepare(projects,out)
+    if authorization_check: authorization_check()
+    for key, entry in manifest.items():
+        if any(inventory(path) != entry['files'] for path in (Path(entry['original']), out/'baseline'/key, out/'candidate'/key)):
+            raise ValueError('snapshot drift before execution')
+    base=out/'candidate'; events=Events(out/'events.jsonl','refactor-001'); completed=[]; revision=None; dirty=False
     recorder = None
     if record_replay:
         from .historical_replay import Recorder
