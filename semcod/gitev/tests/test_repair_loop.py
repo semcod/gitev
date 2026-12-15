@@ -10,3 +10,16 @@ class RepairTests(unittest.TestCase):
         with self.assertRaises(ValueError): rewrite('from old import x\n','old','bad-name')
     def test_multiline(self):
         with self.assertRaises(ValueError): rewrite('from old import (\n x,\n)\n','old','new')
+    def test_relative_explicit_with_symbol_filter(self):
+        src = (
+            'from .utils import (\n'
+            '    readable_id,\n'
+            ')\n\n'
+            'def export():\n'
+            '    from .utils import module_of\n'
+            '    return module_of("a.b.c")\n'
+        )
+        updated, count = rewrite(src, '.utils', 'code2graph.module_utils', symbol='module_of')
+        self.assertEqual(count, 1)
+        self.assertIn('from .utils import (\n    readable_id,\n)', updated)
+        self.assertIn('    from code2graph.module_utils import module_of\n', updated)
