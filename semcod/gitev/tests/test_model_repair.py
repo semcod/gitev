@@ -48,3 +48,4 @@ def test_model_repair_passes_relocated_symbols(tmp_path):
     assert result['status']=='sandbox_repaired'
     payload=json.loads(seen[0].splitlines()[-1])
     assert payload['relocated_symbols']==[{'module':'pkg.module_utils','symbol':'module_of'}]
+    assert payload['available_symbols']==[{'module':'pkg.module_utils','symbol':'module_of'}]
