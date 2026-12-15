@@ -14,10 +14,13 @@ def test_model_repair(tmp_path,success):
         return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression'}]}}
     def selector(diag,registry,*args,**kwargs):
         return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
-    def generator(*args,**kwargs):
+    seen=[]
+    def generator(prompt,*args,**kwargs):
+        seen.append(prompt)
         return {'content':json.dumps({'before_sha256':digest(original.encode()),'old':'return 0','new':'return 1'})}
     result=repair(out,'org/a/a.py',probe,selector=selector,generator=generator)
     assert result['status']==('sandbox_repaired' if success else 'repair_reverted')
     assert path.read_text()==(original.replace('return 0','return 1') if success else original)
     assert (a/'a.py').read_text()==original
     assert result['llm_calls']==2 and not result['publication_authorized']
+    assert seen and {'module':'a','symbol':'f'} in json.loads(seen[0].splitlines()[-1])['available_symbols']
