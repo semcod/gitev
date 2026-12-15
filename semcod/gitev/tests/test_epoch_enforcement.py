@@ -19,6 +19,6 @@ def test_guard(tmp_path, monkeypatch, drift):
             p=(tmp_path/'src' if drift=='source' else out/'candidate')/'org/a/core.py'; p.write_text('changed = True\n')
         return {'suite_passed':True}
     monkeypatch.setattr(r.integration,'run',probe)
-    result=r.execute(plan,projects,out,'image','suite',{},local_policy=policy)
+    result=r.execute(plan,projects,out,'image','suite',{},local_policy=policy,authorization_check=lambda:None)
     assert result['status']==('rolled_back' if drift else 'sandbox_candidate'), result
     if drift: assert 'DRIFT' in result['error']

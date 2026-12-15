@@ -24,14 +24,8 @@ def test_recipe_e2e(tmp_path, success):
     prepare(projects,tmp_path/'preview')
     revision=refresh(tmp_path/'preview/candidate',tmp_path/'registry')['revision']
     proposal=generate({'snapshot_id':'fixture','candidates':[{'status':'review_hypothesis','entities':['org/old/old.py::parse']}]},0,'org/new/new.py',revision,{k:'urn:sha256:'+digest(v) for k,v in before.items()},consumers=[{'source':'org/consumer/consumer.py','old_module':'old','new_module':'new'}])
-    # Remove planned rewrite and its dependency by replacing it with a scan; repair must handle regression.
-    import shlex
-    lines=[]
-    for line in proposal['dsl'].splitlines():
-        if ' refactor.rewrite_import ' in line:
-            parts=shlex.split(line); line=f"STEP {parts[1]} observe.scan WITH '{json.dumps({'project':'org/consumer'})}' AFTER {parts[-1]}"
-        lines.append(line)
-    dsl=tmp_path/'plan.refactor'; dsl.write_text('\n'.join(lines)+'\n')
+    # Explicit, signed rewrite; negative case intentionally targets a missing module.
+    dsl=tmp_path/'plan.refactor'; dsl.write_text(proposal['dsl'] if success else proposal['dsl'].replace('"new_module": "new"','"new_module": "missing"'))
     compiler=Path(__file__).resolve().parents[3]/'wellmanifest/refactoring/compiler.py'
     plan=json.loads(subprocess.check_output([sys.executable,str(compiler),str(dsl)],text=True))
     suite=tmp_path/'suite'; suite.mkdir(); (suite/'test_behavior.py').write_text('import unittest\nfrom consumer import parse\nclass Test(unittest.TestCase):\n    def test_parse(self):\n        self.assertEqual(parse(4),5)\n')
@@ -44,7 +38,17 @@ def test_recipe_e2e(tmp_path, success):
         observed.append((Path(phase).name,p.returncode))
         return p
     out=tmp_path/'session'
-    result=execute(plan,projects,out,'fixture@sha256:'+'a'*64,suite,{k:'.' for k in projects},runner=runner,repair_imports=[{'source':'org/consumer/consumer.py','old_module':'old','new_module':'new' if success else 'missing'}])
+    from gitev.sandbox_transaction import execute_granted
+    from gitev.execution_authorization import binding
+    from gitev.fingerprints import digest_json_strict
+    from gitev.mesh_auth import sign
+    import secrets, time
+    image='fixture@sha256:'+'a'*64
+    roots={k:'.' for k in projects}
+    policy=dict(plan_sha256=digest_json_strict(plan),projects=list(projects),operations=sorted({s['operation'] for s in plan['steps']}))
+    key=secrets.token_bytes(32)
+    grant=sign({'binding':binding(plan,projects,policy,image,suite,roots,'docker'),'nonce':secrets.token_hex(32)},key,'fixture','recipe-executor','execution-grant',int(time.time()))
+    result=execute_granted(plan,projects,out,image,suite,roots,runner=runner,policy=policy,envelope=grant,trust={'fixture':key},state=tmp_path/'secure')
     assert result['status']==('sandbox_candidate' if success else 'rolled_back'),result
     assert ('candidate',1) in observed
     assert all(inventory(v)==before[k] for k,v in projects.items())
@@ -54,7 +58,7 @@ def test_recipe_e2e(tmp_path, success):
     if success:
         assert 'from new import parse' in (out/'candidate/org/consumer/consumer.py').read_text()
         assert 'def parse' in (out/'candidate/org/new/new.py').read_text()
-        assert result['repair_attempts'][0]['status']=='sandbox_repaired'
+        assert any(s['operation']=='refactor.rewrite_import' and s['id'] in result['completed'] for s in plan['steps'])
     else:
         assert all(inventory(out/'candidate'/k)==v for k,v in before.items())
         assert (out/'failed-candidate').exists()

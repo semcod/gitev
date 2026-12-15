@@ -12,7 +12,7 @@ from uriops.refresh import refresh
 from uriops.discovery import digest
 from uriops.epoch import validate_epoch
 
-OPS = {'observe.scan','observe.baseline','observe.dependency_graph','design.plan_migration','refactor.extract_function','refactor.rewrite_import','registry.regenerate','test.differential'}
+OPS = {'refactor.model_repair','observe.scan','observe.baseline','observe.dependency_graph','design.plan_migration','refactor.extract_function','refactor.rewrite_import','registry.regenerate','test.differential'}
 
 def move(src, dst, name):
     # Conservative subset: literal/self-contained functions only; no global dependencies.
@@ -37,12 +37,23 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
     for s in steps:
         if s['operation'] not in OPS or s['id'] in seen or not set(s['after'])<=seen: raise ValueError('unsupported operation or DAG')
         seen.add(s['id'])
+    if authorization_check is None:
+        raise ValueError("authenticated transaction required")
     if local_policy is None:
         raise ValueError("local policy required")
     from .executor_policy import LocalPolicy
     gate = LocalPolicy(local_policy, plan, projects)
     if repair_imports or model_repair_file:
         raise ValueError("implicit repairs denied under local policy")
+    model_steps = [s for s in steps if s['operation']=='refactor.model_repair']
+    if model_steps:
+        if authorization_check is None or len(model_steps)!=1:
+            raise ValueError('model repair requires granted transaction and one attempt')
+        a = model_steps[0]['arguments']
+        if set(a)!= {'project','source'} or '/'.join(Path(a['source']).parts[:2])!=a['project']:
+            raise ValueError('invalid model repair scope')
+        if model_port != 11434:
+            raise ValueError('model repair requires default local endpoint')
     if authorization_check: authorization_check()
     manifest=multi_repo.prepare(projects,out); base=out/'candidate'; events=Events(out/'events.jsonl','refactor-001'); completed=[]; revision=None; dirty=False
     recorder = None
@@ -108,6 +119,26 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
                     revision = reg()
                     if not probe()['suite_passed']: raise RuntimeError('integration evidence failed or unavailable')
             elif op=='registry.regenerate': revision=reg(); dirty=False
+            elif op=='refactor.model_repair':
+                if dirty: raise ValueError('registry refresh required')
+                src=file(a['source'])
+                from .model_repair import repair
+                before=candidate_inventory()
+                def repair_probe():
+                    current=candidate_inventory()
+                    for key in before:
+                        old=dict(before[key]); new=dict(current[key])
+                        if key==project:
+                            rel=str(src.relative_to(base/key))
+                            old.pop(rel,None); new.pop(rel,None)
+                        if old!=new: raise ValueError('repair scope drift')
+                    expected[0]=current
+                    return probe()
+                dirty=True
+                attempt=repair(out,a['source'],repair_probe,port=model_port)
+                result.setdefault('model_attempts',[]).append(attempt)
+                if attempt['status']!='sandbox_repaired': raise RuntimeError('authorized repair failed')
+                expected[0]=candidate_inventory(); revision=reg(); dirty=False
             elif op.startswith('refactor.'):
                 if dirty: raise ValueError('registry refresh required')
                 if reg()!=revision: raise ValueError('workspace drift')
@@ -159,7 +190,9 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
     return result
 
 def main():
+    from .sandbox_transaction import execute_granted
+    from .grant_files import load_credentials
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('plan','projects','out','image','suite','roots'): p.add_argument('--'+k,required=True)
-    p.add_argument('--local-policy',required=True); p.add_argument('--sandbox-only',action='store_true',required=True)
-    p.add_argument('--record-replay',action='store_true'); p.add_argument('--urt-state'); p.add_argument('--urt-principal'); p.add_argument('--model-repair-file'); p.add_argument('--model-port',type=int,default=11434); p.add_argument('--repair-imports'); a=p.parse_args(); load=lambda p:json.loads(Path(p).read_text()); r=execute(load(a.plan),load(a.projects),a.out,a.image,a.suite,load(a.roots),repair_imports=load(a.repair_imports) if a.repair_imports else (),model_repair_file=a.model_repair_file,model_port=a.model_port,urt_state=a.urt_state,urt_principal=a.urt_principal,record_replay=a.record_replay,local_policy=load(a.local_policy) if a.local_policy else None); print(json.dumps(r,indent=2)); return 0 if r['status']=='sandbox_candidate' else 1
+    p.add_argument('--grant',required=True); p.add_argument('--trust-file',required=True); p.add_argument('--secure-state',required=True); p.add_argument('--local-policy',required=True); p.add_argument('--sandbox-only',action='store_true',required=True)
+    p.add_argument('--record-replay',action='store_true'); p.add_argument('--urt-state'); p.add_argument('--urt-principal'); p.add_argument('--model-repair-file'); p.add_argument('--model-port',type=int,default=11434); p.add_argument('--repair-imports'); a=p.parse_args(); load=lambda p:json.loads(Path(p).read_text()); r=execute_granted(load(a.plan),load(a.projects),a.out,a.image,a.suite,load(a.roots),repair_imports=load(a.repair_imports) if a.repair_imports else (),model_repair_file=a.model_repair_file,model_port=a.model_port,urt_state=a.urt_state,urt_principal=a.urt_principal,record_replay=a.record_replay,policy=load(a.local_policy),**load_credentials(a.grant,a.trust_file,a.secure_state)); print(json.dumps(r,indent=2)); return 0 if r['status']=='sandbox_candidate' else 1

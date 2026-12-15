@@ -11,7 +11,8 @@ from pathlib import Path
 
 
 def run(config, args, *, executor=None, readiness=None, exporter=None):
-    from .recipe_execute import execute
+    from .sandbox_transaction import execute_granted
+    from .grant_files import load_credentials
     from .container_runtime import probe
     from .session_export import export
     if not args.trusted_local:
@@ -38,6 +39,7 @@ def run(config, args, *, executor=None, readiness=None, exporter=None):
         raise ValueError('roots must match configured projects')
     if not re.fullmatch(r'[^\s,]+@sha256:[0-9a-f]{64}',args.image) or args.image.startswith('-'):
         raise ValueError('digest-pinned image required')
+    credentials = load_credentials(getattr(args,"grant",None), getattr(args,"trust_file",None), getattr(args,"secure_state",None))
     if not (readiness or probe)(config['engine'])['ready']:
         raise ValueError('container engine unavailable')
     session = Path(config['state'])/'sessions'/uuid.uuid4().hex
@@ -55,7 +57,7 @@ def run(config, args, *, executor=None, readiness=None, exporter=None):
             if not sys.stdin.isatty() or not sys.stderr.isatty():
                 raise ValueError('TUI requires an interactive terminal')
             observer = subprocess.Popen([sys.executable, '-c', 'from gitev.live_refactor import main; main()', '--session', str(session)], stdout=sys.stderr)
-        result = (executor or execute)(plan,projects,session,args.image,args.suite,roots,engine=config['engine'],record_replay=True,model_repair_file=args.model_repair_file,model_port=args.model_port,local_policy=policy,cancel_check=lambda: check_stop(ledger / (session.name + '.stop')))
+        result = (executor or execute_granted)(plan,projects,session,args.image,args.suite,roots,engine=config['engine'],record_replay=True,model_repair_file=args.model_repair_file,model_port=args.model_port,policy=policy,**credentials,cancel_check=lambda: check_stop(ledger / (session.name + '.stop')))
         save(result['status'])
     except BaseException:
         save('interrupted_or_failed')

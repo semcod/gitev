@@ -9,6 +9,9 @@ def test_session(tmp_path):
     config=dict(root=str(root),source=str(a),target=str(b),state=str(tmp_path/'state'),engine='podman')
     args=SimpleNamespace(trusted_local=True,plan=plan,suite=tmp_path,roots=roots,image='python@sha256:'+'a'*64,model_repair_file=None,model_port=11434,export=True,gif=False)
     args.local_policy = make_policy(tmp_path, plan)
+    args.grant = tmp_path / "grant.json"; args.grant.write_text("{}")
+    args.trust_file = tmp_path / "trust.json"; args.trust_file.write_text(json.dumps({"operator":"ab"*32})); args.trust_file.chmod(0o600)
+    args.secure_state = tmp_path / "secure"
     def execute(*a,**kw):
         assert kw['engine']=='podman' and kw['record_replay']; return {'status':'sandbox_candidate'}
     def export(*a,**kw): raise ValueError('export error')
@@ -25,6 +28,9 @@ def test_session_ledger(tmp_path):
     config=dict(root=str(root),source=str(a),target=str(b),state=str(state),engine='podman')
     args=SimpleNamespace(trusted_local=True,plan=plan,suite=tmp_path,roots=roots,image='python@sha256:'+'a'*64,model_repair_file=None,model_port=11434,export=False,gif=False,tui=False)
     args.local_policy = make_policy(tmp_path, plan)
+    args.grant = tmp_path / "grant.json"; args.grant.write_text("{}")
+    args.trust_file = tmp_path / "trust.json"; args.trust_file.write_text(json.dumps({"operator":"ab"*32})); args.trust_file.chmod(0o600)
+    args.secure_state = tmp_path / "secure"
     def fail(*a,**kw):
         assert json.loads(next((state/'session-status').glob('*.json')).read_text())['status']=='running'
         raise RuntimeError('failure')
