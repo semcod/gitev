@@ -1,0 +1,27 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-028",
+  "summary": "Wire TellMesh lease:// into runtime_launcher and CLI script",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-028/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/runtime_launcher.py",
+    "semcod/gitev/pyproject.toml",
+    "semcod/gitev/tests/test_lease_mesh.py",
+    "semcod/gitev/tests/test_runtime_launcher.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

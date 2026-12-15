@@ -160,7 +160,7 @@ def test_live_tellmesh_uricontrol_runtime(tmp_path):
     import urilease
 
     rt_db = tmp_path / "rt.sqlite"
-    rt = Runtime(config={"lease": {"path": str(rt_db)}})
+    rt = Runtime(events_path=tmp_path / "events.jsonl", config={"lease": {"path": str(rt_db)}})
     urilease.register(rt)
     rt_client = TellMeshLeaseClient(runtime=rt)
     claimed = rt_client.claim(

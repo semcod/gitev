@@ -61,3 +61,89 @@ def test_module_entrypoint(tmp_path):
         capture_output=True, text=True, env=env,
     )
     assert empty_proc.returncode != 0
+
+
+def test_doctor_and_lease_tellmesh_bridge(tmp_path, capsys, monkeypatch):
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    monkeypatch.delenv('TELLMESH_LEASE_ENDPOINT', raising=False)
+    monkeypatch.delenv('TELLMESH_LEASE_DB', raising=False)
+
+    root = tmp_path / 'root'
+    root.mkdir()
+    a = root / 'a'
+    b = root / 'b'
+    a.mkdir()
+    b.mkdir()
+    state = tmp_path / 'state'
+
+    assert main(['init', '--root', str(root), '--source', str(a), '--target', str(b), '--state', str(state)]) == 0
+    capsys.readouterr()
+
+    assert main(['doctor', '--config', str(state / 'runtime.json')]) == 0
+    doc_unconfigured = json.loads(capsys.readouterr().out)
+    assert doc_unconfigured['tellmesh_lease'] == {'configured': False, 'ready': False}
+    assert doc_unconfigured['production_ready'] is False
+
+    assert main(['lease', 'health']) == 2
+    blocked = json.loads(capsys.readouterr().out)
+    assert blocked['status'] == 'blocked'
+    assert 'tellmesh_lease_provider_unavailable' in blocked['error']
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            raw = self.rfile.read(int(self.headers.get('Content-Length') or '0')).decode('utf-8')
+            req = json.loads(raw)
+            uri = req['uri']
+            if uri.endswith('/query/health'):
+                body = {'ok': True, 'uri': uri, 'result': {'scheme': 'lease', 'status': 'ok'}}
+            else:
+                body = {
+                    'ok': True,
+                    'uri': uri,
+                    'result': {'lease': {'repository': 'semcod/gitev', 'ticket': 'ticket-028', 'phase': 'claimed'}},
+                }
+            payload = json.dumps(body).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        ep = f'http://127.0.0.1:{port}/uri/call'
+
+        assert main(['doctor', '--config', str(state / 'runtime.json'), '--lease-endpoint', ep]) == 0
+        doc_live = json.loads(capsys.readouterr().out)
+        assert doc_live['tellmesh_lease']['configured'] is True
+        assert doc_live['tellmesh_lease']['ready'] is True
+        assert doc_live['production_ready'] is False
+
+        assert main(['lease', '--endpoint', ep, 'health']) == 0
+        health_out = json.loads(capsys.readouterr().out)
+        assert health_out['ok'] is True
+        assert health_out['publication_authorized'] is False
+
+        assert main([
+            'lease', '--endpoint', ep, 'get',
+            '--repo', 'semcod/gitev', '--ticket', 'ticket-028',
+        ]) == 0
+        get_out = json.loads(capsys.readouterr().out)
+        assert get_out['ok'] is True
+        assert get_out['result']['lease']['ticket'] == 'ticket-028'
+        assert get_out['publication_authorized'] is False
+
+        assert main(['lease', '--endpoint', ep, 'get']) == 2
+        missing_args = json.loads(capsys.readouterr().out)
+        assert missing_args['status'] == 'blocked'
+    finally:
+        server.shutdown()
+        server.server_close()

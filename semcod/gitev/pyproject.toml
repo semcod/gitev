@@ -89,6 +89,7 @@ gitev-experience = "gitev.experience:main"
 gitev-sensors = "gitev.sensors:main"
 gitev-sensor-live = "gitev.sensor_live:main"
 gitev-sensor-policy = "gitev.sensor_policy:main"
+gitev-lease-mesh = "gitev.lease_mesh:main"
 [project.optional-dependencies]
 contracts = ["jsonschema>=4,<5"]
 animation = ["Pillow>=10,<13"]
