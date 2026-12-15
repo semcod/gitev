@@ -8,12 +8,12 @@
 
 ## Goal and scope
 
-Add the `check` target (`check: test test-scripts`) to `Makefile` and disable pytest cache/plugin autoload in `test-scripts` (`-p no:cacheprovider -p no:wellmanifest_governance`) so the dynamic `semcod` account profile in `onedev-agent` (`make check`) executes cleanly without hardcoded per-repository config.
+Update `Makefile` `test:` to run `semcod/gitev/tests` and `semcod/uriops/tests` via `pytest -q -p no:cacheprovider -p no:wellmanifest_governance` (so optional-dependency `pytest.importorskip('networkx')` / `hypothesis` and parametrized tests execute cleanly without crashing `unittest` discovery in offline OneDev executors) and add `check: test test-scripts` so the dynamic `semcod` account profile in `onedev-agent` runs cleanly.
 
 ## Acceptance criteria
 
 - [x] AC-01: `grep -q "^check:" Makefile` matches `check: test test-scripts`.
-- [x] AC-02: `make PYTHON=.venv/bin/python check` passes (`125` gitev OK, `32` uriops OK / 1 skipped, `9 passed` script tests).
+- [x] AC-02: `make PYTHON=.venv/bin/python check` passes (`306` gitev pytest + `32` uriops pytest + `9` script pytest).
 - [x] AC-03: `./project/governance-check.sh --base main` passes with `0 errors, 0 warnings`.
 
 ## Tracking boundary
