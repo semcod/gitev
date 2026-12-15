@@ -14,4 +14,11 @@ class Tests(unittest.TestCase):
  def test_duplicate(self):
   with self.assertRaises(ValueError): compile_typed(S.replace('"symbol":"parse"','"symbol":"parse","symbol":"other"'))
  def test_projection(self):
-  self.assertEqual(sum(x['status']=='draft' for x in projections()),20); self.assertTrue(all(not x['execution_allowed'] for x in projections()))
+  self.assertEqual(sum(x['status']=='draft' for x in projections()),21); self.assertTrue(all(not x['execution_allowed'] for x in projections()))
+ def test_model_repair_scope(self):
+  from conditions import requirements
+  op='refactor.model_repair'
+  self.assertEqual(validate_args(op,{'project':'a/b','source':'a/b/core.py'})['project'],'a/b')
+  for source in ('a/c/core.py','a/b/core.js','a/b/../core.py'):
+   with self.assertRaises(ValueError): validate_args(op,{'project':'a/b','source':source})
+  self.assertIn('model_authorized',requirements(op)['pre'])

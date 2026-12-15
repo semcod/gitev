@@ -510,5 +510,13 @@
       "unknown"
     ],
     "execution_allowed": false
+  },
+  {
+    "id": "refactor.model_repair",
+    "family": "refactor",
+    "effects": [
+      "unknown"
+    ],
+    "execution_allowed": false
   }
 ]

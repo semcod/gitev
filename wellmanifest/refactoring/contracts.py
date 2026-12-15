@@ -4,6 +4,7 @@ from pathlib import Path, PurePosixPath
 from reference import CATALOG
 
 FIELDS = {
+ 'refactor.model_repair': ('project','source'),
  'refactor.remove_duplication': ('source','target','symbol','target_symbol','evidence_ref'),
  'refactor.replace_algorithm': ('source','target','symbol','target_symbol','evidence_ref'),
  'refactor.introduce_adapter': ('source','target','symbol','target_symbol','evidence_ref'),
@@ -41,6 +42,7 @@ def validate_args(operation,args):
     for key,value in args.items():
         if not valid(key,value): raise ValueError('INVALID_ARGUMENT: '+key)
     if 'source' in args and args.get('target')==args['source']: raise ValueError('IDENTICAL_TARGET')
+    if operation == "refactor.model_repair" and ("/".join(args["source"].split("/")[:2]) != args["project"] or not args["source"].endswith(".py")): raise ValueError("INVALID_REPAIR_SCOPE")
     return args
 
 def compile_typed(source):

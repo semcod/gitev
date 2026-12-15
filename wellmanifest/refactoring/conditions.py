@@ -7,6 +7,8 @@ MUTATIONS = {'refactor.extract_function','refactor.move_symbol','refactor.move_f
 CONSOLIDATION = {"refactor.remove_duplication", "refactor.replace_algorithm", "refactor.introduce_adapter", "maintenance.update_dependency"}
 
 def requirements(operation):
+    if operation == "refactor.model_repair":
+        return {"pre":["scope_checked","baseline_captured","sandbox_ready","registry_current","model_authorized"],"post":["syntax_valid","effect_observed","registry_refreshed"],"preserve":["public_contract","observable_behavior"]}
     if operation in CONSOLIDATION:
         return {"pre":["scope_checked","baseline_captured","dependencies_checked","sandbox_ready","contract_checked","behavior_checked","license_checked","registry_current"], "post":["syntax_valid","effect_observed","registry_refreshed"], "preserve":["public_contract","observable_behavior"]}
     if operation == "recovery.rollback":

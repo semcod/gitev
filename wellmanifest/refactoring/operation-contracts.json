@@ -233,6 +233,15 @@
     "execution_allowed": false
   },
   {
+    "operation": "refactor.model_repair",
+    "status": "draft",
+    "required": [
+      "project",
+      "source"
+    ],
+    "execution_allowed": false
+  },
+  {
     "operation": "refactor.move_file",
     "status": "draft",
     "required": [
