@@ -331,4 +331,7 @@ RC3.6: see [RC3.6.md](RC3.6.md) for combined demonstration preflight.
 See [RC4.md](RC4.md), [RC4.1.md](RC4.1.md), [RC4.2.md](RC4.2.md), and [RC4.3.md](RC4.3.md) for installation audit, native qualification collector, and security hardening.
 
 ## RC5
-See [RC5.md](RC5.md), [RC5.1.md](RC5.1.md) (OS identity provisioning preview), [RC5.2.md](RC5.2.md) (Authorization Broker), [RC5.3.md](RC5.3.md) (Central authority preview), [RC5.4.md](RC5.4.md) (Sandbox Snapshot Integrity), [RC5.5.md](RC5.5.md) (Model Authorization), and [RC5.6.md](RC5.6.md) (Authenticated Release Evidence). Production remains blocked.
+See [RC5.md](RC5.md), [RC5.1.md](RC5.1.md) (OS identity provisioning preview), [RC5.2.md](RC5.2.md) (Authorization Broker), [RC5.3.md](RC5.3.md) (Central authority preview), [RC5.4.md](RC5.4.md) (Sandbox Snapshot Integrity), [RC5.5.md](RC5.5.md) (Model Authorization), [RC5.6.md](RC5.6.md) (Authenticated Release Evidence), and [RC5.7.md](RC5.7.md) (Python supply chain inventory). Production remains blocked.
+
+## RC6
+See [RC6.md](RC6.md) for the production qualification collector. Production remains blocked.
