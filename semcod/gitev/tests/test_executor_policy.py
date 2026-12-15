@@ -26,12 +26,12 @@ def test_denied(change):
 def test_repair_blocked(tmp_path):
     p,r,g=fixture(); out=tmp_path/'out'
     with pytest.raises(ValueError,match='implicit repairs'):
-        execute(p,r,out,'image','suite',{},local_policy=g,model_repair_file='a.py')
+        execute(p,r,out,'image','suite',{},local_policy=g,model_repair_file='a.py',authorization_check=lambda:None)
     assert not out.exists()
 
 
 def test_missing_policy(tmp_path):
     p,r,g=fixture(); out=tmp_path/'out'
     with pytest.raises(ValueError,match='local policy required'):
-        execute(p,r,out,'image','suite',{})
+        execute(p,r,out,'image','suite',{},authorization_check=lambda:None)
     assert not out.exists()

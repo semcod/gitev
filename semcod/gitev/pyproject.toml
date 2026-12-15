@@ -8,6 +8,7 @@ requires-python = ">=3.10"
 dependencies = ["packaging>=23"]
 [project.scripts]
 gitev-release-review = "gitev.release_gate:main"
+gitev-operator-grant = "gitev.operator_grant:main"
 gitev-cross-language = "gitev.cross_language:main"
 gitev-autonomy-benchmark = "gitev.autonomy_benchmark:main"
 gitev-supply-chain = "gitev.supply_chain:main"
