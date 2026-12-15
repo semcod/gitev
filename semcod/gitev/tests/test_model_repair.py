@@ -13,7 +13,7 @@ def test_model_repair(tmp_path,success):
         ok=success and 'return 1' in path.read_text()
         return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression'}]}}
     def selector(diag,registry,*args,**kwargs):
-        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+        return {'status':'advisory','strategy':'qwen3.5:4b','registry_revision':json.loads(registry.read_text())['revision']}
     seen=[]
     def generator(prompt,*args,**kwargs):
         seen.append(prompt)
@@ -39,7 +39,7 @@ def test_model_repair_passes_relocated_symbols(tmp_path):
         diag='' if ok else "ImportError: cannot import name 'module_of' from 'pkg.utils'"
         return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression','diagnostic':diag}]}}
     def selector(diag,registry,*args,**kwargs):
-        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+        return {'status':'advisory','strategy':'qwen3.5:4b','registry_revision':json.loads(registry.read_text())['revision']}
     seen=[]
     def generator(prompt,*args,**kwargs):
         seen.append(prompt)
@@ -64,7 +64,7 @@ def test_model_repair_src_layout_and_mixed_import_split(tmp_path):
         diag='' if ok else "ImportError: cannot import name 'max_power_w' from 'usbc.pd'"
         return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression','diagnostic':diag}]}}
     def selector(diag,registry,*args,**kwargs):
-        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+        return {'status':'advisory','strategy':'qwen3.5:4b','registry_revision':json.loads(registry.read_text())['revision']}
     seen=[]
     def generator(prompt,*args,**kwargs):
         seen.append(prompt)
@@ -89,7 +89,7 @@ def test_model_repair_name_error_same_file_insertion(tmp_path):
         diag='' if ok else "NameError: name 'dsl_for' is not defined"
         return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression','diagnostic':diag}]}}
     def selector(diag,registry,*args,**kwargs):
-        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+        return {'status':'advisory','strategy':'qwen3.5:4b','registry_revision':json.loads(registry.read_text())['revision']}
     seen=[]
     def generator(prompt,*args,**kwargs):
         seen.append(prompt)
@@ -120,7 +120,7 @@ def test_model_repair_bounds_large_file_and_diagnostics_for_small_ctx(tmp_path):
         diag='' if ok else long_diag
         return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression','diagnostic':diag}]}}
     def selector(diag,registry,*args,**kwargs):
-        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+        return {'status':'advisory','strategy':'qwen3.5:4b','registry_revision':json.loads(registry.read_text())['revision']}
     seen=[]
     def generator(prompt,*args,**kwargs):
         seen.append(prompt)
@@ -147,13 +147,13 @@ def test_model_repair_respects_custom_generator_allowlist(tmp_path):
         asked.append(list(strategies))
         return {'status':'advisory','strategy':strategies[0],'registry_revision':json.loads(registry.read_text())['revision']}
     def bad_selector(diag,registry,*args,**kwargs):
-        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
-    def generator(prompt,events,*args,model='qwen3:4b',**kwargs):
+        return {'status':'advisory','strategy':'qwen2.5-coder:3b','registry_revision':json.loads(registry.read_text())['revision']}
+    def generator(prompt,events,*args,model='qwen3.5:4b',**kwargs):
         return {'content':json.dumps({'before_sha256':digest(original.encode()),'old':'return 0','new':'return 1'})}
     with pytest.raises(ValueError,match='unsupported generator allowlist'):
-        repair(out,'org/a/a.py',probe,selector=selector,generator=generator,generators=['bielik:7b'])
-    blocked=repair(out,'org/a/a.py',probe,selector=bad_selector,generator=generator,generators=['qwen2.5-coder:3b'])
+        repair(out,'org/a/a.py',probe,selector=selector,generator=generator,generators=['qwen2.5-coder:3b'])
+    blocked=repair(out,'org/a/a.py',probe,selector=bad_selector,generator=generator,generators=['qwen3.5:4b'])
     assert blocked['status']=='blocked'
-    res=repair(out,'org/a/a.py',probe,selector=selector,generator=generator,generators=['qwen2.5-coder:3b'])
-    assert res['status']=='sandbox_repaired' and res['model']=='qwen2.5-coder:3b'
-    assert asked==[['qwen2.5-coder:3b']]
+    res=repair(out,'org/a/a.py',probe,selector=selector,generator=generator,generators=['qwen3.5:4b'])
+    assert res['status']=='sandbox_repaired' and res['model']=='qwen3.5:4b'
+    assert asked==[['qwen3.5:4b']]

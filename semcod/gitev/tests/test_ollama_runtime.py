@@ -51,7 +51,7 @@ class OllamaTests(unittest.TestCase):
         self.assertEqual(run_so('STOP')[0]['reason'],'MODEL_ABSTAINED')
         self.assertEqual(run_so('unknown')[0]['status'],'blocked')
 
-    def test_systemone_qwen25_strategy(self):
+    def test_systemone_qwen35_strategy(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d); root=p/'workspace'; repo=root/'org'/'repo'; repo.mkdir(parents=True)
             (repo/'a.py').write_text('x=1'); body={'inventory':inventory(root)}
@@ -61,7 +61,7 @@ class OllamaTests(unittest.TestCase):
                 def open(self,req,timeout):
                     if req.full_url.endswith('/api/chat'):
                         raise urllib.error.HTTPError(req.full_url,502,'Bad Gateway',{},io.BytesIO(b'"d1:3b" does not support chat'))
-                    return io.BytesIO(json.dumps({'model':'d1:3b','answers':{'strategy':{'type':'choice','choice':'qwen2.5-coder:3b'}}}).encode())
-            res=select({'before':snap('pass'),'after':snap('fail')},reg,root,Events(p/'events','test'),['qwen2.5-coder:3b'],budget=1,opener=Backend())
+                    return io.BytesIO(json.dumps({'model':'d1:3b','answers':{'strategy':{'type':'choice','choice':'qwen3.5:4b'}}}).encode())
+            res=select({'before':snap('pass'),'after':snap('fail')},reg,root,Events(p/'events','test'),['qwen3.5:4b'],budget=1,opener=Backend())
             self.assertEqual(res['status'],'advisory')
-            self.assertEqual(res['strategy'],'qwen2.5-coder:3b')
+            self.assertEqual(res['strategy'],'qwen3.5:4b')

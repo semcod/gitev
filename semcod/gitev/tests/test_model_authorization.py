@@ -1,6 +1,6 @@
 import copy
 import pytest
-from gitev.model_authorization import PROFILE, QWEN25_PROFILE, validate_profile
+from gitev.model_authorization import DEFAULT_PROFILE, PROFILE, QWEN35_PROFILE, validate_profile
 from gitev.executor_policy import LocalPolicy
 from gitev.fingerprints import digest_json_strict
 
@@ -23,11 +23,12 @@ def test_endpoint_and_unused():
     with pytest.raises(ValueError): validate_profile({'model_profile':PROFILE},[],11434)
     validate_profile({},[],11434)
 
-def test_qwen25_profile_accepted_and_immutable():
+def test_qwen35_profile_default_accepted_and_qwen25_rejected():
     plan={'steps':STEPS}
-    policy=dict(plan_sha256=digest_json_strict(plan),projects=['org/a'],operations=['refactor.model_repair'],model_profile=copy.deepcopy(QWEN25_PROFILE))
+    assert DEFAULT_PROFILE == QWEN35_PROFILE
+    policy=dict(plan_sha256=digest_json_strict(plan),projects=['org/a'],operations=['refactor.model_repair'],model_profile=copy.deepcopy(QWEN35_PROFILE))
     gate=LocalPolicy(policy,plan,{'org/a':'a'})
-    assert gate.model_profile['generators']==['qwen2.5-coder:3b']
-    for bad in (['bielik'],['qwen2.5-coder:3b','extra']):
-        broken=copy.deepcopy(QWEN25_PROFILE); broken['generators']=bad
+    assert gate.model_profile['generators']==['qwen3.5:4b']
+    for bad in (['bielik'],['qwen2.5-coder:3b'],['qwen3.5:4b','extra']):
+        broken=copy.deepcopy(QWEN35_PROFILE); broken['generators']=bad
         with pytest.raises(ValueError): validate_profile({'model_profile':broken},STEPS,11434)
