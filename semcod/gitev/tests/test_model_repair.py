@@ -99,3 +99,38 @@ def test_model_repair_name_error_same_file_insertion(tmp_path):
     payload=json.loads(seen[0].splitlines()[-1])
     assert payload['relocated_symbols']==[{'module':'content.uribus_dsl','symbol':'dsl_for'}]
     assert payload['import_repairs']==[{'old_line':'import urllib.request','keep_import':'import urllib.request','add_import':'from content.uribus_dsl import dsl_for','replacement':'import urllib.request\nfrom content.uribus_dsl import dsl_for'}]
+
+def test_model_repair_bounds_large_file_and_diagnostics_for_small_ctx(tmp_path):
+    a=tmp_path/'a'/'src'/'content'; a.mkdir(parents=True)
+    b=tmp_path/'b'/'src'/'portalmenu'; b.mkdir(parents=True)
+    padding='x' * 11500
+    original=(
+        'from . import __version__, views\n\n'
+        f'PAGE = "{padding}"\n\n'
+        'def decide():\n    return is_loopback("127.0.0.1")\n'
+    )
+    (a/'server.py').write_text(original)
+    (b/'net.py').write_text('def is_loopback(ip):\n    return ip == "127.0.0.1"\n')
+    out=tmp_path/'session'
+    prepare({'org/a':str(tmp_path/'a'),'org/b':str(tmp_path/'b')},out)
+    path=out/'candidate/org/a/src/content/server.py'
+    long_diag=('header\n' * 600) + "NameError: name 'is_loopback' is not defined\n"
+    def probe():
+        ok='from portalmenu.net import is_loopback' in path.read_text()
+        diag='' if ok else long_diag
+        return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression','diagnostic':diag}]}}
+    def selector(diag,registry,*args,**kwargs):
+        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+    seen=[]
+    def generator(prompt,*args,**kwargs):
+        seen.append(prompt)
+        return {'content':json.dumps({'before_sha256':digest(original.encode()),'old':'from . import __version__, views','new':'from . import __version__, views\nfrom portalmenu.net import is_loopback'})}
+    result=repair(out,'org/a/src/content/server.py',probe,selector=selector,generator=generator,roots={'org/a':'src','org/b':'src'})
+    assert result['status']=='sandbox_repaired'
+    payload=json.loads(seen[0].splitlines()[-1])
+    assert payload['before_sha256']==digest(original.encode())
+    assert len(payload['code'])<=3000
+    assert 'from . import __version__, views' in payload['code']
+    assert len(payload['sensor_changes'][0]['diagnostic'])<=1200
+    assert "NameError: name 'is_loopback' is not defined" in payload['sensor_changes'][0]['diagnostic']
+    assert payload['import_repairs'][0]['replacement']=='from . import __version__, views\nfrom portalmenu.net import is_loopback'
