@@ -1,0 +1,29 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-029",
+  "summary": "Support Ollama System One d1:3b decision endpoint and structured patch schema",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-029/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "scripts/ollama_qualify.py",
+    "semcod/gitev/gitev/model_repair.py",
+    "semcod/gitev/gitev/ollama_runtime.py",
+    "semcod/gitev/gitev/stream.py",
+    "semcod/gitev/tests/test_ollama_runtime.py",
+    "semcod/gitev/tests/test_stream.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

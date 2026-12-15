@@ -1,7 +1,7 @@
 import io
 import json
 import unittest
-from gitev.stream import generate
+from gitev.stream import PATCH_SCHEMA, generate
 class Events:
     def __init__(self): self.rows=[]
     def emit(self,p,m,**metadata): self.rows.append((p,m))
@@ -26,3 +26,10 @@ class StreamTests(unittest.TestCase):
         e=Events()
         with self.assertRaises(ValueError): generate('x',e,opener=Backend([{'error':'secret'}]))
         self.assertNotIn('secret',str(e.rows))
+    def test_response_format_forwarded(self):
+        e=Events(); b=Backend([{'message':{'content':'{}'},'done':True}])
+        generate('x',e,opener=b,response_format=PATCH_SCHEMA)
+        self.assertEqual(b.request['format'],PATCH_SCHEMA)
+        b_default=Backend([{'message':{'content':'{}'},'done':True}])
+        generate('x',e,opener=b_default)
+        self.assertNotIn('format',b_default.request)

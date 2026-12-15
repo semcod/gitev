@@ -9,7 +9,7 @@ from pathlib import Path
 from gitev.decision import _NoRedirect
 from gitev.live import Events
 from gitev.ollama_runtime import select
-from gitev.stream import generate
+from gitev.stream import PATCH_SCHEMA, generate
 from gitev.typed_patch import validate, digest
 from uriops.refresh import refresh
 
@@ -53,7 +53,8 @@ def qualify(port=11434, discovery=discover, selector=select, generator=generate)
                 return report
             for model in required[1:]:
                 start = time.monotonic()
-                response = generator('Return only JSON with before_sha256, old, new. Fix increment to return x + 1. '+json.dumps({'before_sha256':digest(original),'code':original.decode()}),events,model=model,port=port)
+                kw = {'response_format': PATCH_SCHEMA} if generator is generate else {}
+                response = generator('Return only JSON with before_sha256, old, new. Fix increment to return x + 1. '+json.dumps({'before_sha256':digest(original),'code':original.decode()}),events,model=model,port=port,**kw)
                 updated = validate(response['content'],original)
                 checks[model] = ast.dump(ast.parse(updated)) == ast.dump(ast.parse('def increment(x):\n    return x + 1\n'))
                 report.setdefault('metrics',{})[model] = {'wall_seconds':time.monotonic()-start, **response.get('metrics',{})}
