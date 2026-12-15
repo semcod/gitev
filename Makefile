@@ -1,12 +1,18 @@
+PYTHON ?= python3
+
 test:
-	cd semcod/gitev && PYTHONPATH=.:../uriops python3 -m unittest discover -s tests
-	cd semcod/uriops && PYTHONPATH=. python3 -m unittest discover -s tests
+	cd semcod/gitev && PYTHONPATH=.:../uriops $(PYTHON) -m unittest discover -s tests
+	cd semcod/uriops && PYTHONPATH=. $(PYTHON) -m unittest discover -s tests
+
+.PHONY: test-scripts
+test-scripts:
+	PYTHONPATH=scripts:semcod/gitev:semcod/uriops $(PYTHON) -m pytest -q scripts/test_demo.py scripts/test_podman_qualify.py
 
 # Use a dedicated output outside the scanned workspace.
 REGISTRY_OUT ?= $(CURDIR)/../uriops-ci-registry
 .PHONY: registry-refresh ci
 registry-refresh:
-	PYTHONPATH=semcod/uriops python3 -m uriops.refresh --root "$(CURDIR)" --out "$(REGISTRY_OUT)"
+	PYTHONPATH=semcod/uriops $(PYTHON) -m uriops.refresh --root "$(CURDIR)" --out "$(REGISTRY_OUT)"
 ci:
 	$(MAKE) registry-refresh
 	$(MAKE) test
@@ -15,7 +21,20 @@ ci:
 GRAPH_OUT ?= $(CURDIR)/../gitev-graph-runtime
 .PHONY: graph-refresh ci-graph
 graph-refresh:
-	PYTHONPATH=semcod/gitev:semcod/uriops python3 -m gitev.graph_refresh --root "$(CURDIR)" --out "$(GRAPH_OUT)"
+	PYTHONPATH=semcod/gitev:semcod/uriops $(PYTHON) -m gitev.graph_refresh --root "$(CURDIR)" --out "$(GRAPH_OUT)"
 ci-graph:
 	$(MAKE) graph-refresh
 	@status=0; $(MAKE) test || status=$$?; $(MAKE) graph-refresh || exit $$?; exit $$status
+
+.PHONY: demo demo-prepare
+DEMO_OUT ?= $(CURDIR)/../gitev-demo
+DEMO_ENGINE ?= podman
+demo:
+	PYTHONPATH=semcod/gitev:semcod/uriops $(PYTHON) scripts/demo.py --out "$(DEMO_OUT)" --engine "$(DEMO_ENGINE)" --image "$(IMAGE)"
+demo-prepare:
+	PYTHONPATH=semcod/gitev:semcod/uriops $(PYTHON) scripts/demo.py --out "$(DEMO_OUT)" --engine "$(DEMO_ENGINE)" --image "$(IMAGE)" --prepare-only
+
+.PHONY: qualify-podman
+PODMAN_REPORT ?= $(CURDIR)/../podman-report.json
+qualify-podman:
+	PYTHONPATH=semcod/gitev:semcod/uriops $(PYTHON) scripts/podman_qualify.py --image "$(IMAGE)" --out "$(PODMAN_REPORT)"
