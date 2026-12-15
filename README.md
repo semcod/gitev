@@ -314,3 +314,8 @@ See RC3-FINAL.md for regression closure.
 
 ## RC3.1
 See [RC3.1.md](RC3.1.md) for operator grant issuance.
+
+## RC3.2
+See [RC3.2.md](RC3.2.md) for the disposable deployment demo.
+
+RC3.3: see [RC3.3.md](RC3.3.md) for native Podman preflight.
