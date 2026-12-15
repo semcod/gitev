@@ -1,0 +1,3 @@
+# RC5.7 — Python supply chain inventory
+
+Run `make qualify-supply SUPPLY_REPORT=/path/to/new-report.json` in the installed virtual environment. The command intentionally exits 1: inventory alone cannot qualify a release. It does not install or download packages. It inventories all visible installed distributions, not just GitEv. Edges reflect active base requirements; optional extras are not resolved. CycloneDX-shaped JSON has not been validated against the official schema. No CVE, license, wheel integrity or Organism Guard verification is implemented. Use an independently approved pip-audit installation and a clean environment for subsequent vulnerability checks. Historical regression results are not new evidence.

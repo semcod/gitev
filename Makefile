@@ -8,7 +8,8 @@ test:
 test-scripts:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts:semcod/gitev:semcod/uriops $(PYTHON) -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance \
 		scripts/test_demo.py scripts/test_podman_qualify.py scripts/test_ollama_qualify.py \
-		scripts/test_demo_autonomous.py scripts/test_native_qualify.py scripts/test_isolation_probe.py
+		scripts/test_demo_autonomous.py scripts/test_native_qualify.py scripts/test_isolation_probe.py \
+		scripts/test_python_supply.py scripts/test_production_qualify.py
 
 check: test test-scripts
 
@@ -62,3 +63,13 @@ qualify-native:
 .PHONY: qualify-isolation
 qualify-isolation:
 	$(PYTHON) scripts/isolation_probe.py
+
+.PHONY: qualify-supply
+SUPPLY_REPORT ?= $(CURDIR)/../python-supply.json
+qualify-supply:
+	$(PYTHON) scripts/python_supply.py --out "$(SUPPLY_REPORT)"
+
+.PHONY: qualify-production
+PRODUCTION_OUT ?= $(CURDIR)/../gitev-production
+qualify-production:
+	$(PYTHON) scripts/production_qualify.py --image "$(IMAGE)" --port "$(OLLAMA_PORT)" --out "$(PRODUCTION_OUT)" --regression
