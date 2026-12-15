@@ -1,0 +1,29 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-035",
+  "summary": "Batch git blob reads in duplication scan and support explicit same-file consumer extraction with NameError repair",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-035/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/duplication.py",
+    "semcod/gitev/gitev/model_repair.py",
+    "semcod/gitev/gitev/recipe_execute.py",
+    "semcod/gitev/tests/test_duplication.py",
+    "semcod/gitev/tests/test_model_repair.py",
+    "semcod/gitev/tests/test_recipe_execute.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

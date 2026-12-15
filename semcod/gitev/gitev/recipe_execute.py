@@ -54,7 +54,7 @@ def _bind_target(target, locals_):
         return all(_bind_target(elt, locals_) for elt in target.elts)
     return False
 
-def move(src, dst, name):
+def move(src, dst, name, *, allow_source_consumer=False):
     # Pure self-contained function extraction; blocks globals, imports, and unsafe calls.
     text=src.read_text(); tree=ast.parse(text)
     nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name==name]
@@ -87,7 +87,7 @@ def move(src, dst, name):
         for x in ast.walk(stmt):
             if isinstance(x,ast.Name) and isinstance(x.ctx,ast.Load) and x.id not in locals_ and id(x) not in builtin_call_funcs:
                 raise ValueError('dependency closure not established')
-    if any(isinstance(x,ast.Name) and x.id==name for x in ast.walk(tree)): raise ValueError('source consumer requires explicit migration')
+    if not allow_source_consumer and any(isinstance(x,ast.Name) and x.id==name for x in ast.walk(tree)): raise ValueError('source consumer requires explicit migration')
     old=dst.read_text() if dst.exists() else ''
     if any(isinstance(x,(ast.Name,ast.arg)) and getattr(x,'id',getattr(x,'arg',None))==name or isinstance(x,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)) and x.name==name or isinstance(x,ast.ImportFrom) or isinstance(x,ast.Import) for x in ast.walk(ast.parse(old))): raise ValueError('target collision or imports')
     lines=text.splitlines(keepends=True); code=''.join(lines[n.lineno-1:n.end_lineno]); rest=''.join(lines[:n.lineno-1]+lines[n.end_lineno:]); new=old.rstrip()+'\n\n'+code if old.strip() else code
@@ -214,7 +214,7 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
                 if op=='refactor.extract_function':
                     dst=file(a['target'])
                     if src==dst: raise ValueError('same file')
-                    move(src,dst,a['symbol'])
+                    move(src,dst,a['symbol'],allow_source_consumer=bool(a.get('allow_source_consumer',False)))
                 else:
                     text,count=rewrite(src.read_text(),a['old_module'],a['new_module'],symbol=a.get('symbol'))
                     if not count: raise ValueError('no matching import')

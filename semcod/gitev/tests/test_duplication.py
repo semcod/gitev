@@ -34,3 +34,19 @@ def test_skips_hidden_governance_files(tmp_path):
     result = analyze(tmp_path, 'org')
     assert result['files'] == 2
     assert all(occ['path'] == 'core.py' for d in result['duplicates'] for occ in d['occurrences'])
+
+
+def test_batch_reads_multiple_blobs_per_repo(tmp_path):
+    for name in ('a', 'b'):
+        repo = tmp_path / 'org' / name
+        repo.mkdir(parents=True)
+        (repo / 'm1.py').write_text('def shared(x):\n    return x + 1\n')
+        (repo / 'm2.py').write_text('def shared(x):\n    return x + 1\n')
+        (repo / 'uniq.py').write_text(f'def only_{name}(x):\n    return "{name}"\n')
+        subprocess.run(['git', '-C', str(repo), 'init'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(repo), 'add', '.'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(repo), '-c', 'user.name=Test', '-c', 'user.email=t@e.invalid', 'commit', '-m', 'init'], check=True, capture_output=True)
+    result = analyze(tmp_path, 'org')
+    assert result['files'] == 6
+    assert result['parse_errors'] == []
+    assert any(d['kind'] == 'symbol' and len(d['occurrences']) == 4 for d in result['duplicates'])

@@ -13,6 +13,35 @@ def run_git(repo, *args):
     return subprocess.check_output(['git', '-C', str(repo), *args], stderr=subprocess.PIPE)
 
 
+def _read_blobs(repo, oids):
+    if not oids:
+        return {}
+    proc = subprocess.run(
+        ['git', '-C', str(repo), 'cat-file', '--batch'],
+        input=('\n'.join(oids) + '\n').encode('ascii'),
+        check=True,
+        capture_output=True,
+    )
+    out = proc.stdout
+    pos = 0
+    blobs = {}
+    for oid in oids:
+        nl = out.find(b'\n', pos)
+        if nl == -1:
+            raise ValueError(f'truncated git cat-file header for {oid}')
+        header = out[pos:nl].split()
+        pos = nl + 1
+        if len(header) != 3 or header[1] != b'blob':
+            raise ValueError(f'unexpected git cat-file entry for {oid}')
+        size = int(header[2])
+        end = pos + size
+        if end > len(out):
+            raise ValueError(f'truncated git cat-file body for {oid}')
+        blobs[oid] = out[pos:end]
+        pos = end + 1 if out[end:end + 1] == b'\n' else end
+    return blobs
+
+
 from .fingerprints import digest_bytes as digest
 
 
@@ -25,6 +54,7 @@ def analyze(root, org):
     for job in jobs:
         project, commit = job['project'], job['commit']
         repo = repository(root, project)
+        entries = []
         for entry in run_git(repo, 'ls-tree', '-r', '-z', commit).split(b'\0'):
             if not entry:
                 continue
@@ -36,7 +66,10 @@ def analyze(root, org):
             parts = Path(name).parts
             if any(part.startswith('.') for part in parts) or parts[-1] == 'wellmanifest_governance.py':
                 continue
-            raw = run_git(repo, 'cat-file', 'blob', oid.decode('ascii'))
+            entries.append((name, oid.decode('ascii')))
+        blobs = _read_blobs(repo, sorted({oid for _, oid in entries}))
+        for name, oid_str in entries:
+            raw = blobs[oid_str]
             key = digest(raw)
             files += 1
             location = dict(project=project, commit=commit, path=name)
