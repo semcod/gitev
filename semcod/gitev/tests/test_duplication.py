@@ -19,3 +19,18 @@ def test_cross_repo(tmp_path):
     assert {d['kind'] for d in result['duplicates']} == {'file', 'symbol'}
     assert all(d['projects'] == ['org/a', 'org/b'] for d in result['duplicates'])
     assert not result['execution_authorized']
+
+
+def test_skips_hidden_governance_files(tmp_path):
+    for name in ('a', 'b'):
+        repo = tmp_path / 'org' / name
+        (repo / '.governance').mkdir(parents=True)
+        (repo / 'core.py').write_text('def parse(x):\n    return x + 1\n')
+        (repo / '.governance' / 'check.py').write_text('def gov():\n    return 1\n')
+        (repo / 'wellmanifest_governance.py').write_text('def gov2():\n    return 2\n')
+        subprocess.run(['git', '-C', str(repo), 'init'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(repo), 'add', '.'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(repo), '-c', 'user.name=Test', '-c', 'user.email=t@e.invalid', 'commit', '-m', 'init'], check=True, capture_output=True)
+    result = analyze(tmp_path, 'org')
+    assert result['files'] == 2
+    assert all(occ['path'] == 'core.py' for d in result['duplicates'] for occ in d['occurrences'])

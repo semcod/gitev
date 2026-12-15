@@ -33,6 +33,9 @@ def analyze(root, org):
             if kind != b'blob' or mode not in (b'100644', b'100755') or not path.endswith(b'.py'):
                 continue
             name = path.decode('utf-8', 'surrogateescape')
+            parts = Path(name).parts
+            if any(part.startswith('.') for part in parts) or parts[-1] == 'wellmanifest_governance.py':
+                continue
             raw = run_git(repo, 'cat-file', 'blob', oid.decode('ascii'))
             key = digest(raw)
             files += 1

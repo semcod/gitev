@@ -1,0 +1,31 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-032",
+  "summary": "Support typed pure extraction, relative import rewrites, relocated symbols, and clean duplication scan",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-032/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/duplication.py",
+    "semcod/gitev/gitev/model_repair.py",
+    "semcod/gitev/gitev/recipe_execute.py",
+    "semcod/gitev/gitev/repair_loop.py",
+    "semcod/gitev/tests/test_duplication.py",
+    "semcod/gitev/tests/test_model_repair.py",
+    "semcod/gitev/tests/test_recipe_execute.py",
+    "semcod/gitev/tests/test_repair_loop.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

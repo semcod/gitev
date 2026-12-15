@@ -7,14 +7,25 @@ from .four_state import inventory, compare
 from .live import Events
 
 
-def rewrite(text, old, new):
-    if not all(x.isidentifier() for name in (old,new) for x in name.split('.')) or old == new:
+def rewrite(text, old, new, *, symbol=None):
+    old_level = len(old) - len(old.lstrip('.'))
+    old_mod = old[old_level:]
+    if (
+        not new
+        or not all(x.isidentifier() for x in new.split('.'))
+        or (old_level == 0 and not old_mod)
+        or (old_mod and not all(x.isidentifier() for x in old_mod.split('.')))
+        or old == new
+        or (symbol is not None and (not isinstance(symbol, str) or not symbol.isidentifier()))
+    ):
         raise ValueError('distinct absolute module names required')
     tree = ast.parse(text)
     lines = text.splitlines(keepends=True)
     count = 0
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == old:
+        if isinstance(node, ast.ImportFrom) and node.level == old_level and node.module == (old_mod or None):
+            if symbol is not None and [alias.name for alias in node.names] != [symbol]:
+                continue
             if node.lineno != node.end_lineno:
                 raise ValueError('multiline import unsupported')
             import re

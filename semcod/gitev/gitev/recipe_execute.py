@@ -14,16 +14,59 @@ from uriops.epoch import validate_epoch
 
 OPS = {'refactor.model_repair','observe.scan','observe.baseline','observe.dependency_graph','design.plan_migration','refactor.extract_function','refactor.rewrite_import','registry.regenerate','test.differential'}
 
+_PRIMITIVE_TYPES = frozenset({'str','int','float','bool','bytes','object','list','dict','tuple','set','frozenset','None'})
+_SAFE_BUILTINS = frozenset({'len','str','int','float','bool','min','max','sum','sorted','tuple','list','set','frozenset','abs','round','all','any','enumerate','zip','range','isinstance','ord','chr'})
+_ALLOWED_BODY_NODES = (
+    ast.Return,ast.Assign,ast.AugAssign,ast.If,ast.IfExp,ast.Expr,
+    ast.Constant,ast.Name,ast.Load,ast.Store,
+    ast.BinOp,ast.UnaryOp,ast.BoolOp,ast.Compare,
+    ast.Subscript,ast.Slice,ast.Attribute,ast.Call,
+    ast.Tuple,ast.List,ast.Set,ast.Dict,
+    ast.Add,ast.Sub,ast.Mult,ast.Div,ast.FloorDiv,ast.Mod,ast.Pow,
+    ast.USub,ast.UAdd,ast.Not,ast.And,ast.Or,
+    ast.Eq,ast.NotEq,ast.Lt,ast.LtE,ast.Gt,ast.GtE,ast.In,ast.NotIn,ast.Is,ast.IsNot,
+    ast.keyword,
+)
+
+def _valid_annotation(node):
+    return (
+        node is None
+        or (isinstance(node, ast.Constant) and node.value is None)
+        or (isinstance(node, ast.Name) and node.id in _PRIMITIVE_TYPES)
+    )
+
 def move(src, dst, name):
-    # Conservative subset: literal/self-contained functions only; no global dependencies.
+    # Pure self-contained function extraction; blocks globals, imports, and unsafe calls.
     text=src.read_text(); tree=ast.parse(text)
     nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name==name]
     if len(nodes)!=1: raise ValueError('unique top-level function required')
     n=nodes[0]
-    if n.decorator_list or n.returns or n.args.defaults or any(n.args.kw_defaults) or n.args.vararg or n.args.kwarg or any(a.annotation for a in n.args.posonlyargs+n.args.args+n.args.kwonlyargs): raise ValueError('unsupported signature')
-    allowed=(ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.Constant,ast.Name,ast.Load,ast.BinOp,ast.UnaryOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.USub,ast.UAdd)
-    names={a.arg for a in n.args.posonlyargs+n.args.args+n.args.kwonlyargs}
-    if any(not isinstance(x,allowed) or isinstance(x,ast.Name) and x.id not in names for x in ast.walk(n)): raise ValueError('dependency closure not established')
+    params=n.args.posonlyargs+n.args.args+n.args.kwonlyargs
+    if n.decorator_list or n.args.defaults or any(n.args.kw_defaults) or n.args.vararg or n.args.kwarg or not _valid_annotation(n.returns) or any(not _valid_annotation(a.annotation) for a in params): raise ValueError('unsupported signature')
+    locals_={a.arg for a in params}
+    builtin_call_funcs=set()
+    for stmt in n.body:
+        for x in ast.walk(stmt):
+            if not isinstance(x,_ALLOWED_BODY_NODES): raise ValueError('dependency closure not established')
+            if isinstance(x,ast.Expr) and not (isinstance(x.value,ast.Constant) and isinstance(x.value.value,str)):
+                raise ValueError('dependency closure not established')
+            if isinstance(x,ast.Assign):
+                for t in x.targets:
+                    if not isinstance(t,ast.Name) or t.id in _SAFE_BUILTINS: raise ValueError('dependency closure not established')
+                    locals_.add(t.id)
+            elif isinstance(x,ast.AugAssign):
+                if not isinstance(x.target,ast.Name) or x.target.id not in locals_: raise ValueError('dependency closure not established')
+            elif isinstance(x,ast.Attribute) and x.attr.startswith('_'):
+                raise ValueError('dependency closure not established')
+            elif isinstance(x,ast.Call):
+                if isinstance(x.func,ast.Name) and x.func.id in _SAFE_BUILTINS:
+                    builtin_call_funcs.add(id(x.func))
+                elif not (isinstance(x.func,ast.Attribute) and not x.func.attr.startswith('_')):
+                    raise ValueError('dependency closure not established')
+    for stmt in n.body:
+        for x in ast.walk(stmt):
+            if isinstance(x,ast.Name) and isinstance(x.ctx,ast.Load) and x.id not in locals_ and id(x) not in builtin_call_funcs:
+                raise ValueError('dependency closure not established')
     if any(isinstance(x,ast.Name) and x.id==name for x in ast.walk(tree)): raise ValueError('source consumer requires explicit migration')
     old=dst.read_text() if dst.exists() else ''
     if any(isinstance(x,(ast.Name,ast.arg)) and getattr(x,'id',getattr(x,'arg',None))==name or isinstance(x,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)) and x.name==name or isinstance(x,ast.ImportFrom) or isinstance(x,ast.Import) for x in ast.walk(ast.parse(old))): raise ValueError('target collision or imports')
@@ -153,7 +196,7 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
                     if src==dst: raise ValueError('same file')
                     move(src,dst,a['symbol'])
                 else:
-                    text,count=rewrite(src.read_text(),a['old_module'],a['new_module'])
+                    text,count=rewrite(src.read_text(),a['old_module'],a['new_module'],symbol=a.get('symbol'))
                     if not count: raise ValueError('no matching import')
                     src.write_text(text)
                 dirty=True
