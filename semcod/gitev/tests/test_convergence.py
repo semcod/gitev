@@ -33,3 +33,25 @@ def test_missing_symbol():
     r=compare(base,candidate,base)
     assert r['missing_symbols']==['semcod/a/core.py::c']
     assert r['direction']=='regressed'
+
+
+def test_cyclic_repository_groups():
+    graph = {
+        'schema': 'grapholog.graph.v1',
+        'nodes': [
+            {'id': 'p1', 'kind': 'project', 'label': 'semcod/a'},
+            {'id': 'p2', 'kind': 'project', 'label': 'semcod/b'},
+            {'id': 'p3', 'kind': 'project', 'label': 'semcod/c'},
+            {'id': 's1', 'kind': 'symbol', 'project_id': 'p1', 'path': 'a.py', 'symbol': {'qualname': 'fa'}},
+            {'id': 's2', 'kind': 'symbol', 'project_id': 'p2', 'path': 'b.py', 'symbol': {'qualname': 'fb'}},
+            {'id': 's3', 'kind': 'symbol', 'project_id': 'p3', 'path': 'c.py', 'symbol': {'qualname': 'fc'}},
+        ],
+        'edges': [
+            {'source': 's1', 'target': 's2', 'kind': 'calls'},
+            {'source': 's2', 'target': 's1', 'kind': 'imports'},
+            {'source': 's2', 'target': 's3', 'kind': 'calls'},
+        ],
+    }
+    res = compare(graph, graph, graph)
+    assert res['metrics']['baseline']['cyclic_repository_groups'] == [['semcod/a', 'semcod/b']]
+    assert res['metrics']['baseline']['cross_edges'] == 3
