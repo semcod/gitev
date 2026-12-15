@@ -18,6 +18,7 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 
 - [`analysis/runtime-execution-report.md`](analysis/runtime-execution-report.md) — full runtime execution, qualification, and conformance audit on `main` (`4ba6bf7`); report manifest: [`analysis/runtime-execution-report.report.json`](analysis/runtime-execution-report.report.json)
 - [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — native Docker, Podman, and Ollama runtime qualification findings on `main` (`a253ea0c`)
+- [`analysis/semcod-pilot-campaign.md`](analysis/semcod-pilot-campaign.md) — fleet duplication benchmark (`102` repos) and live Docker/Ollama pilot refactoring campaign (`code2flow->code2graph`, `usbc->fixop`, `content->portalmenu`, `retire->content`) on `main` (`5d9905b`)
 
 ## Architecture Decisions
 
