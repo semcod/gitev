@@ -10,6 +10,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.hypothesis/
 build/
 dist/
 .env

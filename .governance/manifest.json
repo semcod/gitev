@@ -53,7 +53,25 @@
           "lib/**",
           "packages/**",
           "test/**",
-          "tests/**"
+          "tests/**",
+          "semcod/**",
+          "wellmanifest/**",
+          "demo/**",
+          "scripts/install.sh",
+          "scripts/qualify.py",
+          "Makefile",
+          "bootstrap.py",
+          "bootstrap.sh",
+          "workspace.toml",
+          "repositories.lock",
+          "before-self.json",
+          "after-self.json",
+          "rc1-release-review.json",
+          "RC*.md",
+          "PREVIEW*.md",
+          "RELEASE-QUALIFICATION.md",
+          "RUNTIME-PREVIEW.md",
+          "SESSION-ORCHESTRATOR.md"
         ]
       },
       "governance": {
