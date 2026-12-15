@@ -32,15 +32,65 @@ def normalize(graph, aliases=None):
     return owners, edges
 
 
+def _strongly_connected_components(nodes, adj):
+    """Compute strongly connected components using iterative Tarjan's algorithm."""
+    index = 0
+    indices = {}
+    lowlink = {}
+    stack = []
+    on_stack = set()
+    components = []
+
+    for root in sorted(nodes):
+        if root in indices:
+            continue
+        call_stack = [(root, iter(sorted(adj.get(root, ()))))]
+        indices[root] = lowlink[root] = index
+        index += 1
+        stack.append(root)
+        on_stack.add(root)
+
+        while call_stack:
+            v, neighbors = call_stack[-1]
+            try:
+                w = next(neighbors)
+                if w not in indices:
+                    indices[w] = lowlink[w] = index
+                    index += 1
+                    stack.append(w)
+                    on_stack.add(w)
+                    call_stack.append((w, iter(sorted(adj.get(w, ())))))
+                elif w in on_stack:
+                    if indices[w] < lowlink[v]:
+                        lowlink[v] = indices[w]
+            except StopIteration:
+                call_stack.pop()
+                if lowlink[v] == indices[v]:
+                    comp = []
+                    while True:
+                        w = stack.pop()
+                        on_stack.remove(w)
+                        comp.append(w)
+                        if w == v:
+                            break
+                    components.append(comp)
+                if call_stack:
+                    parent = call_stack[-1][0]
+                    if lowlink[v] < lowlink[parent]:
+                        lowlink[parent] = lowlink[v]
+    return components
+
+
 def metrics(state):
-    import networkx as nx
     owners, edges = state
-    cross = sum(owners[a] != owners[b] for a,b,_ in edges)
-    graph = nx.DiGraph()
-    graph.add_nodes_from(owners.values())
-    graph.add_edges_from((owners[a], owners[b]) for a,b,_ in edges if owners[a] != owners[b])
-    cycles = sorted(sorted(g) for g in nx.strongly_connected_components(graph) if len(g)>1)
-    return dict(symbols=len(owners), repositories=len(set(owners.values())), edges=len(edges), cross_edges=cross, cross_ratio=cross/len(edges) if edges else None, cyclic_repository_groups=cycles)
+    cross = sum(owners[a] != owners[b] for a, b, _ in edges)
+    repo_nodes = set(owners.values())
+    adj = {repo: set() for repo in repo_nodes}
+    for a, b, _ in edges:
+        if owners[a] != owners[b]:
+            adj[owners[a]].add(owners[b])
+    cycles = sorted(sorted(g) for g in _strongly_connected_components(repo_nodes, adj) if len(g) > 1)
+    return dict(symbols=len(owners), repositories=len(repo_nodes), edges=len(edges), cross_edges=cross, cross_ratio=cross/len(edges) if edges else None, cyclic_repository_groups=cycles)
 
 
 def distance(state, expected):
