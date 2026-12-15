@@ -1,12 +1,14 @@
 PYTHON ?= python3
 
+.PHONY: test test-scripts check
 test:
-	cd semcod/gitev && PYTHONPATH=.:../uriops $(PYTHON) -m unittest discover -s tests
-	cd semcod/uriops && PYTHONPATH=. $(PYTHON) -m unittest discover -s tests
+	cd semcod/gitev && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:../uriops $(PYTHON) -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance tests
+	cd semcod/uriops && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. $(PYTHON) -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance tests
 
-.PHONY: test-scripts
 test-scripts:
-	PYTHONPATH=scripts:semcod/gitev:semcod/uriops $(PYTHON) -m pytest -q scripts/test_demo.py scripts/test_podman_qualify.py
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts:semcod/gitev:semcod/uriops $(PYTHON) -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance scripts/test_demo.py scripts/test_podman_qualify.py
+
+check: test test-scripts
 
 # Use a dedicated output outside the scanned workspace.
 REGISTRY_OUT ?= $(CURDIR)/../uriops-ci-registry
