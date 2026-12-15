@@ -16,13 +16,15 @@ Audit hardening included:
 - Initialize `checks["local_image"] = False` and create `args.out.parent` before writing JSON reports in `podman_qualify.py`.
 - Validate digest-pinned `--image` before creating `--out` / `secure` directories in `demo.py`, and set explicit `0o755`/`0o644` permissions on the mounted `suite/` directory for container UID `65534:65534` compatibility while keeping `out/` and `secure/` at `0o700`.
 - Expand unit tests (`test_demo.py`, `test_podman_qualify.py`) covering argument-injection rejection, missing local image, upfront validation, and mocked `APPROVE -> execute_granted -> export` E2E flow.
+- Add `check` target (`check: test test-scripts`) and disable pytest cache/plugin autoload in `test-scripts` so dynamic `semcod` OneDev verification (`make check`) executes cleanly.
 
 ## Acceptance criteria
 
-- [x] AC-01: `make PYTHON=.venv/bin/python test-scripts` passes (`9 passed`).
-- [x] AC-02: `make PYTHON=.venv/bin/python test` passes (`gitev` and `uriops` suites exit 0).
-- [x] AC-03: `scripts/qualify.py` passes all 4 checks (`gitev`, `recipe_e2e_fixture`, `uriops`, `refactoring`).
-- [x] AC-04: `./project/governance-check.sh --base main` passes with `0 errors, 0 warnings`.
+- [x] AC-01: `make PYTHON=.venv/bin/python check` passes (`gitev` + `uriops` OK and `test-scripts` `9 passed`).
+- [x] AC-02: `make PYTHON=.venv/bin/python test-scripts` passes (`9 passed`).
+- [x] AC-03: `make PYTHON=.venv/bin/python test` passes (`gitev` and `uriops` suites exit 0).
+- [x] AC-04: `scripts/qualify.py` passes all 4 checks (`gitev`, `recipe_e2e_fixture`, `uriops`, `refactoring`).
+- [x] AC-05: `./project/governance-check.sh --base main` passes with `0 errors, 0 warnings`.
 
 ## Tracking boundary
 
