@@ -1,0 +1,5 @@
+d /var/lib/gitev 0755 root root -
+d /var/lib/gitev/operator 0700 gitev-operator gitev-operator -
+d /var/lib/gitev/executor 0700 gitev-executor gitev-executor -
+d /var/lib/gitev/model 0700 gitev-model gitev-model -
+d /var/lib/gitev/sensor 0700 gitev-sensor gitev-sensor -

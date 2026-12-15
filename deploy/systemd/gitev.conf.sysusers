@@ -1,0 +1,4 @@
+u gitev-operator - "GitEv operator" /var/lib/gitev/operator /usr/sbin/nologin
+u gitev-executor - "GitEv executor" /var/lib/gitev/executor /usr/sbin/nologin
+u gitev-model - "GitEv model" /var/lib/gitev/model /usr/sbin/nologin
+u gitev-sensor - "GitEv sensor" /var/lib/gitev/sensor /usr/sbin/nologin
