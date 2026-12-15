@@ -319,3 +319,16 @@ See [RC3.1.md](RC3.1.md) for operator grant issuance.
 See [RC3.2.md](RC3.2.md) for the disposable deployment demo.
 
 RC3.3: see [RC3.3.md](RC3.3.md) for native Podman preflight.
+
+## RC3.4
+See [RC3.4.md](RC3.4.md) for local Ollama smoke qualification.
+
+RC3.5: see [RC3.5.md](RC3.5.md) for URTLog delivery integration and remaining blockers.
+
+RC3.6: see [RC3.6.md](RC3.6.md) for combined demonstration preflight.
+
+## RC4
+See [RC4.md](RC4.md), [RC4.1.md](RC4.1.md), [RC4.2.md](RC4.2.md), and [RC4.3.md](RC4.3.md) for installation audit, native qualification collector, and security hardening.
+
+## RC5
+See [RC5.md](RC5.md), [RC5.1.md](RC5.1.md) (OS identity provisioning preview), [RC5.2.md](RC5.2.md) (Authorization Broker), and [RC5.3.md](RC5.3.md) (Central authority preview). Production remains blocked.

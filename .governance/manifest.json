@@ -116,6 +116,7 @@
           "Dockerfile*",
           "compose*.yml",
           "compose*.yaml",
+          "deploy/**",
           "infra/**",
           ".github/workflows/**"
         ]
