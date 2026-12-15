@@ -10,7 +10,8 @@ def facts(diff, *, known_repair=False, budget_available=False):
         raise ValueError('explicit boolean inputs required')
     changes = diff['changes']
     names = [c['sensor'] for c in changes]
-    complete = bool(changes) and len(names) == len(set(names)) and {'syntax','unit'} <= set(names)
+    sensor_set = set(names)
+    complete = bool(changes) and len(names) == len(sensor_set) and ({'syntax','unit'} <= sensor_set or sensor_set == {'integration'})
     valid = {'stable','regression','preexisting_failure','recovered'}
     complete = complete and all(c['classification'] in valid for c in changes)
     return {'EVIDENCE_COMPLETE': complete,
