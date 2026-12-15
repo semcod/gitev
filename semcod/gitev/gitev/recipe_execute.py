@@ -18,22 +18,41 @@ _PRIMITIVE_TYPES = frozenset({'str','int','float','bool','bytes','object','list'
 _SAFE_BUILTINS = frozenset({'len','str','int','float','bool','min','max','sum','sorted','tuple','list','set','frozenset','abs','round','all','any','enumerate','zip','range','isinstance','ord','chr'})
 _ALLOWED_BODY_NODES = (
     ast.Return,ast.Assign,ast.AugAssign,ast.If,ast.IfExp,ast.Expr,
+    ast.For,ast.Continue,ast.Break,ast.Pass,
     ast.Constant,ast.Name,ast.Load,ast.Store,
     ast.BinOp,ast.UnaryOp,ast.BoolOp,ast.Compare,
     ast.Subscript,ast.Slice,ast.Attribute,ast.Call,
     ast.Tuple,ast.List,ast.Set,ast.Dict,
+    ast.JoinedStr,ast.FormattedValue,
     ast.Add,ast.Sub,ast.Mult,ast.Div,ast.FloorDiv,ast.Mod,ast.Pow,
+    ast.BitAnd,ast.BitOr,ast.BitXor,ast.LShift,ast.RShift,ast.Invert,
     ast.USub,ast.UAdd,ast.Not,ast.And,ast.Or,
     ast.Eq,ast.NotEq,ast.Lt,ast.LtE,ast.Gt,ast.GtE,ast.In,ast.NotIn,ast.Is,ast.IsNot,
     ast.keyword,
 )
 
 def _valid_annotation(node):
-    return (
-        node is None
-        or (isinstance(node, ast.Constant) and node.value is None)
-        or (isinstance(node, ast.Name) and node.id in _PRIMITIVE_TYPES)
-    )
+    if node is None or (isinstance(node, ast.Constant) and node.value is None):
+        return True
+    if isinstance(node, ast.Name):
+        return node.id in _PRIMITIVE_TYPES
+    if isinstance(node, ast.Subscript):
+        return isinstance(node.value, ast.Name) and node.value.id in _PRIMITIVE_TYPES and _valid_annotation(node.slice)
+    if isinstance(node, ast.Tuple):
+        return all(_valid_annotation(elt) for elt in node.elts)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        return _valid_annotation(node.left) and _valid_annotation(node.right)
+    return False
+
+def _bind_target(target, locals_):
+    if isinstance(target, ast.Name):
+        if target.id in _SAFE_BUILTINS:
+            return False
+        locals_.add(target.id)
+        return True
+    if isinstance(target, (ast.Tuple, ast.List)) and target.elts:
+        return all(_bind_target(elt, locals_) for elt in target.elts)
+    return False
 
 def move(src, dst, name):
     # Pure self-contained function extraction; blocks globals, imports, and unsafe calls.
@@ -52,8 +71,9 @@ def move(src, dst, name):
                 raise ValueError('dependency closure not established')
             if isinstance(x,ast.Assign):
                 for t in x.targets:
-                    if not isinstance(t,ast.Name) or t.id in _SAFE_BUILTINS: raise ValueError('dependency closure not established')
-                    locals_.add(t.id)
+                    if not _bind_target(t,locals_): raise ValueError('dependency closure not established')
+            elif isinstance(x,ast.For):
+                if not _bind_target(x.target,locals_): raise ValueError('dependency closure not established')
             elif isinstance(x,ast.AugAssign):
                 if not isinstance(x.target,ast.Name) or x.target.id not in locals_: raise ValueError('dependency closure not established')
             elif isinstance(x,ast.Attribute) and x.attr.startswith('_'):
@@ -139,7 +159,7 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
         return report
     def model_fallback():
         from .model_repair import repair
-        attempt=repair(out,model_repair_file,probe,port=model_port)
+        attempt=repair(out,model_repair_file,probe,port=model_port,roots=roots)
         result.setdefault("model_attempts",[]).append(attempt)
     result={'status':'blocked','completed':completed,'publication_authorized':False,'execution_authorized':False,'plan_sha256':digest(plan)}
     try:
@@ -183,7 +203,7 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
                     expected[0]=current
                     return probe()
                 dirty=True
-                attempt=repair(out,a['source'],repair_probe,port=model_port)
+                attempt=repair(out,a['source'],repair_probe,port=model_port,roots=roots)
                 result.setdefault('model_attempts',[]).append(attempt)
                 if attempt['status']!='sandbox_repaired': raise RuntimeError('authorized repair failed')
                 expected[0]=candidate_inventory(); revision=reg(); dirty=False

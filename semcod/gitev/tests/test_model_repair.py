@@ -48,3 +48,29 @@ def test_model_repair_passes_relocated_symbols(tmp_path):
     assert result['status']=='sandbox_repaired'
     payload=json.loads(seen[0].splitlines()[-1])
     assert payload['relocated_symbols']==[{'module':'pkg.module_utils','symbol':'module_of'}]
+    assert payload['available_symbols']==[{'module':'pkg.module_utils','symbol':'module_of'}]
+
+def test_model_repair_src_layout_and_mixed_import_split(tmp_path):
+    a=tmp_path/'a'/'src'/'usbc'; a.mkdir(parents=True)
+    b=tmp_path/'b'/'src'/'fixop'; b.mkdir(parents=True)
+    original='from .pd import decode_pdo, max_power_w\n\ndef f():\n    return decode_pdo(0), max_power_w([])\n'
+    (a/'cli.py').write_text(original)
+    (b/'usb_pd.py').write_text('def max_power_w(pdos):\n    return 0.0\n')
+    out=tmp_path/'session'
+    prepare({'org/a':str(tmp_path/'a'),'org/b':str(tmp_path/'b')},out)
+    path=out/'candidate/org/a/src/usbc/cli.py'
+    def probe():
+        ok='from .pd import decode_pdo\nfrom fixop.usb_pd import max_power_w' in path.read_text()
+        diag='' if ok else "ImportError: cannot import name 'max_power_w' from 'usbc.pd'"
+        return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression','diagnostic':diag}]}}
+    def selector(diag,registry,*args,**kwargs):
+        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+    seen=[]
+    def generator(prompt,*args,**kwargs):
+        seen.append(prompt)
+        return {'content':json.dumps({'before_sha256':digest(original.encode()),'old':'from .pd import decode_pdo, max_power_w','new':'from .pd import decode_pdo\nfrom fixop.usb_pd import max_power_w'})}
+    result=repair(out,'org/a/src/usbc/cli.py',probe,selector=selector,generator=generator,roots={'org/a':'src','org/b':'src'})
+    assert result['status']=='sandbox_repaired'
+    payload=json.loads(seen[0].splitlines()[-1])
+    assert payload['relocated_symbols']==[{'module':'fixop.usb_pd','symbol':'max_power_w'}]
+    assert payload['import_repairs']==[{'old_line':'from .pd import decode_pdo, max_power_w','keep_import':'from .pd import decode_pdo','add_import':'from fixop.usb_pd import max_power_w'}]
