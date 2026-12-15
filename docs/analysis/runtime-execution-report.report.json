@@ -8,7 +8,7 @@
   "created": "2026-12-15",
   "updated": "2026-12-15",
   "review_after": "2027-03-15",
-  "status": "final",
+  "status": "draft",
   "authority": "none",
   "document": {
     "path": "docs/analysis/runtime-execution-report.md",
@@ -68,14 +68,14 @@
     },
     {
       "id": "ev-docker-smoke",
-      "kind": "observation",
+      "kind": "test",
       "subject_id": "gitev-main",
       "reference": "artifact:sha256:a0bdbe5e07c192f488cb347dafcdf0cb889a6b0eafbb781efced7dea4a3263d5",
       "sha256": "a0bdbe5e07c192f488cb347dafcdf0cb889a6b0eafbb781efced7dea4a3263d5"
     },
     {
       "id": "ev-launcher-smoke",
-      "kind": "observation",
+      "kind": "test",
       "subject_id": "gitev-main",
       "reference": "artifact:sha256:e6754cc537e09a6d33ad13939f898736f2becc5a55272002cf04601696ecaba0",
       "sha256": "e6754cc537e09a6d33ad13939f898736f2becc5a55272002cf04601696ecaba0"
@@ -89,28 +89,28 @@
     },
     {
       "id": "ev-python-supply",
-      "kind": "observation",
+      "kind": "test",
       "subject_id": "gitev-main",
       "reference": "artifact:sha256:c8bb75d881d6fba2eadecd321c900990549ed019c42f0849ecdddc0d545cd180",
       "sha256": "c8bb75d881d6fba2eadecd321c900990549ed019c42f0849ecdddc0d545cd180"
     },
     {
       "id": "ev-isolation-probe",
-      "kind": "observation",
+      "kind": "test",
       "subject_id": "gitev-main",
       "reference": "artifact:sha256:4a4b919b3c8a6ca7d827af2e52517bf8e03a0d1a3b81fd1f8d36e30b63726b3f",
       "sha256": "4a4b919b3c8a6ca7d827af2e52517bf8e03a0d1a3b81fd1f8d36e30b63726b3f"
     },
     {
       "id": "ev-podman-qualify",
-      "kind": "observation",
+      "kind": "test",
       "subject_id": "gitev-main",
       "reference": "artifact:sha256:27f8ce15426261bc4b07149e5e29f81c2dcd35f7a0702d7432b3330957914584",
       "sha256": "27f8ce15426261bc4b07149e5e29f81c2dcd35f7a0702d7432b3330957914584"
     },
     {
       "id": "ev-ollama-qualify",
-      "kind": "observation",
+      "kind": "test",
       "subject_id": "gitev-main",
       "reference": "artifact:sha256:b770dfe75ebbdc49ecc744c869c102d369dbffb496b45c85910e1fcef510d9eb",
       "sha256": "b770dfe75ebbdc49ecc744c869c102d369dbffb496b45c85910e1fcef510d9eb"
