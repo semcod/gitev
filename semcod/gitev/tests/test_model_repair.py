@@ -73,4 +73,4 @@ def test_model_repair_src_layout_and_mixed_import_split(tmp_path):
     assert result['status']=='sandbox_repaired'
     payload=json.loads(seen[0].splitlines()[-1])
     assert payload['relocated_symbols']==[{'module':'fixop.usb_pd','symbol':'max_power_w'}]
-    assert payload['import_repairs']==[{'old_line':'from .pd import decode_pdo, max_power_w','keep_import':'from .pd import decode_pdo','add_import':'from fixop.usb_pd import max_power_w'}]
+    assert payload['import_repairs']==[{'old_line':'from .pd import decode_pdo, max_power_w','keep_import':'from .pd import decode_pdo','add_import':'from fixop.usb_pd import max_power_w','replacement':'from .pd import decode_pdo\nfrom fixop.usb_pd import max_power_w'}]
