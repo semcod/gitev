@@ -70,3 +70,13 @@ def test_move_blocks_custom_generic_annotation(tmp_path):
     a.write_text('def f(x: list[CustomType]) -> int:\n    return 1\n')
     with pytest.raises(ValueError): move(a, b, 'f')
     assert not b.exists()
+
+def test_move_allow_source_consumer_opt_in(tmp_path):
+    a=tmp_path/'src.py'; b=tmp_path/'dst.py'
+    src='def helper(x: str) -> str:\n    return x.strip()\n\ndef caller(x: str) -> str:\n    return helper(x)\n'
+    a.write_text(src)
+    with pytest.raises(ValueError): move(a, b, 'helper')
+    assert not b.exists()
+    move(a, b, 'helper', allow_source_consumer=True)
+    assert 'def helper' not in a.read_text() and 'helper(x)' in a.read_text()
+    assert 'def helper' in b.read_text()

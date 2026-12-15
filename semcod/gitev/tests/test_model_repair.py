@@ -74,3 +74,28 @@ def test_model_repair_src_layout_and_mixed_import_split(tmp_path):
     payload=json.loads(seen[0].splitlines()[-1])
     assert payload['relocated_symbols']==[{'module':'fixop.usb_pd','symbol':'max_power_w'}]
     assert payload['import_repairs']==[{'old_line':'from .pd import decode_pdo, max_power_w','keep_import':'from .pd import decode_pdo','add_import':'from fixop.usb_pd import max_power_w','replacement':'from .pd import decode_pdo\nfrom fixop.usb_pd import max_power_w'}]
+
+def test_model_repair_name_error_same_file_insertion(tmp_path):
+    a=tmp_path/'a'/'src'/'retire'; a.mkdir(parents=True)
+    b=tmp_path/'b'/'src'/'content'; b.mkdir(parents=True)
+    original='import urllib.request\n\ndef publish(entry):\n    return dsl_for(entry)\n'
+    (a/'publish.py').write_text(original)
+    (b/'uribus_dsl.py').write_text('def dsl_for(entry):\n    return str(entry)\n')
+    out=tmp_path/'session'
+    prepare({'org/a':str(tmp_path/'a'),'org/b':str(tmp_path/'b')},out)
+    path=out/'candidate/org/a/src/retire/publish.py'
+    def probe():
+        ok='from content.uribus_dsl import dsl_for' in path.read_text()
+        diag='' if ok else "NameError: name 'dsl_for' is not defined"
+        return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression','diagnostic':diag}]}}
+    def selector(diag,registry,*args,**kwargs):
+        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+    seen=[]
+    def generator(prompt,*args,**kwargs):
+        seen.append(prompt)
+        return {'content':json.dumps({'before_sha256':digest(original.encode()),'old':'import urllib.request','new':'import urllib.request\nfrom content.uribus_dsl import dsl_for'})}
+    result=repair(out,'org/a/src/retire/publish.py',probe,selector=selector,generator=generator,roots={'org/a':'src','org/b':'src'})
+    assert result['status']=='sandbox_repaired'
+    payload=json.loads(seen[0].splitlines()[-1])
+    assert payload['relocated_symbols']==[{'module':'content.uribus_dsl','symbol':'dsl_for'}]
+    assert payload['import_repairs']==[{'old_line':'import urllib.request','keep_import':'import urllib.request','add_import':'from content.uribus_dsl import dsl_for','replacement':'import urllib.request\nfrom content.uribus_dsl import dsl_for'}]

@@ -64,6 +64,35 @@ def _import_repairs(source_text, relocated_symbols):
         })
         if len(repairs) >= 8:
             break
+    if not repairs:
+        referenced = {
+            x.id for x in ast.walk(tree)
+            if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Load) and x.id in reloc_map
+        }
+        already = {
+            a.name for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names
+        }
+        missing_refs = sorted(referenced - already)
+        if missing_refs:
+            anchors = [
+                src_lines[n.end_lineno - 1].strip()
+                for n in tree.body
+                if isinstance(n, (ast.Import, ast.ImportFrom)) and n.lineno == n.end_lineno
+            ]
+            unique_anchors = [line for line in anchors if line and source_text.count(line) == 1]
+            if unique_anchors:
+                anchor = unique_anchors[-1]
+                by_mod = {}
+                for sym in missing_refs:
+                    by_mod.setdefault(reloc_map[sym], []).append(sym)
+                add_imports = [f'from {mod} import {", ".join(sorted(syms))}' for mod, syms in sorted(by_mod.items())]
+                add_block = '\n'.join(add_imports)
+                repairs.append({
+                    'old_line': anchor,
+                    'keep_import': anchor,
+                    'add_import': add_block,
+                    'replacement': anchor + '\n' + add_block,
+                })
     return repairs
 
 
@@ -108,7 +137,10 @@ def repair(out, source, probe, *, port=11434, selector=select, generator=generat
         key=lambda item:(item['module'],item['symbol']),
     )
     diag_text='\n'.join(c.get('diagnostic','') for c in changes if isinstance(c.get('diagnostic'),str))
-    missing_names=sorted(set(re.findall(r"cannot import name '([A-Za-z_][A-Za-z0-9_]*)'", diag_text)))
+    missing_names=sorted(set(
+        re.findall(r"cannot import name '([A-Za-z_][A-Za-z0-9_]*)'", diag_text)
+        + re.findall(r"name '([A-Za-z_][A-Za-z0-9_]*)' is not defined", diag_text)
+    ))
     relocated_symbols=[s for s in all_symbols if s['symbol'] in missing_names][:32]
     available_symbols=relocated_symbols if relocated_symbols else all_symbols[:64]
     source_text=original.decode()
