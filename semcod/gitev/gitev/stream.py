@@ -8,7 +8,7 @@ from uuid import uuid4
 from .decision import _NoRedirect
 from .live import Events
 
-MODELS = ('qwen3:4b', 'qwen3:8b')
+MODELS = ('qwen2.5-coder:3b', 'qwen3:4b', 'qwen3:8b')
 PATCH_SCHEMA = {
     'type': 'object',
     'additionalProperties': False,

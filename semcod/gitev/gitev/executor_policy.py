@@ -14,6 +14,7 @@ class LocalPolicy:
             raise ValueError('invalid operations')
         from .model_authorization import validate_profile
         validate_profile(policy, plan['steps'], 11434)
+        self.model_profile = dict(policy['model_profile']) if 'model_profile' in policy else None
         self.projects = frozenset(projects)
         self.operations = frozenset(policy['operations'])
         for step in plan['steps']:
