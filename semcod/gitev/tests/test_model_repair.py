@@ -134,3 +134,26 @@ def test_model_repair_bounds_large_file_and_diagnostics_for_small_ctx(tmp_path):
     assert len(payload['sensor_changes'][0]['diagnostic'])<=1200
     assert "NameError: name 'is_loopback' is not defined" in payload['sensor_changes'][0]['diagnostic']
     assert payload['import_repairs'][0]['replacement']=='from . import __version__, views\nfrom portalmenu.net import is_loopback'
+
+def test_model_repair_respects_custom_generator_allowlist(tmp_path):
+    a=tmp_path/'a'; a.mkdir(); original='def f():\n    return 0\n'; (a/'a.py').write_text(original)
+    b=tmp_path/'b'; b.mkdir(); (b/'b.py').write_text('pass'); out=tmp_path/'session'; prepare({'org/a':str(a),'org/b':str(b)},out)
+    path=out/'candidate/org/a/a.py'
+    def probe():
+        ok='return 1' in path.read_text()
+        return {'results':{'baseline':{},'candidate':{}},'suite_passed':ok,'diff':{'changes':[{'before':'pass','after':'pass' if ok else 'fail','classification':'stable' if ok else 'regression'}]}}
+    asked=[]
+    def selector(diag,registry,root,events,strategies,*args,**kwargs):
+        asked.append(list(strategies))
+        return {'status':'advisory','strategy':strategies[0],'registry_revision':json.loads(registry.read_text())['revision']}
+    def bad_selector(diag,registry,*args,**kwargs):
+        return {'status':'advisory','strategy':'qwen3:4b','registry_revision':json.loads(registry.read_text())['revision']}
+    def generator(prompt,events,*args,model='qwen3:4b',**kwargs):
+        return {'content':json.dumps({'before_sha256':digest(original.encode()),'old':'return 0','new':'return 1'})}
+    with pytest.raises(ValueError,match='unsupported generator allowlist'):
+        repair(out,'org/a/a.py',probe,selector=selector,generator=generator,generators=['bielik:7b'])
+    blocked=repair(out,'org/a/a.py',probe,selector=bad_selector,generator=generator,generators=['qwen2.5-coder:3b'])
+    assert blocked['status']=='blocked'
+    res=repair(out,'org/a/a.py',probe,selector=selector,generator=generator,generators=['qwen2.5-coder:3b'])
+    assert res['status']=='sandbox_repaired' and res['model']=='qwen2.5-coder:3b'
+    assert asked==[['qwen2.5-coder:3b']]

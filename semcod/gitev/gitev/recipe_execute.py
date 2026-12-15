@@ -159,7 +159,8 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
         return report
     def model_fallback():
         from .model_repair import repair
-        attempt=repair(out,model_repair_file,probe,port=model_port,roots=roots)
+        gens=gate.model_profile['generators'] if gate is not None and gate.model_profile else None
+        attempt=repair(out,model_repair_file,probe,port=model_port,roots=roots,generators=gens)
         result.setdefault("model_attempts",[]).append(attempt)
     result={'status':'blocked','completed':completed,'publication_authorized':False,'execution_authorized':False,'plan_sha256':digest(plan)}
     try:
@@ -203,7 +204,8 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
                     expected[0]=current
                     return probe()
                 dirty=True
-                attempt=repair(out,a['source'],repair_probe,port=model_port,roots=roots)
+                gens=gate.model_profile['generators'] if gate is not None and gate.model_profile else None
+                attempt=repair(out,a['source'],repair_probe,port=model_port,roots=roots,generators=gens)
                 result.setdefault('model_attempts',[]).append(attempt)
                 if attempt['status']!='sandbox_repaired': raise RuntimeError('authorized repair failed')
                 expected[0]=candidate_inventory(); revision=reg(); dirty=False

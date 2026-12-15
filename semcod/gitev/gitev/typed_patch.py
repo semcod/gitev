@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from .four_state import inventory, compare
 from .live import Events
-from .stream import generate
+from .stream import MODELS, generate
 from .repair_animation import emit_diff
 
 
@@ -85,7 +85,7 @@ def run(out, side, file, image, model='qwen3:4b', port=11434, apply=False, gener
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('out','side','file','image'): p.add_argument('--'+k,required=True)
-    p.add_argument('--model',choices=['qwen3:4b','qwen3:8b'],default='qwen3:4b')
+    p.add_argument('--model',choices=list(MODELS),default='qwen3:4b')
     p.add_argument('--port',type=int,default=11434)
     p.add_argument('--apply',action='store_true')
     p.add_argument('--record-diff',action='store_true',help='Opt in to recording code fragments in local events')
