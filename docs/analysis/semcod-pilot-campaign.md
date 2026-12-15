@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "semcod-pilot-campaign",
   "kind": "analysis",
-  "version": 1,
+  "version": 2,
   "title": "Fleet duplication scan and live Docker/Ollama pilot refactoring campaign across semcod repositories",
   "status": "accepted",
   "owner": "semcod/gitev",
@@ -11,7 +11,7 @@
   "created": "2026-12-15",
   "updated": "2026-12-15",
   "review_after": "2027-03-15",
-  "source_revision": "5d9905b5b79d7294df69fb9f05095e0d1626a4a0",
+  "source_revision": "b04bd5a6fa94c55878e26c55cdfa5bd8a0b81d17",
   "affected_repositories": [
     "semcod/gitev"
   ],
@@ -19,13 +19,18 @@
     "repo://semcod/gitev/semcod/gitev/gitev/duplication.py",
     "repo://semcod/gitev/semcod/gitev/gitev/recipe_execute.py",
     "repo://semcod/gitev/semcod/gitev/gitev/model_repair.py",
+    "repo://semcod/gitev/semcod/gitev/gitev/model_authorization.py",
     "receipt:fleet-duplication-summary:.subactor/recovery/semcod-pilot-campaign/fleet-duplication-summary.json",
     "receipt:pilot-1:45a494d9410f4d7d845780427c253bf3",
     "receipt:pilot-2:5f2ce6778fff42d8a72577633afd0bcb",
     "receipt:pilot-3:fd24f3dd27b54d9bb667b2427aadb2c5",
     "receipt:pilot-4:95decabae8af4083a693725e39fa93e9",
+    "receipt:pilot-5:ff68f61b6ce042ad84fa2e6c96ff7ed2",
+    "receipt:pilot-6:ce52fa5cb57a4ff6b2e4900d3a92d492",
     "https://github.com/semcod/gitev/pull/35",
-    "https://github.com/semcod/gitev/pull/36"
+    "https://github.com/semcod/gitev/pull/36",
+    "https://github.com/semcod/gitev/pull/37",
+    "https://github.com/semcod/gitev/pull/38"
   ]
 }
 ---
@@ -40,14 +45,16 @@ Can `semcod/gitev` detect cross-repository duplication at fleet scale across `/h
 <!-- docs:section scope -->
 ## Scope
 
-- Target engine revision: `semcod/gitev` `main` up to `5d9905b5b79d7294df69fb9f05095e0d1626a4a0` (PRs `#29` through `#36`), using digest-pinned container image `python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016` and host Ollama/OQLLM endpoint `http://127.0.0.1:11434` (`d1:3b` via `/v1/systemone`, `qwen3:4b` via `/api/chat` streaming + structured JSON schema).
+- Target engine revision: `semcod/gitev` `main` up to `b04bd5a6fa94c55878e26c55cdfa5bd8a0b81d17` plus open `ticket-038` (`df5fa6b2d228608f3300630c1442e053e3652a9d`), using digest-pinned container image `python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016` and host Ollama/OQLLM endpoint `http://127.0.0.1:11434` (`d1:3b` via `/v1/systemone`, `qwen2.5-coder:3b` for v2 pilots `#5`–`#6`, historical `qwen3:4b` for v1 pilots `#1`–`#4`).
 - Benchmark 0: full fleet duplication scan (`gitev.duplication.analyze(Path('/home/tom/github'), 'semcod')`).
-- Four live cross-repository refactoring pilots on isolated workspace copies inside `.subactor/recovery/`:
+- Six live cross-repository refactoring pilots on isolated workspace copies inside `.subactor/recovery/`:
   1. Pilot #1: `semcod/code2flow` -> `semcod/code2graph`
   2. Pilot #2: `semcod/usbc` -> `semcod/fixop`
   3. Pilot #3: `semcod/content` -> `semcod/portalmenu`
   4. Pilot #4: `semcod/retire` -> `semcod/content`
-- All seven upstream local checkouts (`/home/tom/github/semcod/{code2flow,code2graph,usbc,fixop,content,portalmenu,retire}`) must remain unmodified (`publication_authorized: false`).
+  5. Pilot #5 (`v2`, strictly `d1:3b` + `qwen2.5-coder:3b`): `semcod/bottlenecks` -> `semcod/pentests`
+  6. Pilot #6 (`v2`, strictly `d1:3b` + `qwen2.5-coder:3b`): `semcod/monag` -> `semcod/portalhub`
+- All eleven upstream local checkouts (`code2flow`, `code2graph`, `usbc`, `fixop`, `content`, `portalmenu`, `retire`, `bottlenecks`, `pentests`, `monag`, `portalhub`) must remain unmodified (`publication_authorized: false`).
 
 <!-- docs:section method -->
 ## Method
@@ -80,16 +87,18 @@ Can `semcod/gitev` detect cross-repository duplication at fleet scale across `/h
   - `semcod/koru <-> semcod/skillm`: `6`
   - `semcod/redeploy <-> semcod/swop`: `3`, `semcod/code2logic <-> semcod/rebuild`: `3`, `semcod/code2logic <-> semcod/intent`: `3`, `semcod/algitex <-> semcod/llx`: `3`.
 
-### 2. Live Pilot Results Summary (Docker + `d1:3b` + `qwen3:4b`)
+### 2. Live Pilot Results Summary (Docker + `d1:3b` + Local 3B/4B Generators)
 
-| Pilot | Source -> Target | Passing Session ID | Steps Completed | `qwen3:4b` Tokens (prompt / eval) | LLM Duration | Integration Suite | Final Status | Replay GIF |
-|---|---|---|---:|---:|---:|---|---|---|
-| Pilot #1 | `semcod/code2flow` -> `semcod/code2graph` | `45a494d9410f4d7d845780427c253bf3` | `s1..s13` (13) | `1221` / `96` | `9.63s` | `7/7` PASS | `sandbox_candidate` (`publication_authorized: false`) | Present |
-| Pilot #2 | `semcod/usbc` -> `semcod/fixop` | `5f2ce6778fff42d8a72577633afd0bcb` | `s1..s7` (7) | `3349` / `106` | `44.35s` | `8/8` PASS | `sandbox_candidate` (`publication_authorized: false`) | Present |
-| Pilot #3 | `semcod/content` -> `semcod/portalmenu` | `fd24f3dd27b54d9bb667b2427aadb2c5` | `s1..s5` (5) | `1166` / `109` | `32.61s` | `7/7` PASS | `sandbox_candidate` (`publication_authorized: false`) | `203K` (`export/replay.gif`) |
-| Pilot #4 | `semcod/retire` -> `semcod/content` | `95decabae8af4083a693725e39fa93e9` | `s1..s5` (5) | `1344` / `100` | `31.82s` | `6/6` PASS | `sandbox_candidate` (`publication_authorized: false`) | `185K` (`export/replay.gif`) |
+| Pilot | Source -> Target | Generator | Passing Session ID | Steps Completed | Tokens (prompt / eval) | LLM Duration | Integration Suite | Final Status | Replay GIF |
+|---|---|---|---|---|---:|---:|---|---|---|
+| Pilot #1 | `semcod/code2flow` -> `semcod/code2graph` | `qwen3:4b` | `45a494d9410f4d7d845780427c253bf3` | `s1..s13` (13) | `1221` / `96` | `9.63s` | `7/7` PASS | `sandbox_candidate` (`publication_authorized: false`) | Present |
+| Pilot #2 | `semcod/usbc` -> `semcod/fixop` | `qwen3:4b` | `5f2ce6778fff42d8a72577633afd0bcb` | `s1..s7` (7) | `3349` / `106` | `44.35s` | `8/8` PASS | `sandbox_candidate` (`publication_authorized: false`) | Present |
+| Pilot #3 | `semcod/content` -> `semcod/portalmenu` | `qwen3:4b` | `fd24f3dd27b54d9bb667b2427aadb2c5` | `s1..s5` (5) | `1166` / `109` | `32.61s` | `7/7` PASS | `sandbox_candidate` (`publication_authorized: false`) | `203K` (`1200x720`, 7f) |
+| Pilot #4 | `semcod/retire` -> `semcod/content` | `qwen3:4b` | `95decabae8af4083a693725e39fa93e9` | `s1..s5` (5) | `1344` / `100` | `31.82s` | `6/6` PASS | `sandbox_candidate` (`publication_authorized: false`) | `185K` (`1200x720`, 7f) |
+| Pilot #5 | `semcod/bottlenecks` -> `semcod/pentests` | `qwen2.5-coder:3b` | `ff68f61b6ce042ad84fa2e6c96ff7ed2` | `s1..s5` (5) | `1347` / `117` | `1.64s` | `5/5` PASS | `sandbox_candidate` (`publication_authorized: false`) | `178K` (`1200x720`, 7f) |
+| Pilot #6 | `semcod/monag` -> `semcod/portalhub` | `qwen2.5-coder:3b` | `ce52fa5cb57a4ff6b2e4900d3a92d492` | `s1..s5` (5) | `853` / `111` | `1.47s` | `5/5` PASS | `sandbox_candidate` (`publication_authorized: false`) | `194K` (`1200x720`, 7f) |
 
-### 3. Anomalies Observed & Defects Fixed (`PR #29` – `PR #36`)
+### 3. Anomalies Observed & Defects Fixed (`PR #29` – `PR #38`)
 
 - `PR #29` (`b821ce98f373156e42b588a3f6777286e2a779b8`, `ticket-029`): added `/v1/systemone` fallback in `gitev/ollama_runtime.py` when `d1:3b` rejects `/api/chat` (`HTTP 400/502` `"d1:3b" does not support chat`) and structured `PATCH_SCHEMA` response formatting in `gitev/stream.py`.
 - `PR #30` (`c3cedad85c3d8b4a65d224fd06dcb63fc51e2bca`, `ticket-030`): recognized `integration` cross-repository sensor in `gitev/sensor_policy.py` facts.
@@ -99,7 +108,9 @@ Can `semcod/gitev` detect cross-repository duplication at fleet scale across `/h
 - `PR #34` (`65116b921929de04b618cdf4f742eacc1d2477fb`, `ticket-034`): emitted verbatim `replacement` field in `import_repairs` so 4B models preserve kept siblings without dropping symbols (triggered after Pilot #2).
 - `PR #35` (`0676db0bf5b2baeb835cc56de3f0426f72ac7c63`, `ticket-035`): batched blob reads via `git cat-file --batch` (`61.77s` vs `~130s`), added explicit `allow_source_consumer=True` opt-in in `gitev/recipe_execute.py` (needed when extracting `is_loopback` from `content/server.py` and `dsl_for` from `retire/publish.py`), and added top-level `NameError` import-insertion suggestions in `gitev/model_repair.py`.
 - `PR #36` (`5d9905b5b79d7294df69fb9f05095e0d1626a4a0`, `ticket-036`): diagnosed during Pilot #3 failure `8fb63bf905854a22b47f054191dd9eaa` (`rolled_back`: `invalid or stale patch`). `llama-server` runs with `-c 4096 -np 2 --context-shift` (effectively `~2048` context slots per request), so passing the full `11,427`-byte `content/src/content/server.py` plus `~3.3 KB` multi-traceback diagnostics before `before_sha256` overflowed `prompt_eval_count: 2050` and truncated the prefix (`instruction` + `before_sha256`). Adding `_prompt_code`, `_bound_changes`, and placing `import_repairs` + `before_sha256` at the prompt tail reduced Pilot #3 prompt tokens to `1,166` while preserving strict `digest(original)` SHA-256 verification.
-- Regression suite verification after `ticket-036` (`make check`): `semcod/gitev` `369 passed, 2 skipped, 8 subtests passed`; `semcod/uriops` `31 passed, 1 skipped`; `scripts` `31 passed`.
+- `PR #37` (`b04bd5a6fa94c55878e26c55cdfa5bd8a0b81d17`, `ticket-037`): initial `v1` campaign analysis merged by autonomous Validator App (`app/ifuri-validator-agent`).
+- `PR #38` (`df5fa6b2d228608f3300630c1442e053e3652a9d`, `ticket-038`, `OPEN` at report time): added cryptographically bound `QWEN25_PROFILE` (`d1:3b` + `qwen2.5-coder:3b`, `1.93 GB` VRAM) in `gitev/model_authorization.py`, forwarded `model_profile['generators']` end-to-end (`executor_policy.py`, `recipe_execute.py`, `model_repair.py`), updated `stream.py`/`advisor.py`/`ollama_runtime.py`/`performance.py`/`typed_patch.py`, and tightened verbatim single-line `import_repairs[0]` instructions so `qwen2.5-coder:3b` generates exact structured patches without emitting surrounding code lines.
+- Regression suite verification after `ticket-038` (`make check`): `semcod/gitev` `373 passed, 2 skipped, 8 subtests passed`; `semcod/uriops` `31 passed, 1 skipped`; `scripts` `31 passed`.
 
 ### 4. Host Contention Anomaly Preserved on Shared `:11434`
 
@@ -112,9 +123,10 @@ Can `semcod/gitev` detect cross-repository duplication at fleet scale across `/h
 ## Facts
 
 1. `semcod/gitev` at `5d9905b5b79d7294df69fb9f05095e0d1626a4a0` scanned `102` `semcod/*` repositories (`8,405` Python files) in `61.77s` with exact deterministic parity to unbatched scanning.
-2. All four live cross-repository refactoring pilots (`code2flow -> code2graph`, `usbc -> fixop`, `content -> portalmenu`, `retire -> content`) achieved `status == "sandbox_candidate"` with real Docker `--network=none` test execution, live `d1:3b` `/v1/systemone` routing, live `qwen3:4b` structured patch synthesis, `0` skipped integration assertions (`7/7`, `8/8`, `7/7`, `6/6`), and exported 4-pane replay GIFs.
-3. On every failed pilot attempt (context-overflow patch rejection `8fb63bf905854a22b47f054191dd9eaa` and GPU-contention timeouts `0985500911924a4e8cbbeb404749d569`, `efa2501fd4fc42e4aaf2f348a67b8068`, `7d674cc995674e178095095cf6f57b12`), `semcod/gitev` failed closed (`status: rolled_back`, `publication_authorized: false`) and restored all candidate repositories cleanly.
-4. All seven upstream `semcod/*` repositories remained unmodified throughout the campaign.
+2. All six live cross-repository refactoring pilots (`code2flow -> code2graph`, `usbc -> fixop`, `content -> portalmenu`, `retire -> content`, `bottlenecks -> pentests`, `monag -> portalhub`) achieved `status == "sandbox_candidate"` with real Docker `--network=none` test execution, live `d1:3b` `/v1/systemone` routing, live local patch synthesis (`qwen3:4b` in `v1` Pilots #1–#4; strictly `qwen2.5-coder:3b` in `v2` Pilots #5–#6 at `1.47s–1.64s` without touching `qwen3` or `Bielik`), `0` skipped integration assertions (`7/7`, `8/8`, `7/7`, `6/6`, `5/5`, `5/5`), and exported 4-pane replay GIFs.
+3. On every failed pilot attempt in `v1` (context-overflow patch rejection `8fb63bf905854a22b47f054191dd9eaa` and GPU-contention timeouts `0985500911924a4e8cbbeb404749d569`, `efa2501fd4fc42e4aaf2f348a67b8068`, `7d674cc995674e178095095cf6f57b12`), `semcod/gitev` failed closed (`status: rolled_back`, `publication_authorized: false`) and restored all candidate repositories cleanly.
+4. Both `qwen2.5-coder:3b` (`1.93 GB`) and `d1:3b` (`3.73 GB`) fit concurrently inside `8,188 MiB` host VRAM (`total 5.66 GB`), eliminating cold swap delays when running without competing background models (`1.64s` in Pilot #5, `1.47s` in Pilot #6).
+5. All eleven upstream `semcod/*` repositories remained unmodified (`git diff --stat` empty) throughout the campaign.
 
 <!-- docs:section hypotheses -->
 ## Hypotheses
@@ -125,8 +137,8 @@ Can `semcod/gitev` detect cross-repository duplication at fleet scale across `/h
 ## Limitations
 
 - `publication_authorized` remained `false` in all pilot sessions; production runtime (`v1.0`) remains `BLOCKED` pending `RC5.7` / `RC6` / independent Validator App qualification.
-- Merged PRs `#29`–`#36` were completed via human owner override (`tom-sapletta-com`) recorded under `manual-owner-override` receipts rather than an independent automated Validator App review+merge actor.
-- Pilots #1–#4 cover Python `src/` and flat packages; cross-language or multi-file cascaded model repairs (`attempts: 1`, single-file repair contract) remain out of scope of the current fixed model profile.
+- Merged PRs `#29`–`#36` were completed via human owner override (`tom-sapletta-com`) recorded under `manual-owner-override` receipts; PR `#37` was merged autonomously by `app/ifuri-validator-agent`.
+- Pilots #1–#6 cover Python `src/` and flat packages; cross-language or multi-file cascaded model repairs (`attempts: 1`, single-file repair contract) remain out of scope of the fixed model profiles.
 
 <!-- docs:section recommendations -->
 ## Recommendations
