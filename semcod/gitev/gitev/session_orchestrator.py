@@ -39,7 +39,19 @@ def run(config, args, *, executor=None, readiness=None, exporter=None):
         raise ValueError('roots must match configured projects')
     if not re.fullmatch(r'[^\s,]+@sha256:[0-9a-f]{64}',args.image) or args.image.startswith('-'):
         raise ValueError('digest-pinned image required')
-    credentials = load_credentials(getattr(args,"grant",None), getattr(args,"trust_file",None), getattr(args,"secure_state",None))
+    urt = {}
+    if getattr(args, "urt_state", None) or getattr(args, "urt_principal", None):
+        if not (args.urt_state and args.urt_principal and args.urt_principal.strip()):
+            raise ValueError("URTLog state and principal required together")
+        urt = dict(urt_state=args.urt_state, urt_principal=args.urt_principal)
+    if getattr(args, 'central', False):
+        from .central_authority import execute_central
+        if getattr(args, 'trust_file', None) or getattr(args, 'secure_state', None):
+            raise ValueError('central profile forbids local credentials')
+        credentials = {'envelope': load(args.grant)}
+        execute_granted = execute_central
+    else:
+        credentials = load_credentials(getattr(args,"grant",None), getattr(args,"trust_file",None), getattr(args,"secure_state",None))
     if not (readiness or probe)(config['engine'])['ready']:
         raise ValueError('container engine unavailable')
     session = Path(config['state'])/'sessions'/uuid.uuid4().hex
@@ -57,7 +69,7 @@ def run(config, args, *, executor=None, readiness=None, exporter=None):
             if not sys.stdin.isatty() or not sys.stderr.isatty():
                 raise ValueError('TUI requires an interactive terminal')
             observer = subprocess.Popen([sys.executable, '-c', 'from gitev.live_refactor import main; main()', '--session', str(session)], stdout=sys.stderr)
-        result = (executor or execute_granted)(plan,projects,session,args.image,args.suite,roots,engine=config['engine'],record_replay=True,model_repair_file=args.model_repair_file,model_port=args.model_port,policy=policy,**credentials,cancel_check=lambda: check_stop(ledger / (session.name + '.stop')))
+        result = (executor or execute_granted)(plan,projects,session,args.image,args.suite,roots,engine=config['engine'],record_replay=True,model_repair_file=args.model_repair_file,model_port=args.model_port,policy=policy,**urt,**credentials,cancel_check=lambda: check_stop(ledger / (session.name + '.stop')))
         save(result['status'])
     except BaseException:
         save('interrupted_or_failed')

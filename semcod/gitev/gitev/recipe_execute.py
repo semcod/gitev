@@ -183,7 +183,7 @@ def execute(plan, projects, out, image, suite, roots, *, runner=None, repair_imp
     (out/'recipe-execution.json').write_text(json.dumps(result,indent=2))
     if urt_state is not None:
         from .learning_receipt import observe_execution
-        receipt = observe_execution(result, urt_state, urt_principal, factory=urt_factory)
+        receipt = observe_execution(result, urt_state, urt_principal, factory=urt_factory, ledger=out/"learning-delivery.sqlite")
         events.emit('logs','URTLog delivery: '+str(receipt.get('status','unknown')))
         (out/'learning-receipt.json').write_text(json.dumps(receipt,indent=2))
     checkpoint(result['status'])

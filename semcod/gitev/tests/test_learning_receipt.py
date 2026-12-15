@@ -19,3 +19,15 @@ def test_failure():
     result=observe_execution(REPORT,'state','operator',factory=fail)
     assert result['status']=='delivery_unknown' and result['retry_requires_reconciliation']
     assert 'secret' not in str(result)
+
+
+def test_durable_uncertain_delivery(tmp_path):
+    calls=[]
+    def fail(*a,**kw):
+        calls.append(1)
+        raise OSError('secret')
+    db=tmp_path/'delivery.sqlite'
+    for _ in range(2):
+        result=observe_execution(REPORT,'state','operator',factory=fail,ledger=db)
+        assert result['status']=='delivery_unknown'
+    assert calls==[1]

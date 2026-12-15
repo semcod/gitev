@@ -18,10 +18,10 @@ def main(argv=None):
         sub.choices['plan'].add_argument('--'+key, required=True)
     sub.choices['stop'].add_argument('--session-id', required=True)
     start = sub.choices["start"]
-    for key in ("plan","suite","roots","image","model-repair-file","local-policy","grant","trust-file","secure-state"):
+    for key in ("plan","suite","roots","image","model-repair-file","local-policy","grant","trust-file","secure-state","urt-state","urt-principal"):
         start.add_argument("--"+key)
     start.add_argument("--model-port",type=int,default=11434)
-    for key in ("trusted-local","export","gif","tui"):
+    for key in ("trusted-local","export","gif","tui","central"):
         start.add_argument("--"+key,action="store_true")
     a = p.parse_args(argv)
     try:
@@ -46,7 +46,7 @@ def main(argv=None):
             elif a.command=='discover':
                 from uriops.refresh import refresh
                 result=refresh(root,state/'registry')
-            elif a.command=='start' and (a.plan or a.trusted_local or a.suite or a.roots or a.image or a.export or a.gif or a.model_repair_file or a.tui or a.local_policy or a.grant or a.trust_file or a.secure_state):
+            elif a.command=='start' and (a.plan or a.trusted_local or a.suite or a.roots or a.image or a.export or a.gif or a.model_repair_file or a.tui or a.local_policy or a.grant or a.trust_file or a.secure_state or a.urt_state or a.urt_principal or a.central):
                 from .session_orchestrator import run
                 result=run(config,a)
                 print(json.dumps(result,indent=2)); return 0 if result['status']=='sandbox_candidate' else 1

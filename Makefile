@@ -6,7 +6,9 @@ test:
 	cd semcod/uriops && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. $(PYTHON) -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance tests
 
 test-scripts:
-	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts:semcod/gitev:semcod/uriops $(PYTHON) -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance scripts/test_demo.py scripts/test_podman_qualify.py
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts:semcod/gitev:semcod/uriops $(PYTHON) -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance \
+		scripts/test_demo.py scripts/test_podman_qualify.py scripts/test_ollama_qualify.py \
+		scripts/test_demo_autonomous.py scripts/test_native_qualify.py scripts/test_isolation_probe.py
 
 check: test test-scripts
 
@@ -40,3 +42,23 @@ demo-prepare:
 PODMAN_REPORT ?= $(CURDIR)/../podman-report.json
 qualify-podman:
 	PYTHONPATH=semcod/gitev:semcod/uriops $(PYTHON) scripts/podman_qualify.py --image "$(IMAGE)" --out "$(PODMAN_REPORT)"
+
+.PHONY: qualify-ollama
+OLLAMA_PORT ?= 11434
+OLLAMA_REPORT ?= $(CURDIR)/../ollama-report.json
+qualify-ollama:
+	PYTHONPATH=semcod/gitev:semcod/uriops $(PYTHON) scripts/ollama_qualify.py --port "$(OLLAMA_PORT)" --out "$(OLLAMA_REPORT)"
+
+.PHONY: demo-autonomous
+AUTONOMOUS_OUT ?= $(CURDIR)/../gitev-autonomous
+demo-autonomous:
+	PYTHONPATH=semcod/gitev:semcod/uriops $(PYTHON) scripts/demo_autonomous.py --out "$(AUTONOMOUS_OUT)" --image "$(IMAGE)" --port "$(OLLAMA_PORT)"
+
+.PHONY: qualify-native
+NATIVE_OUT ?= $(CURDIR)/../gitev-native
+qualify-native:
+	$(PYTHON) scripts/native_qualify.py --image "$(IMAGE)" --port "$(OLLAMA_PORT)" --out "$(NATIVE_OUT)"
+
+.PHONY: qualify-isolation
+qualify-isolation:
+	$(PYTHON) scripts/isolation_probe.py
