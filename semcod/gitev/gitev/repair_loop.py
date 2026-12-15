@@ -24,8 +24,22 @@ def rewrite(text, old, new, *, symbol=None):
     count = 0
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.level == old_level and node.module == (old_mod or None):
-            if symbol is not None and [alias.name for alias in node.names] != [symbol]:
-                continue
+            if symbol is not None:
+                names = [alias.name for alias in node.names]
+                if symbol not in names:
+                    continue
+                if node.lineno != node.end_lineno:
+                    raise ValueError('multiline import unsupported')
+                if len(node.names) > 1:
+                    raw_line = lines[node.lineno - 1]
+                    indent = raw_line[:len(raw_line) - len(raw_line.lstrip())]
+                    eol = '\r\n' if raw_line.endswith('\r\n') else ('\n' if raw_line.endswith('\n') else '')
+                    fmt = lambda a: f'{a.name} as {a.asname}' if a.asname else a.name
+                    kept = [fmt(a) for a in node.names if a.name != symbol]
+                    moved = [fmt(a) for a in node.names if a.name == symbol]
+                    lines[node.lineno - 1] = f'{indent}from {old} import {", ".join(kept)}{eol}{indent}from {new} import {", ".join(moved)}{eol}'
+                    count += 1
+                    continue
             if node.lineno != node.end_lineno:
                 raise ValueError('multiline import unsupported')
             import re

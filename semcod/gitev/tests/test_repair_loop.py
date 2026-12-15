@@ -23,3 +23,6 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertIn('from .utils import (\n    readable_id,\n)', updated)
         self.assertIn('    from code2graph.module_utils import module_of\n', updated)
+    def test_relative_multi_symbol_split(self):
+        updated, count = rewrite('def f():\n    from .pd import decode_pdo, max_power_w as mpw\n', '.pd', 'fixop.usb_pd', symbol='max_power_w')
+        self.assertEqual((updated, count), ('def f():\n    from .pd import decode_pdo\n    from fixop.usb_pd import max_power_w as mpw\n', 1))
