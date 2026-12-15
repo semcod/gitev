@@ -54,7 +54,7 @@ def run(out, image, suite, roots, runner=None, engine="docker"):
             status='unavailable' if p.returncode in (125,126,127) or not count else 'pass' if p.returncode==0 and not re.search(r'\bskipped[= ]|expected failures|unexpected successes',log) else 'fail'
         except (OSError,subprocess.TimeoutExpired) as exc:
             status,log,count='unavailable',type(exc).__name__,0
-        results[phase]={'image':image,'probes':{'integration':{'status':status,'log_sha256':hashlib.sha256(log.encode()).hexdigest(),'count':count}}}
+        results[phase]={'image':image,'probes':{'integration':{'status':status,'log':log[-4000:],'log_sha256':hashlib.sha256(log.encode()).hexdigest(),'count':count}}}
         events.emit('logs',f'{phase} integration {status}: {count} tests')
     if capture()!=initial: raise RuntimeError('workspace drift during integration')
     diff=compare(results['baseline'],results['candidate'])

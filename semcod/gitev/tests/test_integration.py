@@ -18,12 +18,16 @@ class IntegrationTests(unittest.TestCase):
             def fake(cmd,**kw):
                 self.assertIn('--network=none',cmd); self.assertIn('PYTHONPATH=/workspace/org/a/.:/workspace/org/b/.',cmd)
                 return SimpleNamespace(returncode=0,stdout='Ran 1 test in 0.01s\nOK\n',stderr='')
-            self.assertTrue(run(out,image,suite,roots,fake)['suite_passed'])
+            passing=run(out,image,suite,roots,fake)
+            self.assertTrue(passing['suite_passed'])
+            self.assertEqual(passing['diff']['changes'][0]['diagnostic'],'')
             def regression(cmd,**kw):
                 p=fake(cmd,**kw)
                 if any('/candidate,dst=' in x for x in cmd): p.returncode=1
                 return p
-            self.assertTrue(run(out,image,suite,roots,regression)['diff']['llm_candidate'])
+            reg=run(out,image,suite,roots,regression)
+            self.assertTrue(reg['diff']['llm_candidate'])
+            self.assertIn('Ran 1 test',reg['diff']['changes'][0]['diagnostic'])
             def zero(cmd,**kw): return SimpleNamespace(returncode=0,stdout='Ran 0 tests in 0.01s',stderr='')
             self.assertFalse(run(out,image,suite,roots,zero)['suite_passed'])
             (out/'baseline/org/a/consumer.py').write_text('changed')
