@@ -2,7 +2,7 @@
 
 - [x] Adopt `wellmanifest/new-project` (`v0.20.176`) governance and `wellman` baseline standards (`ticket-001`).
 - [x] Map workspace paths in `.governance/manifest.json`, ignore `.hypothesis/`, and add `errors/README.md` (`ticket-002`).
-- [ ] Apply staged RC2.4–RC3-FINAL workspace update (`25` files staged in `.subactor/recovery/rc3-staging/`) on `ticket-003` after PR #2 merges (includes migrated `test_recipe_e2e.py` passing `4/4` suites in `scripts/qualify.py`).
+- [x] Deliver RC2.4–RC3-FINAL workspace update across `ticket-003` (`semcod/gitev/**`), `ticket-004` (`wellmanifest/refactoring/**` + `RC*.md`), and `ticket-005` (`README.md`, `TODO.md`).
 - [ ] Complete `wellman/docs` conformance: add `.governance/docs.json` and `docs/README.md` (`integration`).
 - [ ] Align root `VERSION` (`0.7.15.dev0`) with `semcod/gitev/pyproject.toml` (`0.7.16.dev0`) in an `integration` ticket.
 - [ ] Complete native Docker / Podman container integration qualification.
