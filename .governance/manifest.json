@@ -59,6 +59,7 @@
           "demo/**",
           "scripts/install.sh",
           "scripts/qualify.py",
+          "scripts/*.py",
           "Makefile",
           "bootstrap.py",
           "bootstrap.sh",
