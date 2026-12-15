@@ -12,6 +12,8 @@ def test_explicit(tmp_path,monkeypatch,mode):
     rev=refresh(prep/'candidate',prep/'registry')['revision']
     plan=dict(schema='wellmanifest.refactoring/plan/v1',version=2,registry_revision=rev,steps=[dict(id='a',after=[],operation='refactor.model_repair',arguments={'project':'org/a','source':'org/a/core.py'})])
     policy=dict(plan_sha256=digest_json_strict(plan),projects=list(projects),operations=['refactor.model_repair'])
+    from gitev.model_authorization import PROFILE
+    policy['model_profile']=PROFILE
     out=tmp_path/'run'
     def repair(out,source,probe,**kw):
         (out/'candidate'/source).write_text('def f(): return 1\n')

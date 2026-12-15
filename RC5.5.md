@@ -1,0 +1,3 @@
+# RC5.5 — Model authorization preview
+
+Model repair now requires an explicit `model_profile` in the local policy. The existing execution binding hashes the entire policy, so changing the profile invalidates the grant. Only the existing fixed adapter profile is supported: loopback port 11434, D1:3B, Qwen3:4B/8B, 128/2048 requested output tokens, 90/120 second adapter timeouts, one attempt. These are configuration limits, not independently enforced resource guarantees. No model digest attestation, GPU budget enforcement or native inference was performed. Existing model-repair policies must be updated and re-signed. Deterministic plans remain compatible. Production blocked.
