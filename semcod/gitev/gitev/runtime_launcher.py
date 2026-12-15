@@ -1,6 +1,7 @@
 """Local preview launcher; no automatic publication or model execution."""
 import argparse
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -14,6 +15,13 @@ def main(argv=None):
     init.add_argument('--engine', choices=['docker','podman'], default='podman')
     for name in ('doctor','discover','status','start','plan','stop'):
         s = sub.add_parser(name); s.add_argument('--config', required=True)
+    sub.choices['doctor'].add_argument('--lease-endpoint')
+    lease = sub.add_parser('lease')
+    lease.add_argument('--endpoint')
+    lease.add_argument('--db')
+    lease.add_argument('action', choices=['health', 'get'])
+    lease.add_argument('--repo')
+    lease.add_argument('--ticket')
     for key in ('target-file','compiler','out'):
         sub.choices['plan'].add_argument('--'+key, required=True)
     sub.choices['stop'].add_argument('--session-id', required=True)
@@ -33,6 +41,16 @@ def main(argv=None):
             config = dict(schema='gitev.runtime.v1',root=str(root),source=str(source),target=str(target),state=str(state),engine=a.engine,publication_authorized=False)
             with (state/'runtime.json').open('x') as f: json.dump(config,f,indent=2)
             result=config
+        elif a.command == 'lease':
+            from .lease_mesh import TellMeshLeaseClient
+            client = TellMeshLeaseClient(endpoint=a.endpoint, db_path=a.db)
+            if a.action == 'health':
+                result = client.health()
+            else:
+                if not a.repo or not a.ticket:
+                    raise ValueError('lease get requires --repo and --ticket')
+                result = client.get(a.repo, a.ticket)
+            print(json.dumps(result, indent=2)); return 0 if result.get('ok') else 1
         else:
             config=json.loads(Path(a.config).read_text()); root,source,target,state=[Path(config[k]).resolve() for k in ('root','source','target','state')]
             if config.get('schema')!='gitev.runtime.v1' or config.get('publication_authorized') is not False or config.get('engine') not in ('docker','podman') or state.is_relative_to(root) or root.is_relative_to(state) or source==target or not all(x.is_dir() and x.is_relative_to(root) for x in (source,target)):
@@ -42,7 +60,27 @@ def main(argv=None):
                 result=propose(config,a.target_file,a.compiler,a.out)
             elif a.command=='doctor':
                 from .container_runtime import probe
-                result=dict(container=probe(config['engine']),git=bool(shutil.which('git')),ollama_cli=bool(shutil.which('ollama')),gpu_cli=bool(shutil.which('nvidia-smi')),production_ready=False)
+                from .lease_mesh import TellMeshLeaseClient
+                lease_ep = (a.lease_endpoint or os.environ.get('TELLMESH_LEASE_ENDPOINT', '')).strip()
+                if not lease_ep:
+                    tellmesh_lease = {'configured': False, 'ready': False}
+                else:
+                    try:
+                        probe_res = TellMeshLeaseClient(endpoint=lease_ep).health()
+                        tellmesh_lease = {
+                            'configured': True,
+                            'ready': bool(probe_res.get('ok')),
+                            'endpoint': lease_ep,
+                            'health': probe_res,
+                        }
+                    except (ValueError, RuntimeError, OSError) as exc:
+                        tellmesh_lease = {
+                            'configured': True,
+                            'ready': False,
+                            'endpoint': lease_ep,
+                            'error': str(exc),
+                        }
+                result=dict(container=probe(config['engine']),git=bool(shutil.which('git')),ollama_cli=bool(shutil.which('ollama')),gpu_cli=bool(shutil.which('nvidia-smi')),tellmesh_lease=tellmesh_lease,production_ready=False)
             elif a.command=='discover':
                 from uriops.refresh import refresh
                 result=refresh(root,state/'registry')
