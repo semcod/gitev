@@ -1,0 +1,2 @@
+# RC3 regression closure
+Both recipe E2E cases now use explicit compiled import rewrites and real signed single-use grants. The runner executes trusted Python fixtures locally, not containers. Success and rollback verified. Model repair registered as a draft typed contract; no production authority. Full single-process GitEv run timed out; split suites reported separately. Native Podman, Ollama and URTLog remain unverified. Production blocked.
