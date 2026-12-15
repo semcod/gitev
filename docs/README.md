@@ -5,13 +5,18 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 ## Placement Rules
 
 - Durable information: `docs/information/<id>.md`
-- Analysis and final reports: `docs/analysis/<id>.md`
+- Analysis and final reports: `docs/analysis/<id>.md` (with `wellmanifest/report` sidecar `docs/analysis/<id>.report.json` when emitted)
 - Refactoring plans: `docs/refactoring/<id>.md`
 - Architecture decisions: `docs/decisions/<id>.md`
-- Error runbooks: [`../errors/README.md`](../errors/README.md) (per `wellmanifest/logs`)
+- Error catalog and runbooks: [`../errors/README.md`](../errors/README.md) and [`../errors/catalog.json`](../errors/catalog.json) (per `wellmanifest/logs`)
 
-## Analysis Reports
+## Specifications & Architecture Information
 
+- [`information/runtime-specification.md`](information/runtime-specification.md) — GitEv v1.0 runtime architecture, security boundary, CLI, and specification (`4ba6bf7`)
+
+## Analysis & Execution Reports
+
+- [`analysis/runtime-execution-report.md`](analysis/runtime-execution-report.md) — full runtime execution, qualification, and conformance audit on `main` (`4ba6bf7`); report manifest: [`analysis/runtime-execution-report.report.json`](analysis/runtime-execution-report.report.json)
 - [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — native Docker, Podman, and Ollama runtime qualification findings on `main` (`a253ea0c`)
 
 ## Repository Documents
@@ -29,4 +34,7 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 - Previews: [`PREVIEW3.md`](../PREVIEW3.md), [`PREVIEW4.md`](../PREVIEW4.md), [`PREVIEW5.md`](../PREVIEW5.md), [`PREVIEW6.md`](../PREVIEW6.md)
 - RC1: [`RC1.md`](../RC1.md), [`RC1.1.md`](../RC1.1.md), [`RC1.2.md`](../RC1.2.md), [`RC1.3.md`](../RC1.3.md)
 - RC2: [`RC2.md`](../RC2.md), [`RC2.1.md`](../RC2.1.md), [`RC2.2.md`](../RC2.2.md), [`RC2.3.md`](../RC2.3.md), [`RC2.4.md`](../RC2.4.md), [`RC2.5.md`](../RC2.5.md)
-- RC3: [`RC3.md`](../RC3.md), [`RC3.1.md`](../RC3.1.md), [`RC3.2.md`](../RC3.2.md), [`RC3.3.md`](../RC3.3.md), [`RC3-FINAL.md`](../RC3-FINAL.md)
+- RC3: [`RC3.md`](../RC3.md), [`RC3.1.md`](../RC3.1.md), [`RC3.2.md`](../RC3.2.md), [`RC3.3.md`](../RC3.3.md), [`RC3-FINAL.md`](../RC3-FINAL.md), [`RC3.4.md`](../RC3.4.md), [`RC3.5.md`](../RC3.5.md), [`RC3.6.md`](../RC3.6.md)
+- RC4: [`RC4.md`](../RC4.md), [`RC4.1.md`](../RC4.1.md), [`RC4.2.md`](../RC4.2.md), [`RC4.3.md`](../RC4.3.md)
+- RC5: [`RC5.md`](../RC5.md), [`RC5.1.md`](../RC5.1.md), [`RC5.2.md`](../RC5.2.md), [`RC5.3.md`](../RC5.3.md), [`RC5.4.md`](../RC5.4.md), [`RC5.5.md`](../RC5.5.md), [`RC5.6.md`](../RC5.6.md), [`RC5.7.md`](../RC5.7.md)
+- RC6: [`RC6.md`](../RC6.md)

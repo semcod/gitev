@@ -1,0 +1,301 @@
+{
+  "schema": "wellmanifest.report/manifest/v1",
+  "id": "runtime-execution-report",
+  "version": 1,
+  "title": "Full runtime execution, qualification, and conformance audit on semcod/gitev main (4ba6bf7)",
+  "owner": "semcod/gitev",
+  "kind": "analysis",
+  "created": "2026-12-15",
+  "updated": "2026-12-15",
+  "review_after": "2027-03-15",
+  "status": "final",
+  "authority": "none",
+  "document": {
+    "path": "docs/analysis/runtime-execution-report.md",
+    "index_path": "docs/README.md",
+    "sha256": "1d4dcaf37e69b8241a4163e088516e4f6390246fc395caeb248c0b49e0bc0ad1"
+  },
+  "scope": {
+    "repositories": [
+      "semcod/gitev"
+    ],
+    "subjects": [
+      {
+        "id": "gitev-main",
+        "repository": "semcod/gitev",
+        "revision": "4ba6bf7456f24f97b07d6a9c101cc6ea7db3152c"
+      }
+    ],
+    "exclusions": [
+      "Remote GitHub merge authority, automated CVE feeds, OS gitev-* user provisioning, rootless Podman, and native URTLog/URIBus daemons remain blocked or external."
+    ]
+  },
+  "coverage": {
+    "state": "complete",
+    "unit": "declared-check",
+    "expected": 10,
+    "observed": 10
+  },
+  "assessment": "failed",
+  "evidence": [
+    {
+      "id": "ev-src-makefile",
+      "kind": "source",
+      "subject_id": "gitev-main",
+      "reference": "repo://semcod/gitev@4ba6bf7456f24f97b07d6a9c101cc6ea7db3152c/Makefile",
+      "sha256": "f04ab7ba4f4c4a542c7ed6002e3448888a664edfa11eb80dbeced75fb312c6dd"
+    },
+    {
+      "id": "ev-venv-check",
+      "kind": "test",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:08b639eb34e05d16f0d75e9a512e05258b929c0f1e8289f357822c5ec321c36c",
+      "sha256": "08b639eb34e05d16f0d75e9a512e05258b929c0f1e8289f357822c5ec321c36c"
+    },
+    {
+      "id": "ev-py3-check",
+      "kind": "test",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:7926700331750afe130dd7b6ef710180eec130139c54a39b90bf9a0f30ab6986",
+      "sha256": "7926700331750afe130dd7b6ef710180eec130139c54a39b90bf9a0f30ab6986"
+    },
+    {
+      "id": "ev-qualify-report",
+      "kind": "test",
+      "subject_id": "gitev-main",
+      "reference": "receipt:sha256:8972b0b39c3352dfb7e69ff866fb770d526262da0621c5906527833bd60bfc31",
+      "sha256": "8972b0b39c3352dfb7e69ff866fb770d526262da0621c5906527833bd60bfc31"
+    },
+    {
+      "id": "ev-docker-smoke",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:a0bdbe5e07c192f488cb347dafcdf0cb889a6b0eafbb781efced7dea4a3263d5",
+      "sha256": "a0bdbe5e07c192f488cb347dafcdf0cb889a6b0eafbb781efced7dea4a3263d5"
+    },
+    {
+      "id": "ev-launcher-smoke",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:e6754cc537e09a6d33ad13939f898736f2becc5a55272002cf04601696ecaba0",
+      "sha256": "e6754cc537e09a6d33ad13939f898736f2becc5a55272002cf04601696ecaba0"
+    },
+    {
+      "id": "ev-rc54-56-smoke",
+      "kind": "test",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:ce2e3c0fa92d120419f31cf5d8481b7ebe41a44a24c46ecc56e0fd1daf4f2ccd",
+      "sha256": "ce2e3c0fa92d120419f31cf5d8481b7ebe41a44a24c46ecc56e0fd1daf4f2ccd"
+    },
+    {
+      "id": "ev-python-supply",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:c8bb75d881d6fba2eadecd321c900990549ed019c42f0849ecdddc0d545cd180",
+      "sha256": "c8bb75d881d6fba2eadecd321c900990549ed019c42f0849ecdddc0d545cd180"
+    },
+    {
+      "id": "ev-isolation-probe",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:4a4b919b3c8a6ca7d827af2e52517bf8e03a0d1a3b81fd1f8d36e30b63726b3f",
+      "sha256": "4a4b919b3c8a6ca7d827af2e52517bf8e03a0d1a3b81fd1f8d36e30b63726b3f"
+    },
+    {
+      "id": "ev-podman-qualify",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:27f8ce15426261bc4b07149e5e29f81c2dcd35f7a0702d7432b3330957914584",
+      "sha256": "27f8ce15426261bc4b07149e5e29f81c2dcd35f7a0702d7432b3330957914584"
+    },
+    {
+      "id": "ev-ollama-qualify",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:b770dfe75ebbdc49ecc744c869c102d369dbffb496b45c85910e1fcef510d9eb",
+      "sha256": "b770dfe75ebbdc49ecc744c869c102d369dbffb496b45c85910e1fcef510d9eb"
+    },
+    {
+      "id": "ev-exec-summary",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "receipt:sha256:5b2fe08265aa4ae05f07aacbce316399fa1bbffa3959dd49332b9fcede1b619c",
+      "sha256": "5b2fe08265aa4ae05f07aacbce316399fa1bbffa3959dd49332b9fcede1b619c"
+    },
+    {
+      "id": "ev-exec-logs",
+      "kind": "observation",
+      "subject_id": "gitev-main",
+      "reference": "artifact:sha256:aa5c4aad5587db7501aaf6e955a12062d5801713079c383208845a99b9dc1391",
+      "sha256": "aa5c4aad5587db7501aaf6e955a12062d5801713079c383208845a99b9dc1391"
+    }
+  ],
+  "checks": [
+    {
+      "name": "venv-make-check",
+      "subject_id": "gitev-main",
+      "result": "PASS",
+      "reason": "gitev (343 passed, 8 subtests passed), uriops (31 passed, 1 skipped), scripts (28 passed).",
+      "evidence_ids": [
+        "ev-venv-check"
+      ]
+    },
+    {
+      "name": "system-python3-make-check",
+      "subject_id": "gitev-main",
+      "result": "PASS",
+      "reason": "System python3 offline OneDev parity: gitev (341 passed, 2 skipped), uriops (32 passed), scripts (28 passed).",
+      "evidence_ids": [
+        "ev-py3-check"
+      ]
+    },
+    {
+      "name": "workspace-qualify-code",
+      "subject_id": "gitev-main",
+      "result": "PASS",
+      "reason": "scripts/qualify.py code checks (gitev, recipe_e2e_fixture, uriops, refactoring) all PASS.",
+      "evidence_ids": [
+        "ev-qualify-report"
+      ]
+    },
+    {
+      "name": "docker-hardened-smoke",
+      "subject_id": "gitev-main",
+      "result": "PASS",
+      "reason": "container_runtime.execute verified read-only rootfs, uid=65534, loopback-only network, CapEff=0, NoNewPrivs=1.",
+      "evidence_ids": [
+        "ev-docker-smoke"
+      ]
+    },
+    {
+      "name": "runtime-launcher-lifecycle",
+      "subject_id": "gitev-main",
+      "result": "PASS",
+      "reason": "runtime_launcher init, doctor, discover, plan, and status completed against synthetic Git workspace.",
+      "evidence_ids": [
+        "ev-launcher-smoke"
+      ]
+    },
+    {
+      "name": "rc54-rc56-functional-smoke",
+      "subject_id": "gitev-main",
+      "result": "PASS",
+      "reason": "Verified RC5.4 snapshot rollback, RC5.5 model_profile policy binding, and RC5.6 HMAC/nonce replay gate.",
+      "evidence_ids": [
+        "ev-rc54-56-smoke"
+      ]
+    },
+    {
+      "name": "rc57-python-supply",
+      "subject_id": "gitev-main",
+      "result": "FAIL",
+      "reason": "CycloneDX 1.5 inventory succeeded (18 components, 0 findings), but CLI intentionally exits 1 (cve_and_license_unverified).",
+      "evidence_ids": [
+        "ev-python-supply"
+      ]
+    },
+    {
+      "name": "rc51-isolation-probe",
+      "subject_id": "gitev-main",
+      "result": "FAIL",
+      "reason": "Host lacks provisioned gitev-{operator,executor,model,sensor} Linux accounts and /var/lib/gitev directories.",
+      "evidence_ids": [
+        "ev-isolation-probe"
+      ]
+    },
+    {
+      "name": "podman-qualify",
+      "subject_id": "gitev-main",
+      "result": "FAIL",
+      "reason": "Podman CLI binary absent on host (cli_missing).",
+      "evidence_ids": [
+        "ev-podman-qualify"
+      ]
+    },
+    {
+      "name": "ollama-qualify",
+      "subject_id": "gitev-main",
+      "result": "FAIL",
+      "reason": "qwen3:4b and qwen3:8b models missing on host; local d1:3b rejects /api/chat.",
+      "evidence_ids": [
+        "ev-ollama-qualify"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "f-regression-pass",
+      "kind": "fact",
+      "text": "All Python regression suites pass under both .venv (402 total test cases) and bare system python3 (401 total test cases) with zero failures.",
+      "evidence_ids": [
+        "ev-venv-check",
+        "ev-py3-check",
+        "ev-exec-summary"
+      ]
+    },
+    {
+      "id": "f-isolation-controls",
+      "kind": "fact",
+      "text": "Docker hardened sandbox flags, runtime_launcher plan proposal, RC5.4 rollback, RC5.5 fixed model_profile enforcement, and RC5.6 replay ledger behave deterministically and fail closed.",
+      "evidence_ids": [
+        "ev-docker-smoke",
+        "ev-launcher-smoke",
+        "ev-rc54-56-smoke"
+      ]
+    },
+    {
+      "id": "f-host-blockers",
+      "kind": "fact",
+      "text": "Production release gates remain blocked because Podman, gitev-* OS accounts, qwen3:4b/8b, chat-capable d1:3b, and verified CVE/SPDX feeds are absent on the workstation.",
+      "evidence_ids": [
+        "ev-podman-qualify",
+        "ev-ollama-qualify",
+        "ev-isolation-probe",
+        "ev-python-supply"
+      ]
+    },
+    {
+      "id": "h-launcher-main",
+      "kind": "hypothesis",
+      "text": "Adding if __name__ == \"__main__\": raise SystemExit(main()) to runtime_launcher.py would align python -m invocation with the console entrypoint.",
+      "evidence_ids": [
+        "ev-launcher-smoke"
+      ]
+    },
+    {
+      "id": "r-keep-blocked",
+      "kind": "recommendation",
+      "text": "Keep production_ready=false until dedicated host infrastructure provides rootless Podman, gitev-* accounts, approved local LLM models, and OSV/SPDX verification.",
+      "evidence_ids": [
+        "ev-exec-summary",
+        "ev-exec-logs"
+      ]
+    }
+  ],
+  "limitations": [
+    "Observed on a single Linux developer host lacking Podman, provisioned gitev-* UIDs, URTLog/URIBus services, and qwen3:4b/8b models.",
+    "Publication remains local and unverified; conformance checks validate bindings rather than granting release authority."
+  ],
+  "next_actions": [
+    {
+      "description": "Provision Linux gitev-* accounts, rootless Podman, and approved digest-pinned Python image on qualification host.",
+      "owner": "semcod/gitev",
+      "resume_when": "Qualification host infrastructure is provisioned."
+    },
+    {
+      "description": "Wire offline pip-audit/OSV and SPDX license verification plus sensor HMAC adapters into release_evidence.",
+      "owner": "semcod/gitev",
+      "resume_when": "Supply-chain qualification adapters are implemented."
+    }
+  ],
+  "redaction": {
+    "state": "not_checked",
+    "evidence_ids": []
+  },
+  "publication": {
+    "state": "local",
+    "revision": null,
+    "pull_request": null,
+    "evidence_ids": []
+  }
+}
