@@ -19,6 +19,10 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 - [`analysis/runtime-execution-report.md`](analysis/runtime-execution-report.md) — full runtime execution, qualification, and conformance audit on `main` (`4ba6bf7`); report manifest: [`analysis/runtime-execution-report.report.json`](analysis/runtime-execution-report.report.json)
 - [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — native Docker, Podman, and Ollama runtime qualification findings on `main` (`a253ea0c`)
 
+## Architecture Decisions
+
+- [`decisions/tellmesh-lease-integration.md`](decisions/tellmesh-lease-integration.md) — extract change-lease lifecycle into standalone TellMesh repo `tellmesh/urilease` (`lease://`) and integrate `semcod/gitev` via `gitev.lease_mesh` (`semcod/gitev#26`)
+
 ## Repository Documents
 
 - [`../README.md`](../README.md) — project overview, quick start, and architecture
