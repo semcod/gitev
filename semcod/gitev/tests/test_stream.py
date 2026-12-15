@@ -33,3 +33,10 @@ class StreamTests(unittest.TestCase):
         b_default=Backend([{'message':{'content':'{}'},'done':True}])
         generate('x',e,opener=b_default)
         self.assertNotIn('format',b_default.request)
+    def test_default_qwen35_settings(self):
+        e=Events(); b=Backend([{'message':{'content':'{}'},'done':True}])
+        generate('x',e,opener=b)
+        self.assertEqual(b.request['model'],'qwen3.5:4b')
+        self.assertIs(b.request['think'],False)
+        self.assertEqual(b.request['keep_alive'],'30m')
+        self.assertEqual(b.request['options']['num_ctx'],8192)

@@ -138,7 +138,7 @@ def _bound_changes(changes, max_diag=1200):
 
 
 def repair(out, source, probe, *, port=11434, selector=select, generator=generate, roots=None, generators=None):
-    allowed = tuple(generators) if generators is not None else ('qwen3:4b', 'qwen3:8b')
+    allowed = tuple(generators) if generators is not None else ('qwen3.5:4b',)
     if not allowed or any(m not in MODELS for m in allowed):
         raise ValueError('unsupported generator allowlist')
     out = Path(out).resolve(strict=True)

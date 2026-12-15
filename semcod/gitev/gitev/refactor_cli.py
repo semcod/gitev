@@ -7,7 +7,7 @@ from . import stream
 
 
 def run(root, source, target, out, image, *, port=11434, budget=0,
-        decision_model='d1:3b', generation_model='qwen3:4b', fallback_model='qwen3:8b'):
+        decision_model='d1:3b', generation_model='qwen3.5:4b', fallback_model='qwen3:8b'):
     from uriops.refresh import refresh
     from uriops.epoch import validate_epoch, projects
     root, source, target, out = [Path(p).resolve() for p in (root,source,target,out)]
@@ -39,6 +39,6 @@ def run(root, source, target, out, image, *, port=11434, budget=0,
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('root','source','target','out','image'): p.add_argument('--'+k,required=True)
-    p.add_argument('--decision-model',default='d1:3b'); p.add_argument('--generation-model',default='qwen3:4b'); p.add_argument('--fallback-model',default='qwen3:8b'); p.add_argument('--port',type=int,default=11434); p.add_argument('--budget',type=int,default=0)
+    p.add_argument('--decision-model',default='d1:3b'); p.add_argument('--generation-model',default='qwen3.5:4b'); p.add_argument('--fallback-model',default='qwen3:8b'); p.add_argument('--port',type=int,default=11434); p.add_argument('--budget',type=int,default=0)
     a=p.parse_args(argv); result=run(**vars(a)); print(json.dumps({k:v for k,v in result.items() if not k.endswith('_sensors')},indent=2))
     return 0 if all(p['status']=='pass' for side in ('source_sensors','target_sensors') for p in result[side]['probes'].values()) else 2

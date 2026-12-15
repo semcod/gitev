@@ -15,7 +15,7 @@ class Metrics:
             self.counts[kind] += 1
         if kind not in ('MODEL_CALL_STARTED','MODEL_CALL_FINISHED'): return
         cid, model = e.get('call_id'), e.get('model')
-        if not isinstance(cid,str) or not cid or model not in ('d1:3b','qwen2.5-coder:3b','qwen3:4b','qwen3:8b'): return
+        if not isinstance(cid,str) or not cid or model not in ('d1:3b','qwen3.5:4b','qwen3:4b','qwen3:8b'): return
         if cid not in self.calls:
             if len(self.calls)>=10000:
                 self.overflow=True; return
@@ -31,7 +31,7 @@ class Metrics:
         call['provenance']=e.get('provenance','unknown')
     def report(self):
         groups={}
-        for model in ('d1:3b','qwen2.5-coder:3b','qwen3:4b','qwen3:8b'):
+        for model in ('d1:3b','qwen3.5:4b','qwen3:4b','qwen3:8b'):
             rows=[c for c in self.calls.values() if c['model']==model and c['provenance']=='local_http']
             finished=[c for c in rows if c.get('finished')]
             groups[model]={'started':sum(bool(c.get('started')) for c in rows),'finished':len(finished)}

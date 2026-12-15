@@ -3,7 +3,7 @@ import json
 import math
 from .experience import rank
 
-STRATEGIES = ('deterministic', 'compatibility_shim', 'qwen2.5-coder:3b', 'qwen3:4b', 'qwen3:8b')
+STRATEGIES = ('deterministic', 'compatibility_shim', 'qwen3.5:4b', 'qwen3:4b', 'qwen3:8b')
 ABSTAIN = ('NO_MATCH', 'CLARIFY', 'PLAN_REQUIRED')
 
 def advise(records, problem, environment, advisor, context, *, strategies=STRATEGIES, evidence=None):
@@ -42,4 +42,4 @@ def native_advisor(store, registry):
 def repair_order(proposal):
     """Return advisory escalation order, never run a model or apply a patch."""
     if proposal.get('status')!='advisory': return []
-    return {'deterministic':['deterministic','qwen3:4b','qwen3:8b'], 'compatibility_shim':['compatibility_shim','qwen3:4b','qwen3:8b'], 'qwen2.5-coder:3b':['qwen2.5-coder:3b'], 'qwen3:4b':['qwen3:4b','qwen3:8b'], 'qwen3:8b':['qwen3:8b']}.get(proposal.get('strategy'),[])
+    return {'deterministic':['deterministic','qwen3:4b','qwen3:8b'], 'compatibility_shim':['compatibility_shim','qwen3:4b','qwen3:8b'], 'qwen3.5:4b':['qwen3.5:4b'], 'qwen3:4b':['qwen3:4b','qwen3:8b'], 'qwen3:8b':['qwen3:8b']}.get(proposal.get('strategy'),[])

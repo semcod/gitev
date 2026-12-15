@@ -8,7 +8,7 @@ from uuid import uuid4
 from .decision import _NoRedirect
 from .live import Events
 
-MODELS = ('qwen2.5-coder:3b', 'qwen3:4b', 'qwen3:8b')
+MODELS = ('qwen3.5:4b', 'qwen3:4b', 'qwen3:8b')
 PATCH_SCHEMA = {
     'type': 'object',
     'additionalProperties': False,
@@ -20,7 +20,7 @@ PATCH_SCHEMA = {
     },
 }
 
-def generate(prompt, events, model='qwen3:4b', port=11434, show_content=False,
+def generate(prompt, events, model='qwen3.5:4b', port=11434, show_content=False,
              timeout=120, opener=None, response_format=None):
     if model not in MODELS or not 1 <= port <= 65535:
         raise ValueError('unsupported model or port')
@@ -31,7 +31,7 @@ def generate(prompt, events, model='qwen3:4b', port=11434, show_content=False,
     emit('REQUEST; content preview='+str(show_content))
     events.emit('models','Model call started',kind='MODEL_CALL_STARTED',call_id=call,model=model,provenance='local_http' if opener is None else 'injected')
     if show_content: emit('PROMPT '+prompt[:1200])
-    body = dict(model=model, stream=True, think=False, messages=[dict(role='user',content=prompt)], options=dict(temperature=0,num_predict=2048))
+    body = dict(model=model, stream=True, think=False, keep_alive='30m', messages=[dict(role='user',content=prompt)], options=dict(temperature=0,num_predict=2048,num_ctx=8192))
     if response_format is not None:
         body['format'] = response_format
     req = urllib.request.Request(f'http://127.0.0.1:{port}/api/chat', data=json.dumps(body).encode(), headers={'Content-Type':'application/json'})

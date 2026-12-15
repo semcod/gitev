@@ -34,7 +34,7 @@ def validate(raw, original):
     return result.encode()
 
 
-def run(out, side, file, image, model='qwen3:4b', port=11434, apply=False, generator=generate, probe=compare, record_diff=False):
+def run(out, side, file, image, model='qwen3.5:4b', port=11434, apply=False, generator=generate, probe=compare, record_diff=False):
     out = Path(out).resolve(strict=True)
     if side not in ('source','target'): raise ValueError('invalid side')
     rel = Path(file)
@@ -85,7 +85,7 @@ def run(out, side, file, image, model='qwen3:4b', port=11434, apply=False, gener
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('out','side','file','image'): p.add_argument('--'+k,required=True)
-    p.add_argument('--model',choices=list(MODELS),default='qwen3:4b')
+    p.add_argument('--model',choices=list(MODELS),default='qwen3.5:4b')
     p.add_argument('--port',type=int,default=11434)
     p.add_argument('--apply',action='store_true')
     p.add_argument('--record-diff',action='store_true',help='Opt in to recording code fragments in local events')
