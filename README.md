@@ -300,3 +300,17 @@ See [RC2.2.md](RC2.2.md).
 
 ## RC2.3
 See [RC2.3.md](RC2.3.md) for the opt-in transaction API.
+
+## RC2.4
+See [RC2.4.md](RC2.4.md).
+
+## RC2.5
+See [RC2.5.md](RC2.5.md) for mandatory grant configuration.
+
+## RC3 qualification preview
+See [RC3.md](RC3.md). Production remains blocked.
+
+See RC3-FINAL.md for regression closure.
+
+## RC3.1
+See [RC3.1.md](RC3.1.md) for operator grant issuance.
