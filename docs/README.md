@@ -10,6 +10,10 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 - Architecture decisions: `docs/decisions/<id>.md`
 - Error runbooks: [`../errors/README.md`](../errors/README.md) (per `wellmanifest/logs`)
 
+## Analysis Reports
+
+- [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — native Docker, Podman, and Ollama runtime qualification findings on `main` (`a253ea0c`)
+
 ## Repository Documents
 
 - [`../README.md`](../README.md) — project overview, quick start, and architecture
