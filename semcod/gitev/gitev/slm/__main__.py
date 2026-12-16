@@ -40,6 +40,8 @@ def main(argv=None):
     create.add_argument("--coverage", type=Path, help="coverage.py contexts or testless JSON")
     create.add_argument("--examples", action="store_true", help="include literal cases from trusted tests")
     create.add_argument("--retry", nargs=2, metavar=("URN", "scope|syntax|test"))
+    create.add_argument("--extract", action="store_true",
+                        help="whole-function slices may add new private helpers before the function")
     create.add_argument("--optional", action="append", default=[], metavar="PACKAGE",
                         help="optional dependency; checks get an extra run with it blocked")
     create.add_argument("--bytes", type=int, default=4096)
@@ -55,6 +57,7 @@ def main(argv=None):
             result = plan(args.root, args.out, args.target, tests=args.test, support=args.support,
                           coverage=coverage, byte_limit=args.bytes, line_limit=args.lines,
                           examples=args.examples, retry=args.retry, references=args.reference,
+                          extract=args.extract,
                           optional=args.optional)
         elif args.action == "stage":
             result = stage(args.root, args.bundle, args.pin, args.preview, args.out)

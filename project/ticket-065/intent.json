@@ -1,0 +1,30 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-065",
+  "summary": "Add SLM extraction mode: whole-function slices may add new private helpers",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-065/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-pilot-diagit.report.json",
+    "semcod/gitev/docs/slm-slices.md",
+    "semcod/gitev/gitev/slm/__main__.py",
+    "semcod/gitev/gitev/slm/plan.py",
+    "semcod/gitev/gitev/slm/preview.py",
+    "semcod/gitev/gitev/slm/slices.py",
+    "semcod/gitev/tests/test_slm_extract.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

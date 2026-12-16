@@ -59,7 +59,7 @@ def encoded(value):
 
 def plan(root, out, targets, *, tests=(), support=(), coverage=None,
          byte_limit=4096, line_limit=60, examples=False, retry=None,
-         references=(), records=(), environment=None, optional=()):
+         references=(), records=(), environment=None, extract=False, optional=()):
     """targets is a list of (file, goal) or (file#Lstart-Lend, goal) pairs."""
     if not 1 <= byte_limit <= 8192 or not 1 <= line_limit <= 200:
         raise ValueError("invalid prompt budget")
@@ -85,7 +85,8 @@ def plan(root, out, targets, *, tests=(), support=(), coverage=None,
     seen = 0
     for path in sorted(groups):
         cases = examples_for(path, groups, samples)
-        requests_for_file = requests(path, source[path], groups[path], byte_limit, line_limit, cases, retry, guide)
+        requests_for_file = requests(path, source[path], groups[path], byte_limit, line_limit, cases, retry, guide,
+                                     extract)
         found = list(islice(requests_for_file, MAX_JOBS + 1 - seen))
         seen += len(found)
         if seen > MAX_JOBS:
