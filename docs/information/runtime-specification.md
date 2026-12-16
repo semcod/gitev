@@ -3,15 +3,15 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "runtime-specification",
   "kind": "information",
-  "version": 1,
+  "version": 2,
   "title": "GitEv v1.0 runtime architecture, security boundary, and CLI specification",
   "status": "accepted",
   "owner": "semcod/gitev",
   "scope": "repository",
   "created": "2026-12-15",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "review_after": "2027-03-15",
-  "source_revision": "4ba6bf7456f24f97b07d6a9c101cc6ea7db3152c",
+  "source_revision": "f89dc8f6a41127f463935b69bc13cd2f8475885f",
   "affected_repositories": [
     "semcod/gitev"
   ],
@@ -20,6 +20,8 @@
     "repo://semcod/gitev/semcod/uriops/pyproject.toml",
     "repo://semcod/gitev/Makefile",
     "repo://semcod/gitev/deploy/systemd/gitev-auth.service",
+    "repo://semcod/gitev/semcod/gitev/gitev/model_authorization.py",
+    "repo://semcod/gitev/semcod/gitev/gitev/execution_authorization.py",
     "receipt:gitev:run-4ba6bf7:4"
   ]
 }
@@ -80,15 +82,41 @@ Out of scope: automated remote GitHub publication, autonomous production deploym
   - `gitev.central_authority.execute_central(...)` verifies `os.getuid() == gitev-executor` UID, enforces `engine == 'podman'`, validates `broker_uid == gitev-operator` UID on `SO_PEERCRED`, and rejects local trust files when `gitev-runtime start --central` is selected.
 - **URTLog Delivery Ledger (RC3.5)**: `learning_receipt.observe_execution(...)` records delivery intent in per-session `learning-delivery.sqlite` before calling URTLog, preventing silent duplicate retries on uncertain transport errors.
 
-### 4. Fixed Model Authorization Profile (RC5.5)
+### 4. Authorizing a local model repair
 
-- Deterministic plans (`refactor.model_repair` absent) MUST NOT carry `model_profile`.
-- Any plan containing `refactor.model_repair` MUST declare the exact supported `model_profile` in `executor-policy.json` (`model_authorization.validate_profile`):
-  - `endpoint`: `"http://127.0.0.1:11434"`
-  - `decision`: `"d1:3b"`, `decision_tokens`: `128`, `decision_timeout`: `90`
-  - `generators`: `["qwen3:4b", "qwen3:8b"]`, `generation_tokens`: `2048`, `generation_timeout`: `120`
-  - `attempts`: `1`
-- Because `execution_authorization.binding(...)` hashes the entire policy object, any post-grant edit to `model_profile` invalidates the HMAC binding. Both `d1:3b` and Qwen3 outputs remain advisory-only and undergo `typed_patch` + differential test gating before rollback or candidate review.
+For a plan with a `refactor.model_repair` step, set the `model_profile`
+field in `executor-policy.json` to the following object. Omit the field for
+a plan without that step.
+
+```json
+{
+  "endpoint": "http://127.0.0.1:11434",
+  "decision": "d1:2b",
+  "generators": ["qwen3.5:4b"],
+  "decision_tokens": 128,
+  "generation_tokens": 2048,
+  "decision_timeout": 90,
+  "generation_timeout": 120,
+  "attempts": 1
+}
+```
+
+D1 selects a strategy through `/v1/systemone`. A `STOP` response blocks
+generation. Qwen proposes a patch over `/api/chat`. GitEv checks its target
+hash and syntax, then reruns the configured tests on the candidate. A failed
+candidate triggers rollback. Neither model can authorize publication.
+
+The alternate supported profile replaces the generator list with
+`["qwen3:4b", "qwen3:8b"]` and keeps every other field unchanged.
+`model_authorization.validate_profile` checks the entire profile.
+
+When migrating from a D1 3B policy, first validate the new policy and plan.
+Recompute the binding with `execution_authorization.binding` for the intended
+projects, image, test suite, roots and engine. Obtain a fresh signed execution
+grant from the authorized issuer. A grant covers the complete policy, and
+its nonce can be consumed only once. Editing the policy invalidates the old
+grant. See the [local qualification report](../analysis/native-runtime-qualification.md)
+for the scope of the Docker checks.
 
 ### 5. Authenticated Release Evidence Gate & Supply Chain (RC5.6–RC6)
 
@@ -117,5 +145,5 @@ Out of scope: automated remote GitHub publication, autonomous production deploym
 ## Next actions
 
 1. Provision dedicated Linux `gitev-{operator,executor,model,sensor}` UIDs and rootless Podman on target qualification hosts before starting `gitev-auth.service`.
-2. Add an approved digest-pinned Python image and chat-capable `qwen3:4b`/`qwen3:8b` plus compatible `d1:3b` routing for end-to-end native qualification.
+2. Verify the pinned Python image and the local `d1:2b` and `qwen3.5:4b` endpoints on each target host. Run `make qualify-ollama` with a fresh `OLLAMA_REPORT` path.
 3. Wire offline `pip-audit` / OSV reports, SPDX allowlists, and Organism Guard adapters into `release_evidence.review_authenticated(...)`.
