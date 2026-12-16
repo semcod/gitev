@@ -88,7 +88,7 @@ def main():
     if sys.argv[1:2] == ["refactor"]:
         from .refactor_cli import main as refactor_main
         raise SystemExit(refactor_main(sys.argv[2:]))
-    p=argparse.ArgumentParser(); p.add_argument('--org'); p.add_argument('--repos',type=pathlib.Path,default=pathlib.Path('repos')); p.add_argument('--out',type=pathlib.Path,default=pathlib.Path('report')); p.add_argument('--since'); p.add_argument('--all-refs',action='store_true'); p.add_argument('--no-llm',action='store_true'); p.add_argument('--model',default='d1:3b'); p.add_argument('--ollama-url',default='http://127.0.0.1:11434'); p.add_argument('--decision-limit',type=int,default=30); a=p.parse_args(); a.repos.mkdir(parents=True,exist_ok=True); errors=[]; events=[]
+    p=argparse.ArgumentParser(); p.add_argument('--org'); p.add_argument('--repos',type=pathlib.Path,default=pathlib.Path('repos')); p.add_argument('--out',type=pathlib.Path,default=pathlib.Path('report')); p.add_argument('--since'); p.add_argument('--all-refs',action='store_true'); p.add_argument('--no-llm',action='store_true'); p.add_argument('--model',default='d1:2b'); p.add_argument('--oqllm-url','--ollama-url',dest='ollama_url',default='http://127.0.0.1:11434'); p.add_argument('--decision-limit',type=int,default=30); a=p.parse_args(); a.repos.mkdir(parents=True,exist_ok=True); errors=[]; events=[]
     if a.org:
         for r in discover(a.org):
             if r['fork'] or r['archived']: continue
@@ -111,6 +111,6 @@ def main():
         (a.out/'decisions.json').write_text(json.dumps(decisions,indent=2))
         from .registry import store
         store(a.out/'hypotheses.sqlite3', decisions)
-        if any(d['status']=='unavailable' for d in decisions): print('Warning: some Ollama decisions unavailable; see decisions.json')
+        if any(d['status']=='unavailable' for d in decisions): print('Warning: some OQLLM decisions unavailable; see decisions.json')
     print(json.dumps({k:result[k] for k in ('commits','repositories','errors')},indent=2))
     if errors or not events: raise SystemExit(1)
