@@ -5,7 +5,13 @@ LIMIT = 2000
 
 def read_diff(root, path=None):
     # No external diff drivers, textconv or shell. Includes staged and unstaged changes.
-    args = ['git','--no-pager','-C',str(root),'--literal-pathspecs','diff','--no-ext-diff','--no-textconv','--no-color','HEAD','--']
+    # A four-state snapshot may be inside the controller checkout. Explicit
+    # .git accepts linked worktree files and stops Git walking up to a parent.
+    args = [
+        "git", "--no-pager", "-C", str(root), "--git-dir=.git", "--work-tree=.",
+        "--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv",
+        "--no-color", "HEAD", "--",
+    ]
     if path is not None:
         args.append(path)
     try:
