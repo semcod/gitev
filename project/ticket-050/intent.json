@@ -1,0 +1,36 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-050",
+  "summary": "Bound small model repairs and reject incomplete proposals",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-050/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-slices.md",
+    "semcod/gitev/gitev/model_repair.py",
+    "semcod/gitev/gitev/orchestrate.py",
+    "semcod/gitev/gitev/slm/guidance.py",
+    "semcod/gitev/gitev/slm/slices.py",
+    "semcod/gitev/gitev/stream.py",
+    "semcod/gitev/gitev/typed_patch.py",
+    "semcod/gitev/tests/test_bounded_repair.py",
+    "semcod/gitev/tests/test_model_repair.py",
+    "semcod/gitev/tests/test_orchestrate.py",
+    "semcod/gitev/tests/test_slm_hints.py",
+    "semcod/gitev/tests/test_stream.py",
+    "semcod/gitev/tests/test_typed_patch.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

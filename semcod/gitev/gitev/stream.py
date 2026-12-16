@@ -1,6 +1,7 @@
 """Local Ollama streaming observer; never applies generated code."""
 import argparse
 import json
+from http.client import IncompleteRead
 import time
 import urllib.request
 from pathlib import Path
@@ -19,6 +20,10 @@ PATCH_SCHEMA = {
         'new': {'type': 'string'},
     },
 }
+
+class IncompleteGeneration(ValueError):
+    """The model did not deliver a complete response."""
+
 
 def generate(prompt, events, model='qwen3.5:4b', port=11434, show_content=False,
              timeout=120, opener=None, response_format=None):
@@ -44,16 +49,25 @@ def generate(prompt, events, model='qwen3.5:4b', port=11434, show_content=False,
                 if time.monotonic()-start > timeout: raise TimeoutError('stream deadline')
                 line=response.readline(262145)
                 if not line: break
-                if len(line)>262144: raise ValueError('oversized frame')
-                frame=json.loads(line)
+                if len(line)>262144: raise IncompleteGeneration('oversized frame')
+                try:
+                    frame=json.loads(line)
+                except (ValueError, RecursionError):
+                    raise IncompleteGeneration('invalid stream frame') from None
                 if not isinstance(frame, dict) or frame.get('error'):
                     raise ValueError('backend error')
                 if frame.get('model') != model:
                     raise ValueError('unexpected generator model')
-                content=frame.get('message',{}).get('content','')
-                if not isinstance(content,str): raise ValueError('invalid content')
-                size+=len(content.encode())
-                if size>262144 or len(chunks)>=16384: raise ValueError('output limit')
+                message = frame.get('message', {})
+                if not isinstance(message, dict):
+                    raise IncompleteGeneration('invalid message')
+                content=message.get('content','')
+                if not isinstance(content,str): raise IncompleteGeneration('invalid content')
+                try:
+                    size+=len(content.encode())
+                except UnicodeEncodeError:
+                    raise IncompleteGeneration('invalid stream encoding') from None
+                if size>262144 or len(chunks)>=16384: raise IncompleteGeneration('output limit')
                 if content: chunks.append(content); pending+=content
                 now=time.monotonic()
                 if now-last>=0.2 or frame.get('done') is True:
@@ -61,13 +75,17 @@ def generate(prompt, events, model='qwen3.5:4b', port=11434, show_content=False,
                     if show_content and pending: emit('CONTENT '+pending[:1200])
                     pending=''; last=now
                 if frame.get('done') is True:
+                    if frame.get('done_reason', 'stop') != 'stop':
+                        raise IncompleteGeneration('generation stopped early')
                     done=True
                     metrics={k:frame[k] for k in ('eval_count','prompt_eval_count','total_duration') if type(frame.get(k)) is int and frame[k]>=0}
                     break
-        if not done: raise ValueError('incomplete stream')
-    except Exception:
+        if not done: raise IncompleteGeneration('incomplete stream')
+    except Exception as exc:
         emit('ERROR; details withheld')
         events.emit('policy','Qwen3 output unavailable; execution NOT GRANTED')
+        if isinstance(exc, (TimeoutError, IncompleteRead, ConnectionError)):
+            raise IncompleteGeneration('stream interrupted') from None
         raise
     emit('COMPLETE '+json.dumps(metrics))
     events.emit('models','Model call finished',kind='MODEL_CALL_FINISHED',call_id=call,model=model,provenance='local_http' if native else 'injected',**metrics)

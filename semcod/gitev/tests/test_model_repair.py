@@ -157,3 +157,31 @@ def test_model_repair_respects_custom_generator_allowlist(tmp_path):
     res=repair(out,'org/a/a.py',probe,selector=selector,generator=generator,generators=['qwen3.5:4b'])
     assert res['status']=='sandbox_repaired' and res['model']=='qwen3.5:4b'
     assert asked==[['qwen3.5:4b']]
+
+
+def test_multi_session_rejects_broken_json_without_writing(tmp_path):
+    root = tmp_path / 'package'
+    root.mkdir()
+    original = 'def f():\n    return 0\n'
+    (root / 'a.py').write_text(original)
+    other = tmp_path / 'other'
+    other.mkdir()
+    (other / 'b.py').write_text('pass')
+    out = tmp_path / 'session'
+    prepare({'org/a': str(root), 'org/b': str(other)}, out)
+
+    def probe():
+        return {'results': {'baseline': {}, 'candidate': {}}, 'suite_passed': False,
+                'diff': {'changes': [{'before': 'pass', 'after': 'fail', 'classification': 'regression'}]}}
+
+    def choose(diag, registry, *args, **kwargs):
+        return {'status': 'advisory', 'strategy': 'qwen3.5:4b',
+                'registry_revision': json.loads(registry.read_text())['revision']}
+
+    result = repair(out, 'org/a/a.py', probe, selector=choose,
+                    generator=lambda *args, **kwargs: {'content': '{"private"'})
+    assert result['status'] == 'proposal_rejected' and result['reason'] == 'invalid_json'
+    assert result['llm_calls'] == 2
+    assert not result['publication_authorized'] and not result['execution_authorized']
+    assert (out / 'candidate/org/a/a.py').read_text() == original
+    assert 'private' not in (out / 'events.jsonl').read_text()

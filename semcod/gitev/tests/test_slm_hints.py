@@ -162,3 +162,55 @@ def test_reference_cli_and_iterator_loop(tmp_path, capsys):
     _, messages = verified_request(tmp_path, out, pin, job["urn"])
     assert "one iter()" in messages[-1]["content"]
     assert job["guidance"]["modules"] == ["itertools"]
+
+
+def test_visible_nested_lists_override_reference_generator(tmp_path):
+    prepare(tmp_path, reference=(
+        "from itertools import islice\n"
+        "def parse_flags(rows):\n"
+        "    cursor = iter(rows)\n"
+        "    while chunk := tuple(islice(cursor, 3)):\n        yield chunk\n"))
+    (tmp_path / "test_app.py").write_text(
+        "from app import parse_flags\n"
+        "def test_chunks():\n    assert parse_flags('ab') == [['a'], ['b']]\n")
+    opts = {"references": ["example.py"], "tests": ["test_app.py"]}
+    _, silent, _ = build(tmp_path, **opts)
+    assert "yield" in silent["guidance"]["steps"]
+    _, job, message = build(tmp_path, "examples", examples=True, **opts)
+    assert "yield" not in job["guidance"]["steps"]
+    assert "return the collected lists" in message
+
+
+def test_query_advice_needs_explicit_blanks_and_mapping(tmp_path):
+    prepare(tmp_path, reference=(
+        "from urllib.parse import parse_qs\n"
+        "def parse_flags(s): return sorted(parse_qs(s))\n"))
+    (tmp_path / "test_app.py").write_text(
+        "from app import parse_flags\n"
+        "def test_values():\n    assert parse_flags('a=1') == {'a': ['1']}\n")
+    for number, goal in enumerate(("Decode query values", "Do not keep blank values",
+                                   "Decode query values and keep blank values")):
+        out = tmp_path / str(number)
+        summary = plan(tmp_path, out, [("app.py", goal)], references=["example.py"],
+                       tests=["test_app.py"], examples=True)
+        job, = json.loads((out / "plan.json").read_bytes())["jobs"]
+        _, messages = verified_request(tmp_path, out, summary["pin"], job["urn"])
+        assert "import urllib.parse" in messages[1]["content"]
+        assert ("keep_blank_values=True" in messages[1]["content"]) == (number == 2)
+        assert job["guidance"]["steps"] == ["urllib.parse.parse_qs"]
+
+
+def test_ascii_advice_requires_explicit_goal_and_contrast(tmp_path):
+    prepare(tmp_path, reference=(
+        "import re\n"
+        "def parse_flags(s): return re.fullmatch('[0-9]', s)\n"))
+    (tmp_path / "test_app.py").write_text(
+        "from app import parse_flags\n"
+        "def test_digits():\n    assert parse_flags('5') == 5\n    assert parse_flags('５') is None\n")
+    for number, (goal, examples) in enumerate([("Read digits", True), ("ASCII digits", False),
+                                              ("ASCII digits", True)]):
+        out = tmp_path / str(number)
+        plan(tmp_path, out, [("app.py", goal)], tests=["test_app.py"],
+             references=["example.py"], examples=examples)
+        job, = json.loads((out / "plan.json").read_bytes())["jobs"]
+        assert ("flags=re.ASCII" in str(job["guidance"]["constraints"])) == (number == 2)

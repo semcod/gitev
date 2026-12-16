@@ -157,6 +157,36 @@ def _contrasts(samples):
     )]
 
 
+def _adapt(steps, goal, samples):
+    """Use only the declared task and visible examples to narrow reference advice."""
+    steps = list(steps)
+    rules = _contrasts(samples)
+    outputs = [ast.literal_eval(ast.parse(x, mode="eval").body.comparators[0])
+               for x in samples]
+    if ("re.fullmatch with ASCII digits [0-9]" in steps
+            and "Preserve Unicode distinctions." in rules
+            and re.search(r"\bASCII digits\b", goal, re.I)):
+        rules.append("For ASCII-only matching pass flags=re.ASCII to re.fullmatch. Use [0-9] for digits.")
+        if any(type(out) is int for out in outputs):
+            rules.append("Capture the digits in parentheses before converting group(1) to an integer.")
+    if ("itertools.islice" in steps and "yield" in steps and outputs
+            and all(isinstance(out, list) for out in outputs)
+            and any(out for out in outputs)
+            and all(isinstance(part, list) for out in outputs for part in out)):
+        steps.remove("yield")
+        rules.append("In each iteration take a list of up to the requested size with itertools.islice. "
+                     "Append each nonempty list and return the collected lists.")
+    if ("urllib.parse.parse_qs" in steps and outputs
+            and all(isinstance(out, dict) for out in outputs)
+            and any(out for out in outputs)
+            and all(isinstance(v, list) for out in outputs for v in out.values())):
+        if not re.search(r"\b(?:sort|sorted|sorting)\b", goal, re.I):
+            steps = [step for step in steps if step != "sorted"]
+        if re.search(r"(?:^|[.,]\s*|\band\s+)(?:keep|preserve|retain) blank values\b", goal, re.I):
+            rules.append("Use urllib.parse.parse_qs with keep_blank_values=True for a dict of lists.")
+    return steps, rules
+
+
 class Guidance:
     """A per-plan inverted index. Previous success can rank related examples only."""
 
@@ -203,8 +233,9 @@ class Guidance:
         if len({ref.steps for ref in winners}) > 1:
             return None
         best = min(winners, key=lambda ref: ref.uri)
-        modules = sorted({step.split(".")[0] for step in best.steps
-                          if step.split(" ")[0] in _APIS})
-        return {"uri": best.uri, "problem": problem, "steps": list(best.steps),
-                "modules": modules, "constraints": _contrasts(samples),
+        steps, constraints = _adapt(best.steps, goal, samples)
+        modules = sorted({"urllib.parse" if step.startswith("urllib.parse.") else step.split(".")[0]
+                          for step in steps if step.split(" ")[0] in _APIS})
+        return {"uri": best.uri, "problem": problem, "steps": steps,
+                "modules": modules, "constraints": constraints,
                 "history_match": best.uri in history}

@@ -6,8 +6,8 @@ from pathlib import Path
 from .four_state import inventory
 from .live import Events
 from .ollama_runtime import select
-from .stream import MODELS, PATCH_SCHEMA, generate
-from .typed_patch import validate, digest
+from .stream import MODELS, generate
+from .typed_patch import propose, digest
 from uriops.refresh import refresh
 
 
@@ -214,10 +214,10 @@ def repair(out, source, probe, *, port=11434, selector=select, generator=generat
         'before_sha256':digest(original),
     })
     result['llm_calls']=2
-    kw={'response_format':PATCH_SCHEMA} if generator is generate else {}
-    response=generator(prompt,events,model=model,port=port,**kw)
-    updated=validate(response['content'],original)
+    response, updated = propose(prompt, events, generator, model, port, original)
     if state()!=initial or registry()!=revision: raise RuntimeError('generation drift')
+    if updated is None:
+        return {**result, **response, 'model': model}
     result['metrics']=response.get('metrics',{})
     result['model']=model
     try:
