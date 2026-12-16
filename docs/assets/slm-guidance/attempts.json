@@ -1,0 +1,692 @@
+{
+  "policy_repository": "wellmanifest/slm",
+  "revision": "a11e956a1f469d445040c804de51e98bc37a1c93",
+  "policy_sha256": "650652612d377811ccd265960080d41689e3260bf7977b4372c99b7f6eec38f1",
+  "attempts": [
+    {
+      "id": "slm:transfer:segment_cards:baseline",
+      "answer_sha256": "e3cb26d84537e6a96282483e069a9f782574281f9379fcb8d6ce1f2cec182e56",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L1-L2",
+        "urn": "urn:gitev:slice:31d5f53c71baad2c1f41df61ec2900dbbb6dcc4ae7cd4554e642056aef004609",
+        "expected_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "observed_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "context": 4096,
+        "input": 243,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:facet_lookup:baseline",
+      "answer_sha256": "2bbe0b5c2f4a6f44839c54dfefbe729c9d1fe5e21514a9811b7f875f34fde394",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L4-L5",
+        "urn": "urn:gitev:slice:d40c718e645041b39a7bedeca9acf6ac2e54d53ef707e23b6d2acb3976f7ce35",
+        "expected_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "observed_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "context": 4096,
+        "input": 157,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": false,
+          "PATCH_CONFINED": false,
+          "EXECUTION_ISOLATED": false,
+          "BEHAVIOR_VERIFIED": false,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-REPLY-006",
+          "SLM-PATCH-007",
+          "SLM-ISOLATION-008",
+          "SLM-TEST-009",
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:bundle_lines:baseline",
+      "answer_sha256": "3613e364a7cc4126a6c901f992b1c0ca80a981e429152889866cb5c626f808af",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L7-L8",
+        "urn": "urn:gitev:slice:70a48406d5e784435936715cc08531cf71ae6e1948613727dfb54546dde90886",
+        "expected_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "observed_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "context": 4096,
+        "input": 239,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": false,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-TEST-009",
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:filter_index:baseline",
+      "answer_sha256": "2c0184e6f83b0f57ea01a710109f67c6bafc21badf7b8cbd76c15ad4b8c576e7",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L10-L11",
+        "urn": "urn:gitev:slice:95531586776255120d861b966311ee7e7d60c50e1af9629834d8b315b49005b6",
+        "expected_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "observed_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "context": 4096,
+        "input": 219,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": false,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-TEST-009",
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:packet_groups:baseline",
+      "answer_sha256": "a4d3e3beead7cda9997bc2b2b33cef414acfc97251e38a837c18cd25c38f1038",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L13-L14",
+        "urn": "urn:gitev:slice:88e929036ef882e8a6b8e8f6dcd6ba6e6bc77f1931b8b3fc243692f8822fbb1c",
+        "expected_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "observed_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "context": 4096,
+        "input": 233,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:option_values:baseline",
+      "answer_sha256": "39c4fee8511f4691ed9945e89d7afd4fdf1b3203a93c141c9071dd78a0a0bbc1",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L16-L17",
+        "urn": "urn:gitev:slice:0492c9afc99163a11e7aaf354f8e777d198b930a48f5c4e329cb31fb87070d7c",
+        "expected_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "observed_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04",
+        "context": 4096,
+        "input": 158,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": false,
+          "PATCH_CONFINED": false,
+          "EXECUTION_ISOLATED": false,
+          "BEHAVIOR_VERIFIED": false,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-REPLY-006",
+          "SLM-PATCH-007",
+          "SLM-ISOLATION-008",
+          "SLM-TEST-009",
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:segment_cards:candidate",
+      "answer_sha256": "679ad80548dc23bc50f8a13c5420f898b7678a93a7d6fe5e7e853c9cdc8d2b9d",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L1-L2",
+        "urn": "urn:gitev:slice:31d5f53c71baad2c1f41df61ec2900dbbb6dcc4ae7cd4554e642056aef004609",
+        "expected_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "observed_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "context": 4096,
+        "input": 265,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:facet_lookup:candidate",
+      "answer_sha256": "c5785f2d6126586d59cda8c647f902258b10e2f7a579eaca063b8950f414f18c",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L4-L5",
+        "urn": "urn:gitev:slice:d40c718e645041b39a7bedeca9acf6ac2e54d53ef707e23b6d2acb3976f7ce35",
+        "expected_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "observed_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "context": 4096,
+        "input": 231,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:bundle_lines:candidate",
+      "answer_sha256": "0be904fb824baa22617be7a348fe7e52cb43679f4212e5d5261e315540bf1a5c",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L7-L8",
+        "urn": "urn:gitev:slice:70a48406d5e784435936715cc08531cf71ae6e1948613727dfb54546dde90886",
+        "expected_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "observed_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "context": 4096,
+        "input": 261,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": false,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-TEST-009",
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:filter_index:candidate",
+      "answer_sha256": "524676f685e3993c2f849d9643f5513be415c449cc657f50872a16878695ba17",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L10-L11",
+        "urn": "urn:gitev:slice:95531586776255120d861b966311ee7e7d60c50e1af9629834d8b315b49005b6",
+        "expected_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "observed_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "context": 4096,
+        "input": 236,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:packet_groups:candidate",
+      "answer_sha256": "143cce01ae40d28b297fd07d180536d9231cff69049c49bc5c5e2c1f5bfdee86",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L13-L14",
+        "urn": "urn:gitev:slice:88e929036ef882e8a6b8e8f6dcd6ba6e6bc77f1931b8b3fc243692f8822fbb1c",
+        "expected_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "observed_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "context": 4096,
+        "input": 255,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:transfer:option_values:candidate",
+      "answer_sha256": "573997fbd06e6c3f1ac70b030fb6e9ebf219581352823ee38c81d17f111f366e",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=94548df24c3b612cb1edba9139f58cd8a30126692bcf6cda9258ef1354c80531#L16-L17",
+        "urn": "urn:gitev:slice:0492c9afc99163a11e7aaf354f8e777d198b930a48f5c4e329cb31fb87070d7c",
+        "expected_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "observed_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4",
+        "context": 4096,
+        "input": 232,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:bundle_records:baseline",
+      "answer_sha256": "56e9abedf552d41b8c564d50857748aebaaf358d988800e4fee97d77c426db11",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L1-L2",
+        "urn": "urn:gitev:slice:db5390778169f658ab2a0a9d09ffcf7b17688154b9142c8415d0f8a0f36cb836",
+        "expected_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "observed_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "context": 4096,
+        "input": 264,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:segment_feed:baseline",
+      "answer_sha256": "c5f0dcf4c12c6254b08bf82121a4ed4d18839f9af90cf096ac7424e7bfd32c5d",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L4-L5",
+        "urn": "urn:gitev:slice:39df493df9f03e34c2e89053fcb6e22bd1f9e09fc8b20f08c6bbe6f1e5c96060",
+        "expected_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "observed_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "context": 4096,
+        "input": 253,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": false,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-TEST-009",
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:packet_batches:baseline",
+      "answer_sha256": "f9f081fd82412af4a1fe5d0c47530c3c6572ad92e4c991ce37cf092840539fd2",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L7-L8",
+        "urn": "urn:gitev:slice:0b094b433893541e93abed3cb03f467bc9c7f10acd72538cf6a3b01a764716fe",
+        "expected_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "observed_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "context": 4096,
+        "input": 258,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:bundle_buffer:baseline",
+      "answer_sha256": "c75c9b2d33fd8aa33253cb0272feafce759bc3085ef098b65850ccedca15fc9a",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L10-L11",
+        "urn": "urn:gitev:slice:4528ab6307ab1b605d2ea2a4f708eb119be5ab739c9fdaf336a1c1e4aed7459a",
+        "expected_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "observed_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e",
+        "context": 4096,
+        "input": 255,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": false,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": false
+        }
+      },
+      "decision": {
+        "assessment": "BLOCKED",
+        "blockers": [
+          "SLM-TEST-009",
+          "SLM-JOIN-012"
+        ],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:bundle_records:candidate",
+      "answer_sha256": "56e9abedf552d41b8c564d50857748aebaaf358d988800e4fee97d77c426db11",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L1-L2",
+        "urn": "urn:gitev:slice:db5390778169f658ab2a0a9d09ffcf7b17688154b9142c8415d0f8a0f36cb836",
+        "expected_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "observed_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "context": 4096,
+        "input": 272,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": true
+        }
+      },
+      "decision": {
+        "assessment": "REVIEW",
+        "blockers": [],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:segment_feed:candidate",
+      "answer_sha256": "0b7bb3f90767e51dbcbc7443df022d5511c1882dd87cded0ef4e6c0ef8ec2509",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L4-L5",
+        "urn": "urn:gitev:slice:39df493df9f03e34c2e89053fcb6e22bd1f9e09fc8b20f08c6bbe6f1e5c96060",
+        "expected_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "observed_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "context": 4096,
+        "input": 261,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": true
+        }
+      },
+      "decision": {
+        "assessment": "REVIEW",
+        "blockers": [],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:packet_batches:candidate",
+      "answer_sha256": "f9f081fd82412af4a1fe5d0c47530c3c6572ad92e4c991ce37cf092840539fd2",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L7-L8",
+        "urn": "urn:gitev:slice:0b094b433893541e93abed3cb03f467bc9c7f10acd72538cf6a3b01a764716fe",
+        "expected_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "observed_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "context": 4096,
+        "input": 266,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": true
+        }
+      },
+      "decision": {
+        "assessment": "REVIEW",
+        "blockers": [],
+        "authority": "none"
+      }
+    },
+    {
+      "id": "slm:import:bundle_buffer:candidate",
+      "answer_sha256": "cba9b4d8c6bf1d1cde0afeb3021a017b59164f61c096eef566829d8c1a2c4671",
+      "attempt": {
+        "schema": "wellmanifest.slm/attempt/v1",
+        "uri": "gitev://source/logic.py?sha256=c11131dbc78b776166a4a4281f17534c142e7db82751aa1c8e711abbab869fb6#L10-L11",
+        "urn": "urn:gitev:slice:4528ab6307ab1b605d2ea2a4f708eb119be5ab739c9fdaf336a1c1e4aed7459a",
+        "expected_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "observed_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87",
+        "context": 4096,
+        "input": 263,
+        "reserve": 320,
+        "margin": 512,
+        "attempt": 1,
+        "limit": 2,
+        "facts": {
+          "CONTEXT_MINIMIZED": true,
+          "HINTS_VERIFIED": true,
+          "REPLY_COMPLETE": true,
+          "PATCH_CONFINED": true,
+          "EXECUTION_ISOLATED": true,
+          "BEHAVIOR_VERIFIED": true,
+          "EVIDENCE_SAFE": true,
+          "INTEGRATION_VERIFIED": true
+        }
+      },
+      "decision": {
+        "assessment": "REVIEW",
+        "blockers": [],
+        "authority": "none"
+      }
+    }
+  ]
+}
