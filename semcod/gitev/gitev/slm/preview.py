@@ -13,6 +13,37 @@ from .plan import encoded, inputs, read, write
 from .slices import FUNCTIONS, first_line, functions
 
 
+def _parent(tree, fn):
+    return next(node for node in ast.walk(tree) if fn in getattr(node, "body", ()))
+
+
+def _bound(body):
+    """Names a helper must not shadow: definitions, assignments and imports in that body."""
+    names = set()
+    for stmt in body:
+        if isinstance(stmt, (*FUNCTIONS, ast.ClassDef)):
+            names.add(stmt.name)
+        elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            names.update((a.asname or a.name).partition(".")[0] for a in stmt.names)
+        elif isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+            names.update(n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name))
+    return names
+
+
+def _check_helpers(helpers, parent):
+    """Extraction may add new private, undecorated functions and nothing else."""
+    taken = _bound(parent.body)
+    for node in helpers:
+        if not isinstance(node, FUNCTIONS):
+            raise ValueError("extraction allows only new helper functions before the target")
+        if not node.name.startswith("_") or node.name.startswith("__") or node.decorator_list:
+            raise ValueError(f"helper {node.name} must be private and undecorated")
+        if node.name in taken:
+            raise ValueError(f"helper {node.name} shadows an existing name")
+        taken.add(node.name)
+
+
 def _insert(tree, job, code):
     """Edit a reference AST. The reparsed source must match it exactly."""
     left, right = job["first"], job["last"]
@@ -26,13 +57,21 @@ def _insert(tree, job, code):
             nodes = wrapper[0].body
         else:
             nodes = ast.parse(code).body
-        if len(nodes) != 1 or not isinstance(nodes[0], FUNCTIONS):
-            raise ValueError("expected one function")
+        helpers = []
+        if job.get("extract") and nodes:
+            *helpers, last = nodes
+            nodes = [last]
+        if len(nodes) != 1 or not isinstance(nodes[0], FUNCTIONS) or nodes[0].name != fn.name:
+            raise ValueError("expected the target function last" if helpers else "expected one function")
+        parent = _parent(tree, fn)
+        _check_helpers(helpers, parent)
         old, new = fn.body, nodes[0].body
         nodes[0].body = old
         if ast.dump(nodes[0]) != ast.dump(fn):
             raise ValueError("function contract changed")
         fn.body = new
+        index = parent.body.index(fn)
+        parent.body[index:index] = helpers
     else:
         wrapper = ast.parse("def scope():\n" + code).body
         if len(wrapper) != 1:

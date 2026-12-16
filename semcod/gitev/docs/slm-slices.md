@@ -228,3 +228,31 @@ przebieg z zablokowanym pakietem. Ten przebieg odrzuca ukrytą regresję
 (22 testy nie przechodzą) i przepuszcza przyjętą odpowiedź.
 [Pełne dane pilotażu](slm-pilot-swop.report.json) zawierają cele, skróty
 odpowiedzi i wynik każdej próby.
+
+## Tryb ekstrakcji
+
+Podział długiej funkcji wymaga nowych funkcji pomocniczych. W trybie `function`
+odpowiedź musi być jedną funkcją, więc taki podział był odrzucany. Flaga
+`plan --extract` pozwala dopisać nowe prywatne funkcje pomocnicze przed celem.
+Flaga trafia do zadania i polecenia, więc zmienia ich identyfikator.
+
+Docelowa funkcja musi być ostatnia i zachować sygnaturę oraz dekoratory.
+Wcześniej wolno umieścić tylko nowe funkcje o nazwie zaczynającej się od `_`,
+bez dekoratorów i bez `__`. Nazwa nie może zasłaniać istniejącej definicji,
+przypisania ani importu. Importy, klasy i inny kod modułu są odrzucane.
+Dla metody pomocnicze stają się metodami tej samej klasy.
+
+## Pilotaż na semcod/diagit
+
+Cel to `parse_process_uri` (82 wiersze, fala B). `qwen3.5:4b` od razu podzielił
+funkcję na pomocnicze, co tryb `function` odrzucił. W trybie `--extract` podgląd
+przyjął obie odpowiedzi. `stage` zbudował pełną kopię bez ręcznego kopiowania.
+Pełny zestaw testów odrzucił oba warianty: 7 testów dla `qwen3.5:4b`
+i 3 testy dla `qwen3:8b`. Żaden błędny wariant nie przeszedł, więc wynik
+to eskalacja do człowieka.
+
+Lokalna bramka modeli przerywała 408-sekundową odpowiedź `qwen3:8b` po 180 s.
+Od ticket-063 `run` pobiera odpowiedź strumieniowo i zapisuje błąd przy zadaniu.
+Cele dłuższe niż około 60 wierszy dziel na mniejsze kroki ekstrakcji.
+[Pełne dane pilotażu](slm-pilot-diagit.report.json) zawierają skróty odpowiedzi
+i wynik każdej próby.

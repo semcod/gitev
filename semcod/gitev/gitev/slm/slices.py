@@ -85,7 +85,7 @@ FEEDBACK = {
 }
 
 
-def requests(path, data, targets, byte_limit, line_limit, samples, retry, guide=None):
+def requests(path, data, targets, byte_limit, line_limit, samples, retry, guide=None, extract=False):
     text = data.decode("utf-8").replace("\r\n", "\n")
     if "\r" in text or "\f" in text:
         raise ValueError("unsupported source line breaks")
@@ -106,12 +106,13 @@ def requests(path, data, targets, byte_limit, line_limit, samples, retry, guide=
             raise ValueError("use one explicit range per function or select the file")
         for name, fn in matches:
             yield from _function_requests(
-                name, fn, goal, path, digest, lines, lo, hi, byte_limit, line_limit, samples, retry, guide
+                name, fn, goal, path, digest, lines, lo, hi, byte_limit, line_limit, samples, retry, guide,
+                extract,
             )
 
 
 def _function_requests(name, fn, goal, path, digest, lines, lo, hi, byte_limit, line_limit,
-                       samples, retry, guide):
+                       samples, retry, guide, extract=False):
     evidence = guide.match(path, name, goal, samples.get(name, ())) if guide else None
 
     def render(start, end, mode, examples=(), hint=None):
@@ -121,6 +122,11 @@ def _function_requests(name, fn, goal, path, digest, lines, lo, hi, byte_limit, 
             output = ("Write only the complete corrected function. "
                       "Keep its signature, decorators and indentation. "
                       "Put any necessary imports inside the function.")
+            if extract:
+                output = (f"Write new private helper functions (names starting with _) first, "
+                          f"then the complete function {name} last. Keep its signature, decorators "
+                          "and indentation. Do not repeat imports, classes or other module code; "
+                          "existing module names stay available.")
         else:
             scope = f"statements inside {signature(fn)}"
             output = ("Write only the replacement statements with their original "
@@ -173,6 +179,7 @@ def _function_requests(name, fn, goal, path, digest, lines, lo, hi, byte_limit, 
             "path": path, "symbol": name, "first": start, "last": end, "mode": mode,
             "uri": uri, "urn": identifier(start, end),
             **({"guidance": selected} if selected else {}),
+            **({"extract": True} if extract and mode == "function" else {}),
             "id": digest_json_strict([uri, messages]), "bytes": size(messages),
         }, messages
 

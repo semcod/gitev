@@ -1,0 +1,99 @@
+{
+ "schema": "gitev.slm.pilot/v1",
+ "date": "2026-12-16",
+ "repository": "semcod/diagit",
+ "base_commit": "c086b1d",
+ "gitev_commit": "753fa2d53b12c247dfd915264310fed2ae38c492",
+ "target": {
+  "path": "src/diagit/uri.py",
+  "symbol": "parse_process_uri",
+  "lines": "L43-L124",
+  "length": 82,
+  "wave": "B",
+  "goal": "Reduce branching: move each netloc family into a small private helper returning the message or None; keep every error message and default identical",
+  "plan_flags": [
+   "--test tests/test_uri.py",
+   "--lines 90",
+   "--bytes 8192"
+  ]
+ },
+ "baseline": {
+  "suite": "274 passed, 18 skipped",
+  "note": "run with -p no:wellmanifest_governance because the staged copy is not a Git checkout"
+ },
+ "attempts": [
+  {
+   "n": 1,
+   "mode": "function",
+   "pin": "b26aad9c789065a6063526d2217bfae4fa605f4825b1d3a11f8337774ce25554",
+   "model": "qwen3.5:4b",
+   "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 3072
+   },
+   "ms": 40550,
+   "output_tokens": 1503,
+   "answer_sha256": "8679d8f20928685124f5c7f867cf63ffd75a35ea448a89ef89d5075d3c9cd1ea",
+   "preview_before_ticket_064": "rejected: invalid syntax (<unknown>, line 1), no slice named",
+   "preview": "rejected: <urn>: expected one function",
+   "outcome": "the model split the function into module-level helpers; function mode accepts one function"
+  },
+  {
+   "n": 2,
+   "mode": "extract",
+   "pin": "948410fb9be4e6a6f88ff0048727019f7c4a9d40a3023f27f5245d2f1aaa689e",
+   "model": "qwen3.5:4b",
+   "answer_sha256": "d9d7771a4bc15b46d8bb2290ba19b7e6c3266936d33a181e850f08b5cae6ab30",
+   "preview": "accepted (markdown-fence-stripped)",
+   "suite": "7 failed, 267 passed, 18 skipped",
+   "outcome": "behaviour regression: query parameter allowlists swapped between routes"
+  },
+  {
+   "n": 3,
+   "mode": "extract",
+   "pin": "948410fb9be4e6a6f88ff0048727019f7c4a9d40a3023f27f5245d2f1aaa689e",
+   "model": "qwen3:8b",
+   "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+   "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 4096
+   },
+   "ms": 356563,
+   "output_tokens": 1912,
+   "answer_sha256": "09c428917dcf1181f4afc0284df2d5cd9f85d3179185302c70ec3d9a9937e389",
+   "run_before_ticket_063": "HTTP 502 after 180 s: the local gateway limits whole responses",
+   "preview": "accepted",
+   "suite": "3 failed, 271 passed, 18 skipped",
+   "outcome": "behaviour regression: repository report route dropped, one rejection no longer raised"
+  }
+ ],
+ "result": "escalated to a human; no change proposed to diagit",
+ "findings": [
+  {
+   "id": "extraction-needed",
+   "fixed_by": "ticket-065",
+   "detail": "splitting a long function needs new helpers; function mode accepted exactly one function"
+  },
+  {
+   "id": "gateway-timeout",
+   "fixed_by": "ticket-063",
+   "detail": "non-streaming run failed on a 408 s answer and returned no receipt"
+  },
+  {
+   "id": "opaque-error",
+   "fixed_by": "ticket-064",
+   "detail": "a fenced reply failed with 'invalid syntax' and no slice URN"
+  },
+  {
+   "id": "model-capacity",
+   "fixed_by": null,
+   "detail": "both local models broke behaviour on an 82-line extraction; the full suite caught every regression, so no bad candidate was accepted. Next: extract in smaller ranges"
+  }
+ ],
+ "summary": "GitEv planned, ran, previewed and staged both extraction attempts without manual copying. Both candidates failed the full suite (7 and 3 tests), so wave B targets above about 60 lines need smaller extraction steps or human review."
+}
