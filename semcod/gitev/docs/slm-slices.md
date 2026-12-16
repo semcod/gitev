@@ -157,3 +157,24 @@ wartości przypomina o `keep_blank_values=True`. Podaje też pełny import
 `urllib.parse`. Dla cyfr ASCII szuka przykładu rozróżniającego znaki Unicode
 i przypomina o grupie przechwytującej przy odczycie liczby. Każdy z tych
 warunków wymaga niezależnego testu poza promptem.
+
+### Kiedy GitEv doprecyzuje operację
+
+Przy wzorcu z jednym iteratorem i pętlą z `islice` oraz widocznym wyniku
+w postaci listy list GitEv wskazuje miejsce importu i warunek zakończenia.
+Zbieraj porcje aż do pierwszej pustej listy. Krótka porcja nadal zawiera
+dane. W testach sprawdź pusty iterator, niepełną grupę, dokładną wielokrotność
+rozmiaru i niedozwolony rozmiar.
+
+Dla zapytania URL GitEv rozpoznaje w AST wywołanie
+`parse_qs(urlsplit(...).query)`, także przy aliasach importów. Może użyć go
+do rozstrzygnięcia remisu wśród najwyżej ocenionych wzorców, gdy cel zawiera
+słowa `URL` i `query`, a podane przykłady pełnych adresów potwierdzają wynik
+i kolejność kluczy. Przynajmniej jeden wynik musi być niepusty. Żądanie
+sortowania lub dalsza sprzeczność wzorców wyklucza takie rozstrzygnięcie.
+Podaj jawnie `keep blank values`, jeśli puste pola mają pozostać w wyniku.
+
+[Zestawy prób i skróty odpowiedzi](slm-transfer.report.json) rozdzielają
+porównanie doboru wskazówek od wpływu dodatkowego zdania o imporcie.
+Pole `checks` w każdym zadaniu listy `frozen.tasks` opisuje sprawdziany oceniające.
+Do polecenia modelu trafia wyłącznie jawny przykład z pola `example`.

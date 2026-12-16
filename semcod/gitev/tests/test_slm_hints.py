@@ -4,6 +4,7 @@ import pytest
 from gitev.experience import URI
 from gitev.slm import plan, preview, verified_request
 from gitev.slm.__main__ import main
+from gitev.slm.guidance import Guidance
 
 SOURCE = "def parse_flags(line):\n    return line.split()\n"
 REFERENCE = (
@@ -214,3 +215,76 @@ def test_ascii_advice_requires_explicit_goal_and_contrast(tmp_path):
              references=["example.py"], examples=examples)
         job, = json.loads((out / "plan.json").read_bytes())["jobs"]
         assert ("flags=re.ASCII" in str(job["guidance"]["constraints"])) == (number == 2)
+
+
+def test_batch_stop_requires_iterator_reuse_and_visible_lists():
+    loop = (b"from itertools import islice\n"
+            b"def batch_source(xs, n):\n"
+            b"    items = iter(xs)\n"
+            b"    while chunk := tuple(islice(items, n)):\n"
+            b"        yield chunk\n")
+
+    def advice(source, samples):
+        g = Guidance({"example.py": source})
+        return " ".join(g.match("app.py", "batch_rows", "Group rows", samples)["constraints"])
+
+    nested = ["batch_rows([1, 2, 3], 2) == [[1, 2], [3]]"]
+    hint = advice(loop, nested)
+    assert "import itertools inside the function" in hint
+    assert "Break only if batch is empty" in hint
+    assert "including a short one" in hint
+    assert "Break" not in advice(loop.replace(b"islice(items", b"islice(xs"), nested)
+    for cases in ([], ["batch_rows([], 3) == []"], ["batch_rows([1], 1) == [(1,)]"]):
+        assert "Break" not in advice(loop, cases)
+
+
+QUERY = (b"from urllib.parse import parse_qs as pairs, urlsplit as split\n"
+         b"def tag_keys(link): return sorted(pairs(split(link).query))\n")
+CONFLICT = b"import re\ndef tag_label(s): return re.fullmatch('hidden', s)\n"
+QUERY_GOAL = "Decode the query from a URL and keep blank values"
+QUERY_CASE = "tag_map('https://x.invalid/?k=&k=a+b#k=3') == {'k': ['', 'a b']}"
+
+
+def test_url_query_disambiguation_uses_visible_results_and_bound_imports(tmp_path):
+    prepare(tmp_path, "def tag_map(link):\n    return {}\n", (CONFLICT + QUERY).decode())
+    (tmp_path / "test_app.py").write_text(
+        f"from app import tag_map\ndef test_query():\n    assert {QUERY_CASE}\n")
+    folder = tmp_path / "plan"
+    info = plan(tmp_path, folder, [("app.py", QUERY_GOAL)], tests=["test_app.py"],
+                examples=True, references=["example.py"])
+    job, = json.loads((folder / "plan.json").read_bytes())["jobs"]
+    _, messages = verified_request(tmp_path, folder, info["pin"], job["urn"])
+    assert job["guidance"]["modules"] == ["urllib.parse"]
+    message = messages[-1]["content"]
+    assert "parse_qs(urllib.parse.urlsplit(url).query, keep_blank_values=True)" in message
+    assert message.endswith("def tag_map(link):\n    import urllib.parse")
+    assert all(x not in message for x in ("hidden", "pairs(", "sorted"))
+
+
+@pytest.mark.parametrize("samples", [
+    [], ["tag_map('https://x.invalid/') == {}"],
+    ["tag_map('https://[bad/?k=1') == {'k':['1']}"],
+    ["tag_map('k=1') == {'k':['1']}"],
+    ["tag_map('https://x.invalid/?b=2&a=1') == {'a':['1'], 'b':['2']}"],
+    [QUERY_CASE, "tag_map('https://x.invalid/?x=1') == {'x':['2']}"],
+    [QUERY_CASE, "tag_map(None) == {}"],
+])
+def test_url_query_tie_abstains_without_consistent_examples(samples):
+    g = Guidance({"example.py": CONFLICT + QUERY})
+    assert g.match("app.py", "tag_map", QUERY_GOAL, samples) is None
+
+
+def test_url_query_tie_requires_task_and_connected_calls():
+    def match(refs, goal=QUERY_GOAL):
+        return Guidance(refs).match("app.py", "tag_map", goal, [QUERY_CASE])
+
+    refs = {"query.py": QUERY, "other.py": CONFLICT}
+    assert match(refs, "Decode fields and keep blank values") is None
+    assert match(refs, "Read URL query. Do not keep blank values") is None
+    assert match(refs, "Sort the URL query and keep blank values") is None
+    separate = (b"from urllib.parse import parse_qs, urlsplit\n"
+                b"def tag_keys(link):\n    urlsplit(link)\n    return parse_qs(link)\n")
+    assert match(dict(refs, independent=separate)) is not None
+    assert match({"query.py": separate, "other.py": CONFLICT}) is None
+    different = QUERY.replace(b"sorted(pairs(split(link).query))", b"pairs(split(link).query)")
+    assert match(dict(refs, competing=different)) is None
