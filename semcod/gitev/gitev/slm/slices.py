@@ -79,7 +79,8 @@ def parts(node, lo, hi, fits):
 FEEDBACK = {
     "scope": "Previous edit exceeded its scope. Start directly with the requested code. "
              "Place imports INSIDE the function body, after the def line.",
-    "syntax": "Previous edit did not parse. Check indentation and balanced delimiters.",
+    "syntax": "Previous edit did not parse. Output raw code without Markdown fences, "
+              "starting at the original indentation. Check balanced delimiters.",
     "test": "Previous edit failed a test. Check the boundary cases in the task.",
 }
 

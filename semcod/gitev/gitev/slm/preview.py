@@ -2,6 +2,7 @@
 import ast
 import json
 import re
+import textwrap
 from collections import defaultdict
 from pathlib import Path
 
@@ -40,6 +41,39 @@ def _insert(tree, job, code):
         end = next(i for i, stmt in enumerate(fn.body) if stmt.end_lineno == right)
         fn.body[start:end + 1] = wrapper[0].body
     return fn
+
+
+_FENCE_OPEN = re.compile(r"```[\w+.-]*")
+
+
+def _single_line_strings(code):
+    """Re-indenting is safe only if no string literal spans lines."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    return all(node.lineno == node.end_lineno for node in ast.walk(tree)
+               if isinstance(node, ast.JoinedStr)
+               or (isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes))))
+
+
+def _normalize(code, job, indent):
+    """Undo two output habits of small models. The result is still fully verified."""
+    notes = []
+    lines = code.split("\n")
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if (len(lines) > 2 and _FENCE_OPEN.fullmatch(lines[0].strip())
+            and lines[-1].strip() == "```"
+            and not any(line.lstrip().startswith("```") for line in lines[1:-1])):
+        lines = lines[1:-1]
+        notes.append("markdown-fence-stripped")
+    code = "\n".join(lines)
+    if (job["mode"] == "function" and indent and code[:1] not in ("", " ", "\t")
+            and _single_line_strings(code)):
+        code = textwrap.indent(code, indent)
+        notes.append("method-reindented")
+    return code, notes
 
 
 def _calls(stmt):
@@ -101,10 +135,19 @@ def replace(data, edits, *, warnings=None):
     for job, answer in reversed(edits):
         if answer.strip() == "KEEP":
             continue
-        code = answer.replace("\r\n", "\n").rstrip("\n")
-        if not code.strip() or "\r" in code:
-            raise ValueError("invalid replacement")
-        fn = _insert(tree, job, code)
+        try:
+            code = answer.replace("\r\n", "\n").rstrip("\n")
+            if not code.strip() or "\r" in code:
+                raise ValueError("invalid replacement")
+            indent = re.match(r"[ \t]*", lines[job["first"] - 1]).group()
+            code, notes = _normalize(code, job, indent)
+            fn = _insert(tree, job, code)
+        except (SyntaxError, ValueError) as err:
+            # Name the slice: one bad reply must not leave the operator guessing.
+            cls = SyntaxError if isinstance(err, SyntaxError) else ValueError
+            raise cls(f"{job['urn']}: {err}") from err
+        if warnings is not None:
+            warnings.extend({"code": note, "urn": job["urn"]} for note in notes)
         if warnings is not None and job.get("guidance", {}).get("ascii_digits"):
             for code_id in _digit_warnings(fn, _imports(tree.body)):
                 warnings.append({"code": code_id, "urn": job["urn"]})

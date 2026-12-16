@@ -133,3 +133,54 @@ def test_two_files_preview_cli_preserves_untouched_lines(tmp_path, capsys):
     for path in result["changed"]:
         expected = (tmp_path / path).read_text().replace("x + 1", "1 + x")
         assert (tmp_path / "result/candidate" / path).read_text() == expected
+
+
+def test_fenced_reply_is_unwrapped_and_reported(tmp_path):
+    args, (a, b) = prepare(tmp_path)
+    answer(tmp_path, a, "```python\ndef a(x):\n    return x + 2\n```\n")
+    answer(tmp_path, b, "KEEP")
+    preview(*args)
+    assert "return x + 2" in (args[-1] / "candidate/calc.py").read_text()
+    checks = json.loads((args[-1] / "checks.json").read_text())
+    assert {"code": "markdown-fence-stripped", "urn": a["urn"]} in checks["warnings"]
+
+
+@pytest.mark.parametrize("bad", [
+    "```python\ndef a(x):\n    return 1\n```\nextra = 1",
+    "```python\ndef a(x):\n    return 1\n```\n```\nx\n```",
+    "```\n```",
+])
+def test_only_one_enclosing_fence_is_removed(tmp_path, bad):
+    args, (a, b) = prepare(tmp_path)
+    answer(tmp_path, a, bad)
+    answer(tmp_path, b, "KEEP")
+    with pytest.raises((ValueError, SyntaxError)):
+        preview(*args)
+    assert not args[-1].exists()
+
+
+def test_method_at_column_zero_is_reindented(tmp_path):
+    code = "class Tool:\n    def work(self, x):\n        return x\n"
+    args, (job,) = prepare(tmp_path, code)
+    answer(tmp_path, job, "def work(self, x):\n    return 2 * x")
+    preview(*args)
+    assert (args[-1] / "candidate/calc.py").read_text() == code.replace("return x", "return 2 * x")
+    checks = json.loads((args[-1] / "checks.json").read_text())
+    assert {"code": "method-reindented", "urn": job["urn"]} in checks["warnings"]
+
+
+def test_reindent_refuses_multiline_strings(tmp_path):
+    code = "class Tool:\n    def work(self, x):\n        return x\n"
+    args, (job,) = prepare(tmp_path, code)
+    answer(tmp_path, job, 'def work(self, x):\n    return """a\nb"""')
+    with pytest.raises((ValueError, SyntaxError)):
+        preview(*args)
+
+
+def test_errors_name_the_failing_slice(tmp_path):
+    args, (a, b) = prepare(tmp_path)
+    answer(tmp_path, a, "def a(x):\n    return (")
+    answer(tmp_path, b, "KEEP")
+    with pytest.raises((ValueError, SyntaxError)) as err:
+        preview(*args)
+    assert a["urn"] in str(err.value)
