@@ -16,6 +16,8 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 
 ## Analysis & Execution Reports
 
+- [GitEv, CoTutorial and Twinerd on code2flow](analysis/cotutorial-twinerd-code2flow.md) — controlled Mermaid regression, CLI failures and a verified one-word repair with D1 and Qwen. [Animated replay](assets/cotutorial-twinerd/code2flow.gif) · [Evidence](assets/cotutorial-twinerd/evidence.json)
+
 - [`analysis/runtime-execution-report.md`](analysis/runtime-execution-report.md) — full runtime execution, qualification, and conformance audit on `main` (`4ba6bf7`); report manifest: [`analysis/runtime-execution-report.report.json`](analysis/runtime-execution-report.report.json)
 - [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — three Docker regression repairs with `d1:2b` and `qwen3.5:4b` on `73b808b`, with test results, model digests and resource usage
 - [`analysis/semcod-pilot-campaign.md`](analysis/semcod-pilot-campaign.md) — fleet duplication benchmark (`102` repos) and live Docker/Ollama pilot refactoring campaign (`code2flow->code2graph`, `usbc->fixop`, `content->portalmenu`, `retire->content`, plus `d1:3b` + `qwen2.5-coder:3b` pilots `bottlenecks->pentests` and `monag->portalhub`, `v2`) on `main` (`b04bd5a`)
