@@ -1,0 +1,5 @@
+integrations:
+  github:
+    repo: semcod/gitev
+    sync:
+      enqueue_on_done: true
