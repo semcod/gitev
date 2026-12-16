@@ -1,0 +1,210 @@
+"""Select an advisory technique from explicitly supplied Python references.
+
+Only a closed vocabulary of operation names reaches a prompt. Neither a reference
+body nor text from an experience export is a source of model instructions.
+"""
+import ast
+import re
+import unicodedata
+from collections import defaultdict
+from dataclasses import dataclass
+
+from ..experience import rank
+from ..fingerprints import digest_bytes, digest_json_strict
+from .slices import address, first_line, functions
+
+# These describe syntax found in the reference, not the desired implementation.
+_APIS = {
+    "re.fullmatch", "re.escape", "re.sub", "shlex.split", "shlex.join",
+    "json.loads", "json.dumps", "csv.reader", "csv.DictReader",
+    "itertools.islice", "itertools.groupby", "itertools.batched", "itertools.chain",
+    "collections.Counter", "collections.defaultdict", "collections.deque",
+    "pathlib.Path", "urllib.parse.urlsplit", "urllib.parse.parse_qs", "urllib.parse.quote",
+    "datetime.datetime.fromisoformat", "unicodedata.normalize", "functools.lru_cache",
+    "math.ceil", "math.isclose", "decimal.Decimal", "ast.literal_eval", "bisect.bisect_left",
+}
+_METHODS = {"bit_length", "casefold", "partition", "splitlines", "isascii",
+            "isdecimal", "removeprefix", "removesuffix", "startswith", "endswith"}
+_STOP = {"self", "cls", "new", "old", "get", "set", "return", "value", "data",
+         "item", "text", "input", "make", "load", "parse", "read", "write", "from", "with", "and", "for", "the"}
+
+
+@dataclass(frozen=True)
+class Reference:
+    uri: str
+    terms: frozenset
+    steps: tuple
+
+
+def _terms(text):
+    words = re.sub(r"([a-z])([A-Z])", r"\1 \2", text).lower()
+    return frozenset(re.findall(r"[a-z0-9]{3,}", words)) - _STOP
+
+
+def _imports(statements):
+    aliases = {}
+    for node in statements:
+        if isinstance(node, ast.Import):
+            for name in node.names:
+                key = name.asname or name.name.split(".")[0]
+                aliases[key] = name.name if name.asname else key
+        if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            for name in node.names:
+                aliases[name.asname or name.name] = node.module + "." + name.name
+    return aliases
+
+
+def _call(node, imports):
+    parts = []
+    func = node.func
+    while isinstance(func, ast.Attribute):
+        parts.append(func.attr)
+        func = func.value
+    if isinstance(func, ast.Name):
+        api = ".".join([imports.get(func.id, ""), *reversed(parts)])
+        if api == "re.fullmatch" and node.args and isinstance(node.args[0], ast.Constant):
+            pattern = node.args[0].value
+            if isinstance(pattern, str) and "[0-9]" in pattern:
+                return "re.fullmatch with ASCII digits [0-9]"
+        if api in _APIS:
+            return api
+        if func.id in {"min", "max", "sorted", "enumerate", "zip", "divmod"} and not parts:
+            return func.id
+        if func.id == "dict" and parts == ["fromkeys"]:
+            return "dict.fromkeys"
+    if parts and parts[0] in _METHODS:
+        return "." + parts[0]
+    if (parts and parts[0] in {"split", "rsplit"} and len(node.args) == 2
+            and isinstance(node.args[1], ast.Constant) and node.args[1].value == 1):
+        return f".{parts[0]}(separator, 1)"
+    return None
+
+
+def _iterator_loop(fn, imports):
+    """Recognize reuse of the same iterator in an islice loop condition."""
+    cursors = set()
+    for stmt in fn.body:
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+            key = stmt.targets[0].id
+            cursors.discard(key)
+            call = stmt.value
+            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "iter":
+                cursors.add(key)
+        if isinstance(stmt, ast.While) and isinstance(stmt.test, ast.NamedExpr):
+            for call in ast.walk(stmt.test.value):
+                if (isinstance(call, ast.Call) and _call(call, imports) == "itertools.islice"
+                        and call.args and isinstance(call.args[0], ast.Name) and call.args[0].id in cursors):
+                    return True
+    return False
+
+
+def _steps(fn, imports):
+    """List source operations, visiting comprehension inputs before their results."""
+    if len(fn.body) > 80:
+        return ()
+    imports = imports | _imports(fn.body)
+    pending = list(reversed(fn.body))
+    steps = []
+    if _iterator_loop(fn, imports):
+        steps.append("one iter() before a while loop, taking slices until empty")
+    while pending and len(steps) < 6:
+        node = pending.pop()
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        step = None
+        if isinstance(node, ast.Call):
+            step = _call(node, imports)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.LShift):
+            step = "left shift (<<)"
+        elif isinstance(node, ast.Yield):
+            step = "yield"
+        elif isinstance(node, ast.If) and isinstance(node.test, ast.Compare):
+            test = node.test
+            if (len(test.ops) == 1 and isinstance(test.ops[0], ast.NotIn)
+                    and isinstance(test.comparators[0], ast.Name) and isinstance(test.left, ast.Name)):
+                for stmt in node.body:
+                    call = stmt.value if isinstance(stmt, ast.Expr) else None
+                    if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                            and call.func.attr == "append" and isinstance(call.func.value, ast.Name)
+                            and call.func.value.id == test.comparators[0].id and len(call.args) == 1
+                            and isinstance(call.args[0], ast.Name) and call.args[0].id == test.left.id):
+                        step = "append only when the item is absent from the result"
+        if step and step not in steps:
+            steps.append(step)
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp)):
+            children = [*node.generators, node.elt]
+        elif isinstance(node, ast.DictComp):
+            children = [*node.generators, node.key, node.value]
+        else:
+            children = list(ast.iter_child_nodes(node))
+        pending.extend(reversed(children))
+    return tuple(steps)
+
+
+def _contrasts(samples):
+    """Recognize transformations that collapse distinct literal test outcomes."""
+    values = {}
+    for example in samples:
+        test = ast.parse(example, mode="eval").body
+        args = test.left.args
+        if len(args) == 1 and isinstance(args[0], ast.Constant) and isinstance(args[0].value, str):
+            values[args[0].value] = ast.literal_eval(test.comparators[0])
+    rules = ((str.strip, "Use the original string unchanged. Never call .strip() here."),
+             (str.casefold, "Preserve case. Avoid .lower() and .casefold()."),
+             (lambda s: unicodedata.normalize("NFKC", s), "Preserve Unicode distinctions."))
+    return [label for transform, label in rules if any(
+        transform(x) == transform(y) and values[x] != values[y] for x in values for y in values
+    )]
+
+
+class Guidance:
+    """A per-plan inverted index. Previous success can rank related examples only."""
+
+    def __init__(self, sources, records=(), environment=None):
+        self.by_term = defaultdict(set)
+        self.records = tuple(records)
+        self.environment = environment
+        if self.records and not environment:
+            raise ValueError("experience requires an explicit environment")
+        for path, data in sorted(sources.items()):
+            tree = ast.parse(data.decode("utf-8"))
+            imports = _imports(tree.body)
+            digest = digest_bytes(data)
+            for _, fn in functions(tree):
+                steps = _steps(fn, imports)
+                if not steps:
+                    continue
+                uri = address(path, digest, first_line(fn), fn.end_lineno)
+                ref = Reference(uri, _terms(fn.name), steps)
+                for term in ref.terms:
+                    self.by_term[term].add(ref)
+
+    def match(self, path, name, goal, samples):
+        symbol = _terms(name.split(".")[-1])
+        task = _terms(goal)
+        candidates = set().union(*(self.by_term[w] for w in symbol | task if w in self.by_term))
+        problem = "urn:gitev:problem:" + digest_json_strict([path, name, goal.strip()])
+        history = {row["strategy"]: row for row in rank(self.records, problem, self.environment)}
+        ranked = []
+        for ref in candidates:
+            same = len(symbol & ref.terms)
+            common = len(task & ref.terms)
+            if not same and common < 2:
+                continue
+            row = history.get(ref.uri)
+            if row and row["successes"] <= row["failures"]:
+                continue
+            score = (bool(row), same, common, -len(ref.terms - symbol - task))
+            ranked.append((score, ref))
+        if not ranked:
+            return None
+        top = max(score for score, _ in ranked)
+        winners = [ref for score, ref in ranked if score == top]
+        if len({ref.steps for ref in winners}) > 1:
+            return None
+        best = min(winners, key=lambda ref: ref.uri)
+        modules = sorted({step.split(".")[0] for step in best.steps
+                          if step.split(" ")[0] in _APIS})
+        return {"uri": best.uri, "problem": problem, "steps": list(best.steps),
+                "modules": modules, "constraints": _contrasts(samples),
+                "history_match": best.uri in history}

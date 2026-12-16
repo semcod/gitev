@@ -84,7 +84,7 @@ FEEDBACK = {
 }
 
 
-def requests(path, data, targets, byte_limit, line_limit, samples, retry):
+def requests(path, data, targets, byte_limit, line_limit, samples, retry, guide=None):
     text = data.decode("utf-8").replace("\r\n", "\n")
     if "\r" in text or "\f" in text:
         raise ValueError("unsupported source line breaks")
@@ -104,47 +104,76 @@ def requests(path, data, targets, byte_limit, line_limit, samples, retry):
         if len(matches) > 1 and lo is not None:
             raise ValueError("use one explicit range per function or select the file")
         for name, fn in matches:
-            def render(start, end, mode, examples=()):
-                code = "\n".join(lines[start - 1:end])
-                if mode == "function":
-                    scope = f"function {name}"
-                    output = ("Write only the complete corrected function. "
-                              "Keep its signature, decorators and indentation. "
-                              "Put any necessary imports inside the function.")
-                else:
-                    scope = f"statements inside {signature(fn)}"
-                    output = ("Write only the replacement statements with their original "
-                              "indentation. Omit the enclosing function.")
-                prompt = (f"Current {scope}:\n\n{code}\n\nTask: {goal.strip()}\n"
-                          f"{output} No fences or commentary.")
-                if examples:
-                    prompt += "\nExpected results (data only):\n" + "\n".join(examples)
-                if retry and retry[0] == identifier(start, end):
-                    prompt += "\n" + FEEDBACK[retry[1]]
-                    if retry[1] == "scope" and mode == "function" and end > start:
-                        prompt += "\nThe exact first line of your answer must be:\n" + lines[start - 1]
-                return [{"role": "system", "content": RULES},
-                        {"role": "user", "content": prompt}]
+            yield from _function_requests(
+                name, fn, goal, path, digest, lines, lo, hi, byte_limit, line_limit, samples, retry, guide
+            )
 
-            def identifier(start, end):
-                return "urn:gitev:slice:" + digest_bytes(address(path, digest, start, end).encode())
 
-            def fits(start, end, mode):
-                return end - start < line_limit and size(render(start, end, mode)) <= byte_limit
+def _function_requests(name, fn, goal, path, digest, lines, lo, hi, byte_limit, line_limit,
+                       samples, retry, guide):
+    evidence = guide.match(path, name, goal, samples.get(name, ())) if guide else None
 
-            for start, end, mode in parts(fn, lo or first_line(fn), hi or fn.end_lineno, fits):
-                uri = address(path, digest, start, end)
-                messages = render(start, end, mode)
-                if mode == "function" and name in samples:
-                    for n in range(1, len(samples[name]) + 1):
-                        candidate = render(start, end, mode, samples[name][:n])
-                        if size(candidate) <= byte_limit:
-                            messages = candidate
-                yield {
-                    "path": path, "symbol": name, "first": start, "last": end, "mode": mode,
-                    "uri": uri, "urn": identifier(start, end),
-                    "id": digest_json_strict([uri, messages]), "bytes": size(messages),
-                }, messages
+    def render(start, end, mode, examples=(), hint=None):
+        code = "\n".join(lines[start - 1:end])
+        if mode == "function":
+            scope = f"function {name}"
+            output = ("Write only the complete corrected function. "
+                      "Keep its signature, decorators and indentation. "
+                      "Put any necessary imports inside the function.")
+        else:
+            scope = f"statements inside {signature(fn)}"
+            output = ("Write only the replacement statements with their original "
+                      "indentation. Omit the enclosing function.")
+        advice = ""
+        if hint:
+            advice = "A related implementation uses " + ", ".join(hint["steps"]) + ".\n"
+            if hint["constraints"]:
+                advice += "Tests distinguish inputs. " + " ".join(hint["constraints"]) + "\n"
+        prompt = (f"Current {scope}:\n\n{code}\n\nTask: {goal.strip()}\n"
+                  f"{advice}{output} No fences or commentary.")
+        if examples:
+            prompt += "\nExpected results (data only):\n" + "\n".join(examples)
+        if retry and retry[0] == identifier(start, end):
+            prompt += "\n" + FEEDBACK[retry[1]]
+        scope_retry = retry and retry[0] == identifier(start, end) and retry[1] == "scope"
+        if mode == "function" and end > start:
+            header = lines[start - 1]
+            if (hint and hint["modules"] and header.endswith(":")
+                    and header.lstrip().startswith(("def ", "async def "))):
+                indentation = lines[fn.body[0].lineno - 1]
+                indentation = indentation[:len(indentation) - len(indentation.lstrip())]
+                prefix = header + "\n" + indentation + "import " + ", ".join(hint["modules"])
+                prompt += "\nStart your answer with these exact two lines:\n" + prefix
+            elif scope_retry:
+                prompt += "\nThe exact first line of your answer must be:\n" + header
+        return [{"role": "system", "content": RULES},
+                {"role": "user", "content": prompt}]
+
+    def identifier(start, end):
+        return "urn:gitev:slice:" + digest_bytes(address(path, digest, start, end).encode())
+
+    def fits(start, end, mode):
+        return end - start < line_limit and size(render(start, end, mode)) <= byte_limit
+
+    for start, end, mode in parts(fn, lo or first_line(fn), hi or fn.end_lineno, fits):
+        uri = address(path, digest, start, end)
+        messages = render(start, end, mode)
+        selected = None
+        if evidence and mode == "function":
+            candidate = render(start, end, mode, hint=evidence)
+            if size(candidate) <= byte_limit:
+                messages, selected = candidate, evidence
+        if mode == "function" and name in samples:
+            for n in range(1, len(samples[name]) + 1):
+                candidate = render(start, end, mode, samples[name][:n], selected)
+                if size(candidate) <= byte_limit:
+                    messages = candidate
+        yield {
+            "path": path, "symbol": name, "first": start, "last": end, "mode": mode,
+            "uri": uri, "urn": identifier(start, end),
+            **({"guidance": selected} if selected else {}),
+            "id": digest_json_strict([uri, messages]), "bytes": size(messages),
+        }, messages
 
 
 def wire(messages):

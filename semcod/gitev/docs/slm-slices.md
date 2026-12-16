@@ -66,3 +66,50 @@ Dla `execute_granted` z wersji `d79bb66` sprawdziliśmy 134 pliki testowe. Trzy 
 | [dockuri/willbench](https://github.com/dockuri/willbench) | Izolowane uruchamianie syntetycznych odpowiedzi w tym eksperymencie. |
 
 Sugerowany adapter Koru zachowuje zatwierdzone środowisko, reguły dostępu i porównanie przed zmianą i po niej. Po zmianie zależności odświeża plan. Zakresy z jednego pliku nie powinny równolegle zapisywać wspólnej kopii. Ten moduł nie zmienia domyślnego zachowania Koru ani ścieżki publikacji GitEv.
+
+## Automatyczne wskazówki z wzorców
+
+Opcja `--reference` wskazuje dodatkowy plik Python z rozwiązaniami, które można przeanalizować. Można ją powtarzać. Wybierz wcześniej sprawdzone implementacje z tego samego projektu i podaj tylko pliki potrzebne do zadania. GitEv nie importuje tych plików. Nie kopiuje ich do katalogów testowych. Zmiana choćby jednego z nich unieważnia plan.
+
+```bash
+python -m gitev.slm plan --root . --out "$RUN/plan" \
+  --target src/log_attributes.py 'Preserve shell quoting in log attributes.' \
+  --reference src/legacy_log.py --test tests/test_log.py --examples
+```
+
+Dla funkcji o zbliżonych nazwach lub opisach moduł analizuje AST i przekazuje wyłącznie nazwy rozpoznanych operacji oraz krótkie wskazówki ze stałego słownika. Wzorzec może np. podpowiedzieć zastosowanie `shlex.split`, a porównanie dwóch wyników testów może wykazać, że otaczające spacje wpływają na wynik. `--examples` nadal wymaga zaufanych, zanonimizowanych testów. Wzorce nie przenoszą komentarzy, tekstów literałów ani dowolnych instrukcji z pliku referencyjnego. Sprzeczne remisy, zbyt mały budżet lub zmiana pojedynczych instrukcji powodują pominięcie wskazówki. Pominięcie nie rozszerza zakresu.
+
+Szczegóły decyzji są w `job["guidance"]`. Adres `uri` wiąże funkcję referencyjną z jej plikiem, skrótem i wierszami. W Pythonie `plan(..., references=[...], records=records, environment=environment)` może uwzględnić zaufany eksport doświadczeń URIBus w formacie `gitev.experience/v1`. W polu `problem` zapisz identyfikator z metadanych wskazówki, w `strategy` jej pełny adres URI. GitEv wykorzystuje istniejący mechanizm `experience.rank`. Korzysta z pozytywnych obserwacji w danym środowisku i pomija strategię z co najmniej tyloma porażkami co sukcesami. Zmiana pliku wzorca zmienia jego adres. Za autentyczność dostarczonych obserwacji odpowiada kontroler. Moduł nie przeszukuje historii automatycznie.
+
+### Przekazanie do Koru
+
+Poza Koru wywołanie `job, messages = gitev.slm.verified_request(root, bundle, pin, urn)` sprawdza aktualność wejść przed przekazaniem jednego żądania. Dla każdej próby używaj skrótu zwróconego przez zaufane wywołanie `plan`. Sam skrót odczytany z niezaufanego katalogu nie potwierdza jego pochodzenia.
+
+Adapter Koru z ticket-511 wiąże korzeń z zapisanym przebiegiem naprawy. Wymaga wersji GitEv z funkcją `verified_request`.
+
+```python
+from koru.repair_runs.gitev_slm import prepare_slice
+
+item = prepare_slice(store, run.id, bundle=bundle, pin=receipt["pin"], urn=job["urn"])
+messages = item.messages
+reply_name = item.request_id + ".txt"
+```
+
+Do bazy trafiają identyfikatory, skróty, rozmiar i liczby przypadków. Treść wiadomości pozostaje w pamięci na potrzeby jednej próby. Przed kolejnym żądaniem adapter ponownie sprawdza wejścia, także po restarcie magazynu SQLite. Operator odpowiada za powiązanie właściwego planu z przebiegiem, wybór modelu, egzekwowanie uprawnień, uruchomienie testów w izolacji oraz przegląd wyniku.
+
+### Porównanie wskazówek
+
+[Raport z żądaniami, testami i odpowiedziami](slm-hints.report.json) zawiera dwie serie syntetyczne. Użyto tej samej wersji Qwen3.5 4B Q4_K_M przez lokalny OQLLM, temperatury 0, ziarna 42, kontekstu 4096 i limitu 320 tokenów na funkcję. Kolejność wariantów zmieniała się przy kolejnych funkcjach. Wynik wymagał pełnej odpowiedzi, przyjęcia przez kontrolę zakresu i przejścia testu w izolacji Willbench. Model widział proste przykłady. Zestawy oceniające były oddzielne.
+
+| Seria i wariant | Wynik | Tokeny wejścia | Czas łączny |
+| --- | ---: | ---: | ---: |
+| Pierwsza, same przykłady | 1/5 | 800 | 7,41 s |
+| Pierwsza, początkowe rozpoznanie operacji | 2/5 | 868 | 7,77 s |
+| Pierwsza, końcowe wskazówki automatyczne | 3/5 | 972 | 8,70 s |
+| Pierwsza, przygotowane wskazówki ręczne i przykłady | 4/5 | 1063 | 5,71 s |
+| Nowe zadania, same przykłady | 1/5 | 736 | 9,79 s |
+| Nowe zadania, wskazówki automatyczne | 4/5 | 885 | 3,90 s |
+
+Pierwsza seria posłużyła do dostrojenia opisu operacji, rozpoznania ograniczeń na podstawie testów i podania pierwszych wierszy funkcji przy imporcie. W raporcie pozostają obie próby pośrednie. Końcowa wersja nadal nie poradziła sobie z identyfikatorem i porcjowaniem iteratora. W drugiej serii zastosowano zamrożony zestaw reguł. Model poprawnie obsłużył CSV, zliczanie słów, kodowanie segmentu URL i JSON. Parser parametrów URL nadal gubił powtórzone klucze i puste wartości. Kontrola zakresu tych błędów nie wychwyci, dlatego potrzebne są testy zachowania.
+
+Wzorce były specjalnie przygotowanymi, analogicznymi funkcjami o pokrewnych nazwach. Pomiar obejmuje po jednej próbie na kombinację, bez rozgrzewki, planowania i testów w czasie generacji. Skrócenie czasu drugiej serii zależało m.in. od jednej uciętej odpowiedzi w wariancie bazowym. Wynik nie określa oczekiwanej skuteczności w całym repozytorium. Przed zastosowaniem na większą skalę oceń na własnych zadaniach odsetek zmian zaakceptowanych po pełnym zestawie testów.
