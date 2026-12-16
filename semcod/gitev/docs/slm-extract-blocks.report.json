@@ -1,0 +1,186 @@
+{
+ "schema": "gitev.slm.extract-pilot/v1",
+ "date": "2026-12-16",
+ "gitev_commit": "3f421839b38c6ae22accb1f9358fd6597bbe30db",
+ "model": null,
+ "pilots": [
+  {
+   "repository": "semcod/diagit",
+   "base_commit": "c086b1d",
+   "path": "src/diagit/uri.py",
+   "function": "parse_process_uri",
+   "lines_before": 82,
+   "lines_after": 23,
+   "candidate_sha256": "a2c5fce2c2239d273e38ae766cb78dc697ab4b8540056ecf487f7cd4f8559961",
+   "helpers": [
+    {
+     "name": "_parse_fleet",
+     "lines": [
+      50,
+      94
+     ],
+     "inputs": [
+      "parsed",
+      "parts",
+      "query"
+     ],
+     "outputs": [],
+     "returns": true
+    },
+    {
+     "name": "_parse_repository",
+     "lines": [
+      95,
+      96
+     ],
+     "inputs": [
+      "parsed",
+      "parts",
+      "query"
+     ],
+     "outputs": [],
+     "returns": true
+    },
+    {
+     "name": "_parse_projection",
+     "lines": [
+      97,
+      98
+     ],
+     "inputs": [
+      "parsed",
+      "parts",
+      "query"
+     ],
+     "outputs": [],
+     "returns": true
+    },
+    {
+     "name": "_parse_forge",
+     "lines": [
+      99,
+      109
+     ],
+     "inputs": [
+      "parsed",
+      "parts",
+      "query"
+     ],
+     "outputs": [],
+     "returns": true
+    },
+    {
+     "name": "_parse_github",
+     "lines": [
+      110,
+      123
+     ],
+     "inputs": [
+      "parsed",
+      "parts",
+      "query"
+     ],
+     "outputs": [],
+     "returns": true
+    }
+   ],
+   "suite_baseline": "274 passed, 18 skipped",
+   "suite_candidate": "274 passed, 18 skipped"
+  },
+  {
+   "repository": "semcod/planfile",
+   "base_commit": "d5b7b3e",
+   "path": "planfile/sync/operations.py",
+   "function": "_update_local_ticket",
+   "lines_before": 96,
+   "lines_after": 27,
+   "candidate_sha256": "9bc87bf16a793e72510635e3bf875158369b51f3b9e1616142da3bd84ad002fa",
+   "helpers": [
+    {
+     "name": "_inbound_fields",
+     "lines": [
+      1327,
+      1345
+     ],
+     "inputs": [
+      "ext_data",
+      "integration_name",
+      "planfile_id",
+      "publish_to"
+     ],
+     "outputs": [
+      "backend_ref",
+      "update_fields"
+     ],
+     "returns": false
+    },
+    {
+     "name": "_locate_local_ticket",
+     "lines": [
+      1347,
+      1354
+     ],
+     "inputs": [
+      "backlog",
+      "planfile_id",
+      "sprint",
+      "updated_count"
+     ],
+     "outputs": [
+      "default_sprint",
+      "ticket"
+     ],
+     "returns": true
+    },
+    {
+     "name": "_merge_inbound_state",
+     "lines": [
+      1356,
+      1372
+     ],
+     "inputs": [
+      "ext_data",
+      "integration_name",
+      "ticket",
+      "update_fields",
+      "planfile_id",
+      "backend_ref"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_apply_inbound_update",
+     "lines": [
+      1373,
+      1406
+     ],
+     "inputs": [
+      "default_sprint",
+      "ext_data",
+      "integration_name",
+      "observed_updated_at",
+      "planfile_id",
+      "store",
+      "ticket",
+      "update_fields",
+      "updated_count"
+     ],
+     "outputs": [],
+     "returns": true
+    }
+   ],
+   "suite_baseline": "3 failed, 2575 passed, 23 skipped (failures: version identity and tracked-file checks need a Git checkout; a threadpool timing test failed under a parallel run)",
+   "suite_candidate": "2 failed, 2576 passed, 23 skipped (the same two Git-checkout failures)",
+   "refused_before_fix": {
+    "helper": "_locate_local_ticket",
+    "reason": "ticket may be unbound before the block",
+    "fix": "an if branch ending in return or raise no longer breaks definite binding"
+   }
+  }
+ ],
+ "notes": [
+  "Suites ran outside Git with -p no:wellmanifest_governance; failures that also occur on the unchanged baseline copy come from the missing checkout, not from the extraction.",
+  "The first planfile candidate run copied no dot-files (.github/, .dockerignore) and failed 6 tests and 8 errors in workflow tests; ticket-068 fixed stage, and the rerun matches the baseline."
+ ]
+}

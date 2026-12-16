@@ -7,6 +7,7 @@ replaces every changed file with the preview candidate. It refuses source drift 
 plan, a preview for another pin, or a baseline that no longer matches the planned input.
 Nothing is executed and the source tree is never written.
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -17,10 +18,12 @@ from .preview import _verified_inputs
 
 MAX_FILES = 20000
 MAX_BYTES = 512 * 1024 * 1024
-SKIP = {".git", "__pycache__", ".venv", "venv", "node_modules"}
+# Build and tool artefacts only: dot-files such as .github/ or .dockerignore are project files.
+SKIP = {".git", ".worktrees", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache",
+        ".mypy_cache", ".ruff_cache", ".tox", ".nox"}
 
 
-def _tracked(root):
+def _tracked(root, exclude=()):
     top = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"],
                          capture_output=True, text=True)
     listed = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached"],
@@ -30,10 +33,11 @@ def _tracked(root):
         names = [n for n in listed.stdout.decode("utf-8").split("\0") if n]
         return "git", names
     names = []
+    exclude = {Path(e).resolve() for e in exclude}
     for folder, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP and not d.startswith("."))
+        dirs[:] = sorted(d for d in dirs if d not in SKIP and (Path(folder) / d).resolve() not in exclude)
         rel = Path(folder).relative_to(root)
-        names.extend((rel / f).as_posix() for f in sorted(files) if not f.startswith("."))
+        names.extend((rel / f).as_posix() for f in sorted(files) if not f.endswith((".pyc", ".pyo")))
     return "walk", names
 
 
@@ -51,7 +55,35 @@ def stage(root, bundle, pin, preview_dir, out):
         data = read(preview_dir, f"candidate/{name}")
         compile(data, name, "exec")
         candidates[name] = data
-    kind, names = _tracked(root)
+    result = {"schema": "gitev.slm.stage/v1", "pin": pin, "changed": changed,
+              "focused_argv": checks.get("focused_argv"), "publication_authorized": False}
+    if "dependency_matrix" in checks:
+        result["dependency_matrix"] = checks["dependency_matrix"]
+    return _overlay(root, candidates, out, result, (bundle, preview_dir))
+
+
+def stage_extraction(root, extraction, out):
+    """Overlay a deterministic extraction after checking its baseline against the source."""
+    root = Path(root).resolve(strict=True)
+    receipt = json.loads(read(extraction, "extract.json"))
+    if receipt.get("schema") != "gitev.slm.extract/v1":
+        raise ValueError("not an extraction receipt")
+    candidates = {}
+    for name, digest in receipt["inputs"].items():
+        current = read(root, name)
+        if hashlib.sha256(current).hexdigest() != digest or read(extraction, f"baseline/{name}") != current:
+            raise ValueError(f"{name}: source changed since the extraction")
+        data = read(extraction, f"candidate/{name}")
+        compile(data, name, "exec")
+        candidates[name] = data
+    result = {"schema": "gitev.slm.stage/v1", "extraction": sorted(h["name"] for h in receipt["helpers"]),
+              "changed": sorted(candidates), "publication_authorized": False}
+    return _overlay(root, candidates, out, result, (extraction,))
+
+
+def _overlay(root, candidates, out, result, exclude):
+    # GitEv's own bundle, preview or extraction directories never become project files.
+    kind, names = _tracked(root, exclude)
     if len(names) > MAX_FILES:
         raise ValueError("too many files to stage")
     missing = sorted(set(candidates) - set(names))
@@ -75,10 +107,6 @@ def stage(root, bundle, pin, preview_dir, out):
         dest.write_bytes(data)
         os.chmod(dest, 0o700 if os.access(src, os.X_OK) else 0o600)
         copied += 1
-    result = {"schema": "gitev.slm.stage/v1", "pin": pin, "source": kind, "files": copied,
-              "changed": changed, "focused_argv": checks.get("focused_argv"),
-              "publication_authorized": False}
-    if "dependency_matrix" in checks:
-        result["dependency_matrix"] = checks["dependency_matrix"]
+    result = {**result, "source": kind, "files": copied}
     (out / ".gitev-stage.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
     return result

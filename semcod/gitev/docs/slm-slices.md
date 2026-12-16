@@ -256,3 +256,32 @@ Od ticket-063 `run` pobiera odpowiedź strumieniowo i zapisuje błąd przy zadan
 Cele dłuższe niż około 60 wierszy dziel na mniejsze kroki ekstrakcji.
 [Pełne dane pilotażu](slm-pilot-diagit.report.json) zawierają skróty odpowiedzi
 i wynik każdej próby.
+
+## Ekstrakcja deterministyczna
+
+`python -m gitev.slm extract --target 'plik.py#Lx-Ly' _nazwa --out KATALOG`
+przenosi zakres pełnych instrukcji z ciała funkcji do nowej prywatnej funkcji
+pomocniczej. Model nie bierze w tym udziału. Pomocnik trafia przed definicję
+najwyższego poziomu, która zawiera funkcję. Kilka celów w jednym pliku daje
+pomocników w kolejności bloków.
+
+Argumentami pomocnika są lokalne nazwy funkcji, które blok czyta i które są
+na pewno przypisane przed blokiem. Wynikami są nazwy przypisane w bloku
+i używane poza nim. Nazwa przypisana tylko w bloku zostaje zmienną lokalną
+pomocnika. `return` w bloku zmienia się w `return True, wartość`. Wywołanie
+zwraca wartość, gdy flaga jest ustawiona. Gałąź `if`, która kończy się `return`
+lub `raise`, nie przerywa pewnego przypisania w pozostałych gałęziach.
+
+Narzędzie odmawia, gdy nie umie dowieść równoważności. Dotyczy to generatorów,
+`await`, `global`, `nonlocal`, `del`, operatora `:=`, `locals()`, `super()`,
+nazw prywatnych klasy, docstringu i zmiennej przypisanej tylko na części ścieżek.
+Po zmianie ciało pomocnika musi mieć to samo AST co blok po zamianie `return`.
+`stage --extraction KATALOG` sprawdza skrót źródła i buduje pełną kopię do testów.
+Poza repozytorium Git `stage` kopiuje też pliki z kropką, takie jak `.github/`
+i `.dockerignore`. Pomija tylko artefakty narzędzi i własne katalogi GitEv.
+Wcześniej gubił te pliki, przez co testy przepływów `planfile` nie przechodziły.
+
+Na `diagit` `parse_process_uri` skrócił się z 82 do 23 wierszy przez pięciu
+pomocników, po jednym na rodzinę adresów. Na `planfile` `_update_local_ticket`
+skrócił się z 96 do 27 wierszy przez czterech pomocników. Wyniki testów zawiera
+[raport](slm-extract-blocks.report.json).

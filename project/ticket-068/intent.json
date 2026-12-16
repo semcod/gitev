@@ -1,0 +1,30 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-068",
+  "summary": "Add deterministic extract-function refactoring for long functions",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-068/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-extract-blocks.report.json",
+    "semcod/gitev/docs/slm-slices.md",
+    "semcod/gitev/gitev/slm/__init__.py",
+    "semcod/gitev/gitev/slm/__main__.py",
+    "semcod/gitev/gitev/slm/extract.py",
+    "semcod/gitev/gitev/slm/stage.py",
+    "semcod/gitev/tests/test_slm_extract_blocks.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
