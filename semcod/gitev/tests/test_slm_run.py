@@ -22,8 +22,14 @@ class Endpoint:
         else:
             self.requests.append(json.loads(request.data))
             text, stop = self.answers.pop(0)
-            body = {"model": self.model, "done": True, "done_reason": stop,
-                    "message": {"content": text}, "prompt_eval_count": 10, "eval_count": 5}
+            if isinstance(text, Exception):
+                raise text
+            half = len(text) // 2
+            chunks = [{"model": self.model, "done": False, "message": {"content": text[:half]}},
+                      {"model": self.model, "done": False, "message": {"content": text[half:]}},
+                      {"model": self.model, "done": True, "done_reason": stop, "message": {"content": ""},
+                       "prompt_eval_count": 10, "eval_count": 5}]
+            return io.BytesIO(b"".join(json.dumps(c).encode() + b"\n" for c in chunks))
         return io.BytesIO(json.dumps(body).encode())
 
 
@@ -44,7 +50,7 @@ def test_run_writes_complete_replies_and_receipt(tmp_path):
     assert not (tmp_path / "replies" / f"{b['id']}.txt").exists()
     assert receipt["jobs"][0]["answer_sha256"] == hashlib.sha256(b"def a(x):\n    return 1 + x").hexdigest()
     sent = endpoint.requests[0]
-    assert sent["think"] is False and sent["stream"] is False and sent["messages"][0]["role"] == "system"
+    assert sent["think"] is False and sent["stream"] is True and sent["messages"][0]["role"] == "system"
     assert "return 1 + x" not in json.dumps(receipt)
 
 
@@ -81,8 +87,37 @@ def test_unexpected_model_in_response_is_refused(tmp_path):
         def open(self, request, timeout):
             if request.full_url.endswith("/api/chat"):
                 return io.BytesIO(json.dumps({"model": "x", "done": True, "done_reason": "stop",
-                                              "message": {"content": "y"}}).encode())
+                                              "message": {"content": "y"}}).encode() + b"\n")
             return super().open(request, timeout)
 
     with pytest.raises(ValueError):
         run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", opener=Liar([]))
+
+
+def test_endpoint_error_is_recorded_and_other_jobs_continue(tmp_path):
+    import urllib.error
+    pin, (a, b) = prepare(tmp_path)
+    failure = urllib.error.HTTPError("http://127.0.0.1:11434/api/chat", 502, "Bad Gateway", {}, None)
+    endpoint = Endpoint([(failure, None), ("def b(x):\n    return x + x", "stop")])
+    receipt = run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", opener=endpoint)
+    assert [j["status"] for j in receipt["jobs"]] == ["error", "written"]
+    assert "502" in receipt["jobs"][0]["error"] and receipt["jobs"][0]["urn"] == a["urn"]
+    assert not (tmp_path / "replies" / f"{a['id']}.txt").exists()
+
+
+def test_stream_without_final_chunk_or_with_error_is_not_written(tmp_path):
+    pin, (a, _) = prepare(tmp_path)
+
+    class Broken(Endpoint):
+        def open(self, request, timeout):
+            if request.full_url.endswith("/api/chat"):
+                body = self.answers.pop(0)
+                return io.BytesIO(body)
+            return super().open(request, timeout)
+
+    partial = json.dumps({"model": "qwen3.5:4b", "done": False, "message": {"content": "def a("}}).encode() + b"\n"
+    error = json.dumps({"error": "out of memory"}).encode() + b"\n"
+    receipt = run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", opener=Broken([partial, error]))
+    assert [j["status"] for j in receipt["jobs"]] == ["error", "error"]
+    assert "final chunk" in receipt["jobs"][0]["error"] and "out of memory" in receipt["jobs"][1]["error"]
+    assert not list((tmp_path / "replies").glob("*.txt"))
