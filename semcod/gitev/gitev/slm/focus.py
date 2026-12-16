@@ -102,11 +102,52 @@ def _covered(job, coverage, known):
                 yield case
 
 
-def focus(job, index, coverage):
+def _references(fn):
+    """Names a function body mentions, including self.x / cls.x attributes."""
+    found = set()
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Name):
+            found.add(node.id)
+        elif isinstance(node, ast.Attribute):
+            found.add(node.attr)
+    return found
+
+
+def callers(module, name, depth=3):
+    """Same-module functions that reach a private name within depth calls.
+
+    Name-based like the rest of the index: shadowing, dynamic dispatch and
+    calls from other modules are not resolved.
+    """
+    tree = ast.parse(module.decode("utf-8")) if isinstance(module, bytes) else module
+    refs = {}
+    for node in ast.walk(tree):
+        if isinstance(node, FUNCTIONS):
+            refs.setdefault(node.name, set()).update(_references(node))
+    reached, frontier = set(), {name}
+    for _ in range(depth):
+        frontier = {fn for fn, used in refs.items() if used & frontier and fn != name} - reached
+        if not frontier:
+            break
+        reached |= frontier
+    return reached
+
+
+def focus(job, index, coverage, module=None):
+    """Direct name hits first; a private target without them falls back to its callers."""
     known, names = index
     hits = set(_covered(job, coverage, known))
-    nodes = hits | names.get(job["symbol"].split(".")[-1], set())
+    name = job["symbol"].split(".")[-1]
+    nodes = hits | names.get(name, set())
+    via = []
+    if not nodes and module is not None and name.startswith("_") and not name.startswith("__"):
+        for caller in sorted(callers(module, name)):
+            if names.get(caller) and not caller.startswith("_"):
+                via.append(caller)
+                nodes |= names[caller]
     result = {"unit": [], "e2e": [], "coverage_hits": sorted(hits)}
+    if via:
+        result["via"] = via
     for node in sorted(nodes):
         kind = "e2e" if re.search(r"(^|[/_.:])e2e([/_.:]|$)", node.lower()) else "unit"
         result[kind].append(node)

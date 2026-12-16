@@ -94,7 +94,7 @@ def plan(root, out, targets, *, tests=(), support=(), coverage=None,
             if job["first"] <= previous:
                 raise ValueError("overlapping edits")
             previous = job["last"]
-            job["tests"] = focus(job, index, coverage or {})
+            job["tests"] = focus(job, index, coverage or {}, source[path])
             jobs.append(job)
             prompts[job["id"]] = messages
     if retry and not any(job["urn"] == retry[0] for job in jobs):

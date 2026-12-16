@@ -1,0 +1,26 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-058",
+  "summary": "Select tests for private SLM targets through same-module callers",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-058/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/slm/focus.py",
+    "semcod/gitev/gitev/slm/plan.py",
+    "semcod/gitev/tests/test_slm_focus.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
