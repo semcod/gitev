@@ -37,6 +37,7 @@ def main(argv=None):
     split.add_argument("--root", type=Path, default=Path.cwd())
     split.add_argument("--target", nargs=2, metavar=("FILE#Lx-Ly", "_HELPER"), action="append", required=True)
     split.add_argument("--out", type=Path, required=True, help="new private directory")
+    split.add_argument("--width", type=int, default=99, help="wrap longer signatures and calls")
     for command in (create, assemble):
         command.add_argument("--root", type=Path, default=Path.cwd())
         command.add_argument("--out", type=Path, required=True, help="new private directory")
@@ -76,7 +77,7 @@ def main(argv=None):
             else:
                 raise ValueError("give --bundle, --pin and --preview, or only --extraction")
         elif args.action == "extract":
-            result = extract(args.root, args.out, args.target)
+            result = extract(args.root, args.out, args.target, width=args.width)
         elif args.action == "run":
             result = run(args.root, args.bundle, args.pin, args.replies, model=args.model, url=args.url,
                          num_predict=args.num_predict, timeout=args.timeout, only=args.only,
