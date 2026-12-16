@@ -12,15 +12,18 @@ LOGIC = "def a(x):\n    return x + 1\n\ndef b(x):\n    return x * 2\n"
 class Endpoint:
     """Fake Ollama: records requests and answers from a queue."""
 
-    def __init__(self, answers, model="qwen3.5:4b", digest="sha256:abc"):
+    def __init__(self, answers, model="qwen3.5:4b", digest="sha256:abc", models=None):
         self.answers, self.model, self.digest, self.requests = list(answers), model, digest, []
+        self.models = models or [model]
 
     def open(self, request, timeout):
         url = request.full_url
         if url.endswith("/api/tags"):
-            body = {"models": [{"name": self.model, "digest": self.digest}]}
+            body = {"models": [{"name": m, "digest": self.digest + m} for m in self.models]}
         else:
-            self.requests.append(json.loads(request.data))
+            sent = json.loads(request.data)
+            self.requests.append(sent)
+            self.model = sent["model"]
             text, stop = self.answers.pop(0)
             if isinstance(text, Exception):
                 raise text
@@ -44,7 +47,7 @@ def test_run_writes_complete_replies_and_receipt(tmp_path):
     pin, (a, b) = prepare(tmp_path)
     endpoint = Endpoint([("def a(x):\n    return 1 + x", "stop"), ("def b(x):\n    return x +", "length")])
     receipt = run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", opener=endpoint)
-    assert receipt["model_digest"] == "sha256:abc" and receipt["options"]["seed"] == 42
+    assert receipt["model_digest"] == "sha256:abcqwen3.5:4b" and receipt["options"]["seed"] == 42
     assert [j["status"] for j in receipt["jobs"]] == ["written", "incomplete"]
     assert (tmp_path / "replies" / f"{a['id']}.txt").read_text() == "def a(x):\n    return 1 + x"
     assert not (tmp_path / "replies" / f"{b['id']}.txt").exists()
@@ -121,3 +124,40 @@ def test_stream_without_final_chunk_or_with_error_is_not_written(tmp_path):
     assert [j["status"] for j in receipt["jobs"]] == ["error", "error"]
     assert "final chunk" in receipt["jobs"][0]["error"] and "out of memory" in receipt["jobs"][1]["error"]
     assert not list((tmp_path / "replies").glob("*.txt"))
+
+
+def test_invalid_reply_escalates_to_the_next_model(tmp_path):
+    pin, (a, b) = prepare(tmp_path)
+    endpoint = Endpoint([("```python\ndef a(x):\n    return 1 + x\n```", "stop"),
+                         ("import os\ndef b(x): pass", "stop"),
+                         ("def b(x):\n    return x + x", "stop")],
+                        models=["qwen3.5:4b", "qwen3:8b"])
+    receipt = run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", escalate=["qwen3:8b"], opener=endpoint)
+    first, second = receipt["jobs"]
+    assert first["status"] == "written" and first["model"] == "qwen3.5:4b"
+    assert first["warnings"] == ["markdown-fence-stripped"] and len(first["attempts"]) == 1
+    assert second["status"] == "written" and second["model"] == "qwen3:8b"
+    assert [x["status"] for x in second["attempts"]] == ["rejected", "written"]
+    assert "expected one function" in second["attempts"][0]["error"]
+    assert (tmp_path / "replies/rejected" / f"{b['id']}.1.txt").read_text().startswith("import os")
+    assert set(receipt["models"]) == {"qwen3.5:4b", "qwen3:8b"}
+    assert [r["model"] for r in endpoint.requests] == ["qwen3.5:4b", "qwen3.5:4b", "qwen3:8b"]
+
+
+def test_all_models_rejected_leaves_job_for_a_human(tmp_path):
+    pin, (a, _) = prepare(tmp_path)
+    endpoint = Endpoint([("def a(x):\n    return (", "stop"), ("def a(x, y):\n    return x", "stop")],
+                        models=["qwen3.5:4b", "qwen3:8b"])
+    receipt = run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", only=a["urn"],
+                  escalate=["qwen3:8b"], opener=endpoint)
+    (job,) = receipt["jobs"]
+    assert job["status"] == "rejected" and "contract changed" in job["error"]
+    assert not (tmp_path / "replies" / f"{a['id']}.txt").exists()
+
+
+def test_escalation_models_must_be_distinct_and_available(tmp_path):
+    pin, _ = prepare(tmp_path)
+    with pytest.raises(ValueError):
+        run(tmp_path, tmp_path / "jobs", pin, tmp_path / "r1", escalate=["qwen3.5:4b"], opener=Endpoint([]))
+    with pytest.raises(ValueError):
+        run(tmp_path, tmp_path / "jobs", pin, tmp_path / "r2", escalate=["missing"], opener=Endpoint([]))

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from ..fingerprints import digest_json_strict
 from .plan import read
-from .preview import verified_request
+from .preview import _messages, _verified_inputs, replace
 
 DEFAULT_URL = "http://127.0.0.1:11434"
 DEFAULT_MODEL = "qwen3.5:4b"
@@ -82,11 +82,22 @@ def _write(path, text):
         out.write(text)
 
 
+def _verify(source, job, text):
+    """Apply the reply in memory with the preview checks. Nothing is executed."""
+    warnings = []
+    replace(source[job["path"]], [(job, text)], warnings=warnings)
+    return [w["code"] for w in warnings]
+
+
 def run(root, bundle, pin, replies, *, model=DEFAULT_MODEL, url=DEFAULT_URL, num_predict=1024,
-        timeout=300, only=None, opener=None):
-    """Ask the model for every job without a reply. Return the run receipt."""
+        timeout=300, only=None, opener=None, escalate=()):
+    """Ask the models in order for every job without a reply and write the first reply that
+    passes the preview checks. Return the run receipt."""
     if not 1 <= num_predict <= 8192 or not 1 <= timeout <= 3600:
         raise ValueError("invalid generation budget")
+    models = [model, *escalate]
+    if len(set(models)) != len(models) or len(models) > 4:
+        raise ValueError("expected up to four distinct models")
     base = _endpoint(url)
     opener = opener or urllib.request.build_opener(urllib.request.ProxyHandler({}))
     manifest = json.loads(read(bundle, "plan.json"))
@@ -97,7 +108,7 @@ def run(root, bundle, pin, replies, *, model=DEFAULT_MODEL, url=DEFAULT_URL, num
         raise ValueError("unknown slice")
     replies = Path(replies)
     replies.mkdir(mode=0o700, parents=True, exist_ok=True)
-    digest = _digest(opener, base, model)
+    digests = {name: _digest(opener, base, name) for name in models}
     options = {**OPTIONS, "num_predict": num_predict}
     records = []
     for job in jobs:
@@ -106,26 +117,47 @@ def run(root, bundle, pin, replies, *, model=DEFAULT_MODEL, url=DEFAULT_URL, num
         if dest.exists() or dest.is_symlink():
             records.append({**record, "status": "kept"})
             continue
-        _, messages = verified_request(root, bundle, pin, job["urn"])
-        payload = {"model": model, "messages": messages, "stream": True, "think": False, "options": options}
-        started = time.monotonic()
-        try:
-            answer = _chat(opener, base + "/api/chat", payload, timeout)
-        except (OSError, ValueError) as err:
-            # One failed request must not discard the receipt for the others.
-            records.append({**record, "status": "error", "error": f"{type(err).__name__}: {err}"[:300],
-                            "ms": round((time.monotonic() - started) * 1000)})
-            continue
-        elapsed = round((time.monotonic() - started) * 1000)
-        if answer.get("model") != model or answer.get("done") is not True:
-            raise ValueError(f"{job['urn']}: unexpected response from the model endpoint")
-        text = answer["message"]["content"]
-        stop = answer.get("done_reason")
-        if stop == "stop":
+        # Recheck pin, inputs and prompt right before dispatch.
+        _, source, (job,) = _verified_inputs(root, bundle, pin, job["urn"])
+        messages = _messages(bundle, job)
+        attempts = []
+        for name in models:
+            attempt = {"model": name}
+            attempts.append(attempt)
+            payload = {"model": name, "messages": messages, "stream": True, "think": False, "options": options}
+            started = time.monotonic()
+            try:
+                answer = _chat(opener, base + "/api/chat", payload, timeout)
+            except (OSError, ValueError) as err:
+                # One failed request must not discard the receipt for the others.
+                attempt.update(status="error", error=f"{type(err).__name__}: {err}"[:300],
+                               ms=round((time.monotonic() - started) * 1000))
+                continue
+            if answer.get("model") != name or answer.get("done") is not True:
+                raise ValueError(f"{job['urn']}: unexpected response from the model endpoint")
+            text = answer["message"]["content"]
+            stop = answer.get("done_reason")
+            attempt.update(stop=stop, ms=round((time.monotonic() - started) * 1000),
+                           input=answer.get("prompt_eval_count"), output=answer.get("eval_count"),
+                           answer_sha256=hashlib.sha256(text.encode()).hexdigest())
+            if stop != "stop":
+                attempt["status"] = "incomplete"
+                continue
+            try:
+                attempt["warnings"] = _verify(source, job, text)
+            except (SyntaxError, ValueError) as err:
+                attempt.update(status="rejected", error=str(err).replace(job["urn"] + ": ", "")[:300])
+                rejected = replies / "rejected"
+                rejected.mkdir(mode=0o700, exist_ok=True)
+                _write(rejected / f"{job['id']}.{len(attempts)}.txt", text)
+                continue
             _write(dest, text)
-        records.append({**record, "status": "written" if stop == "stop" else "incomplete",
-                        "stop": stop, "ms": elapsed, "input": answer.get("prompt_eval_count"),
-                        "output": answer.get("eval_count"),
-                        "answer_sha256": hashlib.sha256(text.encode()).hexdigest()})
-    return {"schema": "gitev.slm.run/v1", "pin": pin, "model": model, "model_digest": digest,
-            "url": base, "options": options, "jobs": records, "publication_authorized": False}
+            attempt["status"] = "written"
+            break
+        last = attempts[-1]
+        records.append({**record, "status": last["status"], "model": last["model"], "attempts": attempts,
+                        **{k: last[k] for k in ("stop", "ms", "input", "output", "answer_sha256", "error", "warnings")
+                           if k in last}})
+    return {"schema": "gitev.slm.run/v1", "pin": pin, "model": model, "model_digest": digests[model],
+            "models": digests, "url": base, "options": options, "jobs": records,
+            "publication_authorized": False}
