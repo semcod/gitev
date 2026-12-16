@@ -1,9 +1,10 @@
-"""Plan small refactoring requests or assemble an isolated test preview."""
+"""Plan small refactoring requests, ask a local model, or assemble an isolated test preview."""
 import argparse
 import json
 from pathlib import Path
 
-from . import plan, preview
+from . import plan, preview, run
+from .run import DEFAULT_MODEL, DEFAULT_URL
 
 
 def main(argv=None):
@@ -11,6 +12,16 @@ def main(argv=None):
     sub = cli.add_subparsers(dest="action", required=True)
     create = sub.add_parser("plan")
     assemble = sub.add_parser("preview")
+    ask = sub.add_parser("run", help="ask a local Ollama model for every job without a reply")
+    ask.add_argument("--root", type=Path, default=Path.cwd())
+    ask.add_argument("--bundle", type=Path, required=True)
+    ask.add_argument("--pin", required=True, help="pin returned by the trusted plan command")
+    ask.add_argument("--replies", type=Path, required=True, help="directory for <job-id>.txt; existing replies are kept")
+    ask.add_argument("--model", default=DEFAULT_MODEL)
+    ask.add_argument("--url", default=DEFAULT_URL, help="Ollama base URL")
+    ask.add_argument("--num-predict", type=int, default=1024)
+    ask.add_argument("--timeout", type=int, default=300)
+    ask.add_argument("--only", help="ask for a single slice URN")
     for command in (create, assemble):
         command.add_argument("--root", type=Path, default=Path.cwd())
         command.add_argument("--out", type=Path, required=True, help="new private directory")
@@ -36,6 +47,9 @@ def main(argv=None):
             result = plan(args.root, args.out, args.target, tests=args.test, support=args.support,
                           coverage=coverage, byte_limit=args.bytes, line_limit=args.lines,
                           examples=args.examples, retry=args.retry, references=args.reference)
+        elif args.action == "run":
+            result = run(args.root, args.bundle, args.pin, args.replies, model=args.model, url=args.url,
+                         num_predict=args.num_predict, timeout=args.timeout, only=args.only)
         else:
             result = preview(args.root, args.bundle, args.pin, args.replies, args.out, only=args.only)
     except (OSError, ValueError, SyntaxError) as exc:
