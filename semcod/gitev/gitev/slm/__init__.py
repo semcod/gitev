@@ -2,6 +2,7 @@
 from .plan import plan
 from .preview import preview, verified_request
 from .run import run
-from .stage import stage
+from .extract import extract
+from .stage import stage, stage_extraction
 
-__all__ = ["plan", "preview", "run", "stage", "verified_request"]
+__all__ = ["extract", "plan", "preview", "run", "stage", "stage_extraction", "verified_request"]

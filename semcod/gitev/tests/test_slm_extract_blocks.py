@@ -1,0 +1,208 @@
+import json
+import textwrap
+
+import pytest
+
+from gitev.slm.extract import extract
+
+
+def run(tmp_path, source, targets):
+    (tmp_path / "mod.py").write_text(textwrap.dedent(source).lstrip())
+    out = tmp_path / "out"
+    receipt = extract(tmp_path, out, [(f"mod.py#L{a}-L{b}", name) for a, b, name in targets])
+    candidate = (out / "candidate/mod.py").read_text()
+    namespace = {}
+    exec(compile(candidate, "mod.py", "exec"), namespace)
+    return receipt, candidate, namespace
+
+
+DISPATCH = '''
+    def route(kind, value):
+        scale = 2
+        if kind == "a":
+            return value + 1
+        if kind == "b":
+            total = value * scale
+            return total
+        return None
+    '''
+
+
+def test_early_returns_become_a_flagged_helper(tmp_path):
+    receipt, candidate, ns = run(tmp_path, DISPATCH, [(3, 7, "_route_known")])
+    (helper,) = receipt["helpers"]
+    assert helper["inputs"] == ["kind", "value", "scale"] and helper["returns"] is True
+    # `value` is a parameter, so the call-site name is made unique.
+    assert "found, value_2 = _route_known(kind, value, scale)" in candidate
+    assert candidate.index("def _route_known") < candidate.index("def route")
+    assert [ns["route"](k, 3) for k in "abc"] == [4, 6, None]
+
+
+def test_outputs_are_returned_and_unpacked(tmp_path):
+    source = '''
+    def total(items):
+        count = 0
+        acc = []
+        for item in items:
+            acc.append(item * 2)
+            count += 1
+        label = f"{count} items"
+        return label, acc
+    '''
+    receipt, candidate, ns = run(tmp_path, source, [(2, 6, "_collect")])
+    (helper,) = receipt["helpers"]
+    assert helper["inputs"] == ["items"] and helper["outputs"] == ["acc", "count"]
+    assert "    acc, count = _collect(items)" in candidate
+    assert ns["total"]([1, 2]) == ("2 items", [2, 4])
+
+
+def test_single_output_without_returns(tmp_path):
+    source = '''
+    def f(x):
+        y = x + 1
+        return y
+    '''
+    _, candidate, ns = run(tmp_path, source, [(2, 2, "_inc")])
+    assert "    y = _inc(x)" in candidate and ns["f"](1) == 2
+
+
+def test_tuple_return_and_outputs_with_returns(tmp_path):
+    source = '''
+    def f(x):
+        y = x * 2
+        if x < 0:
+            return x, -1
+        return y, 1
+    '''
+    _, candidate, ns = run(tmp_path, source, [(2, 4, "_part")])
+    assert "return True, (x, -1)" in candidate and "y, = value" in candidate
+    assert ns["f"](-3) == (-3, -1) and ns["f"](2) == (4, 1)
+
+
+def test_method_block_takes_self_and_helpers_keep_order(tmp_path):
+    source = '''
+    class Tool:
+        def work(self, x):
+            a = self.base + x
+            b = a * 2
+            return a, b
+
+        base = 1
+    '''
+    receipt, candidate, ns = run(tmp_path, source, [(3, 3, "_first"), (4, 4, "_second")])
+    assert [h["inputs"] for h in receipt["helpers"]] == [["self", "x"], ["a"]]
+    assert candidate.index("def _first") < candidate.index("def _second") < candidate.index("class Tool")
+    assert ns["Tool"]().work(2) == (3, 6)
+
+
+def test_block_local_names_stay_inside_the_helper(tmp_path):
+    source = '''
+    def f(kind):
+        if kind:
+            mode = "on"
+            return mode
+        return "off"
+    '''
+    receipt, _, ns = run(tmp_path, source, [(2, 4, "_on")])
+    assert receipt["helpers"][0]["inputs"] == ["kind"] and ns["f"](1) == "on" and ns["f"](0) == "off"
+
+
+@pytest.mark.parametrize("source, target, message", [
+    ("def f(x):\n    if x:\n        y = 1\n    z = y\n    return z\n", (4, 4), "may be unbound"),
+    ("def f(x):\n    if x:\n        y = 1\n    return y\n", (2, 3), "only on some paths"),
+    ("def f(x):\n    yield x\n    x = 1\n", (3, 3), "generator"),
+    ("def f(x):\n    v = locals()\n    return v\n", (2, 2), "enclosing frame"),
+    ("def f(x):\n    global G\n    G = x\n", (3, 3), "global"),
+    ("def f(x):\n    del x\n    return 1\n", (2, 2), "Delete"),
+    ("def f(x):\n    y = (1,\n         2); z = 3\n    return y, z\n", (3, 3), "shares a line"),
+    ("class C:\n    def m(self):\n        self.__x = 1\n        return 1\n", (3, 3), "class-private"),
+    ("def f(x):\n    \"\"\"Doc.\"\"\"\n    return x\n", (2, 2), "docstring"),
+    ("def _used():\n    return 1\n\ndef f(x):\n    y = x\n    return y\n", (5, 5), "already used"),
+])
+def test_unprovable_blocks_are_refused(tmp_path, source, target, message):
+    (tmp_path / "mod.py").write_text(source)
+    name = "_used" if "already" in message else "_h"
+    with pytest.raises(ValueError, match=message):
+        extract(tmp_path, tmp_path / "out", [(f"mod.py#L{target[0]}-L{target[1]}", name)])
+    assert not (tmp_path / "out").exists()
+
+
+def test_multiline_string_in_a_method_is_refused_by_the_self_check(tmp_path):
+    source = 'class C:\n    def m(self):\n        s = """a\n        b"""\n        return s\n'
+    (tmp_path / "mod.py").write_text(source)
+    with pytest.raises(ValueError):
+        extract(tmp_path, tmp_path / "out", [("mod.py#L3-L4", "_s")])
+
+
+def test_receipt_records_inputs_and_digest(tmp_path):
+    receipt, _, _ = run(tmp_path, DISPATCH, [(3, 7, "_route_known")])
+    saved = json.loads((tmp_path / "out/extract.json").read_text())
+    assert saved == receipt and saved["model"] is None and len(saved["inputs"]["mod.py"]) == 64
+
+
+def test_stage_extraction_overlays_and_refuses_drift(tmp_path):
+    from gitev.slm.stage import stage_extraction
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "mod.py").write_text(textwrap.dedent(DISPATCH).lstrip())
+    (project / "other.py").write_text("X = 1\n")
+    extract(project, tmp_path / "ext", [("mod.py#L3-L7", "_route_known")])
+    result = stage_extraction(project, tmp_path / "ext", tmp_path / "staged")
+    assert result["changed"] == ["mod.py"] and result["extraction"] == ["_route_known"]
+    assert "def _route_known" in (tmp_path / "staged/mod.py").read_text()
+    assert (tmp_path / "staged/other.py").read_text() == "X = 1\n"
+    (project / "mod.py").write_text((project / "mod.py").read_text() + "# drift\n")
+    with pytest.raises(ValueError, match="source changed"):
+        stage_extraction(project, tmp_path / "ext", tmp_path / "staged-2")
+
+
+def test_if_with_returning_branch_binds_definitely(tmp_path):
+    source = '''
+    def pick(key, left, right):
+        if key in left:
+            item = left[key]
+        elif key in right:
+            item = right[key]
+        else:
+            return None
+        return item * 2
+    '''
+    receipt, _, ns = run(tmp_path, source, [(2, 7, "_locate")])
+    (helper,) = receipt["helpers"]
+    assert helper["outputs"] == ["item"] and helper["returns"] is True
+    assert ns["pick"]("a", {"a": 1}, {}) == 2 and ns["pick"]("b", {}, {"b": 3}) == 6
+    assert ns["pick"]("c", {}, {}) is None
+
+
+def test_cli_extract_and_stage(tmp_path, capsys):
+    from gitev.slm.__main__ import main
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "mod.py").write_text(textwrap.dedent(DISPATCH).lstrip())
+    main(["extract", "--root", str(project), "--target", "mod.py#L3-L7", "_route_known",
+          "--out", str(tmp_path / "ext")])
+    assert json.loads(capsys.readouterr().out)["helpers"][0]["name"] == "_route_known"
+    main(["stage", "--root", str(project), "--extraction", str(tmp_path / "ext"), "--out", str(tmp_path / "st")])
+    assert json.loads(capsys.readouterr().out)["changed"] == ["mod.py"]
+    with pytest.raises(SystemExit):
+        main(["stage", "--root", str(project), "--extraction", str(tmp_path / "ext"), "--pin", "x",
+              "--out", str(tmp_path / "st2")])
+
+
+def test_stage_outside_git_keeps_project_dotfiles(tmp_path):
+    from gitev.slm.stage import stage_extraction
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "mod.py").write_text(textwrap.dedent(DISPATCH).lstrip())
+    (project / ".github/workflows").mkdir(parents=True)
+    (project / ".github/workflows/ci.yml").write_text("on: push\n")
+    (project / ".dockerignore").write_text("*\n")
+    for junk in (".git/HEAD", "__pycache__/x.pyc", ".pytest_cache/v", ".venv/bin/python"):
+        (project / junk).parent.mkdir(parents=True, exist_ok=True)
+        (project / junk).write_text("x")
+    extract(project, project / ".ext", [("mod.py#L3-L7", "_route_known")])
+    result = stage_extraction(project, project / ".ext", tmp_path / "staged")
+    staged = tmp_path / "staged"
+    assert result["source"] == "walk"
+    assert (staged / ".github/workflows/ci.yml").exists() and (staged / ".dockerignore").exists()
+    assert not any((staged / junk).exists() for junk in (".git", "__pycache__", ".pytest_cache", ".venv", ".ext"))
