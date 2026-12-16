@@ -17,7 +17,7 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 ## Analysis & Execution Reports
 
 - [`analysis/runtime-execution-report.md`](analysis/runtime-execution-report.md) — full runtime execution, qualification, and conformance audit on `main` (`4ba6bf7`); report manifest: [`analysis/runtime-execution-report.report.json`](analysis/runtime-execution-report.report.json)
-- [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — local `d1:2b` decisions and `qwen3.5:4b` repairs on `a3e251f`, including the built-in selector failure and the separate System One test
+- [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — native `d1:2b` selection and `qwen3.5:4b` repair on local commit `73b808b`, with before-and-after checks and review limits
 - [`analysis/semcod-pilot-campaign.md`](analysis/semcod-pilot-campaign.md) — fleet duplication benchmark (`102` repos) and live Docker/Ollama pilot refactoring campaign (`code2flow->code2graph`, `usbc->fixop`, `content->portalmenu`, `retire->content`, plus `d1:3b` + `qwen2.5-coder:3b` pilots `bottlenecks->pentests` and `monag->portalhub`, `v2`) on `main` (`b04bd5a`)
 
 ## Architecture Decisions

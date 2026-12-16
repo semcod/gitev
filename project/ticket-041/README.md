@@ -13,11 +13,14 @@ SESSION_EXECUTION_AUTHORIZATION covers the requested local run of GitEv with
 Record evidence in the [native runtime report](../../docs/analysis/native-runtime-qualification.md)
 and update the documentation index. Application changes and publication are outside this run.
 
+The user approved a local report update covering the repair in ticket 043.
+
 ## Acceptance criteria
 
 - [x] AC-01 Run the preview and both models on identical Git history and check the recorded decisions.
 - [x] AC-02 Compare the stock repair path with direct model calls and verify synthetic patches without executing them.
 - [x] AC-03 Record the test counts, model results, integration gaps and limits in the indexed report.
+- [x] AC-04 Record the live results and limits for the native selector in ticket 043.
 
 ## Tracking boundary
 
