@@ -1,6 +1,8 @@
 """Reproducible fixture replay, not a production migration or live LLM test."""
 import argparse, json, os, subprocess, sys
 from pathlib import Path
+from .decision import MODEL
+from .model_authorization import DEFAULT_PROFILE
 from .multi_repo import prepare
 from .multi_animation import MultiAnimation
 from .typed_patch import validate, digest
@@ -25,8 +27,10 @@ def run(out):
     def probe(phase):
         roots=[session/phase/k for k in projects]; env={**os.environ,'PYTHONPATH':os.pathsep.join(map(str,roots))}
         r=subprocess.run([sys.executable,'-B','-c',"from client import run; assert [run(x) for x in (' ABC ',' X ','')] == ['abc','x','']"],cwd=out,env=env,capture_output=True,text=True,timeout=10)
-        return r.returncode==0, (r.stderr.strip().splitlines() or ['3 assertions passed'])[-1]
-    capture('Configure source / target / consumer','d1:2b | qwen3:4b | qwen3:8b | MOCK models')
+        message = (r.stderr.strip().splitlines() or ['3 assertions passed'])[-1]
+        return r.returncode == 0, message.replace(str(out) + os.sep, '')
+    generator, = DEFAULT_PROFILE['generators']
+    capture('Configure source / target / consumer', f'{MODEL} | {generator} | MOCK models')
     capture('Inspect disk','Actual multi_repo.prepare and AST snapshots')
     ok,msg=probe('baseline'); assert ok; capture('Baseline PASS',msg)
     capture('D1 selects extraction (MOCK)','Move parse; preserve signature and behavior')
@@ -34,7 +38,7 @@ def run(out):
     dst.write_text(src.read_text().split('\n\ndef connect')[0]+'\n'); src.write_text('def connect():\n    return True\n'); capture('Move parse() on disk','Actual writes; observed match only')
     ok,msg=probe('candidate'); assert not ok; capture('Regression FAIL',msg)
     old=client.read_bytes(); bad=validate(json.dumps({'before_sha256':digest(old),'old':'from core import parse','new':'from missing_module import parse'}),old)
-    capture('Qwen3:4b proposal (MOCK)','Typed patch validated for syntax')
+    capture(f'{generator} proposal (MOCK)','Typed patch validated for syntax')
     client.write_bytes(bad); emit_diff(ev,old,bad,'consumer','client.py','REPAIR_DIFF_FORWARD'); ok,msg=probe('candidate'); assert not ok; capture('Patch FAIL',msg)
     client.write_bytes(old); emit_diff(ev,bad,old,'consumer','client.py','REPAIR_DIFF_REVERSE'); capture('Rollback completed','Actual original candidate bytes restored')
     fixed,count=rewrite(old.decode(),'core','parser_core'); assert count==1; client.write_text(fixed); capture('Deterministic repair','Existing AST rewrite applied')

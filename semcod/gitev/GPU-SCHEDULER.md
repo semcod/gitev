@@ -1,7 +1,7 @@
 # GPU-aware placement (preview)
 
 Consumes v0.68 worker snapshots and a JSON array of jobs, e.g.
-`[{"id":"decision-1","model":"d1:3b","required_mib":4096}]`.
+`[{"id":"decision-1","model":"d1:2b","required_mib":4096}]`.
 
 Run `gitev-gpu-schedule --jobs model-jobs.json --workers workers.json --epoch "$REGISTRY_EPOCH" --now "$(date +%s)"`.
 

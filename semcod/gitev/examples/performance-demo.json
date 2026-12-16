@@ -1,20 +1,13 @@
 {
   "models": {
-    "d1:3b": {
+    "d1:2b": {
       "started": 0,
       "finished": 0,
       "eval_count": null,
       "prompt_eval_count": null,
       "total_duration": null
     },
-    "qwen3:4b": {
-      "started": 0,
-      "finished": 0,
-      "eval_count": null,
-      "prompt_eval_count": null,
-      "total_duration": null
-    },
-    "qwen3:8b": {
+    "qwen3.5:4b": {
       "started": 0,
       "finished": 0,
       "eval_count": null,

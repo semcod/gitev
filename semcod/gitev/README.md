@@ -9,9 +9,20 @@ Default: full non-merge history reachable from HEAD, non-fork/non-archived repos
 
 Outputs: report.json, events.jsonl, hotspots.csv. Python AST changes ignore comments and formatting; other languages are file-level only. Initial creation and deletion count as changes. Rename detection is per commit, not persistent identity. Co-change edges require support >=3, Jaccard >=0.5 and lift >1. Large commits (>100 entities) are excluded from pair mining. Blast growth compares mean affected file count between first and second halves of an entity's history. Thresholds are exploratory, not validated. Candidate connected components are review suggestions, not proof of extractability. Cross-repository temporal coupling, dependency graph, clone detection, persistent caching and Planfile export are future work. No live semcod history was accessible in the build environment; tests use synthetic Git history.
 
-## Local decision model (0.3.0)
+## Local model configuration
 
-Install Ollama separately and ensure `ollama show d1:3b` succeeds. The model tag is configurable; this package does not distribute model weights or assume the tag is publicly available. Start `ollama serve` if needed. The CLI calls the local `/api/chat` endpoint by default, using structured JSON and temperature 0. No source bodies are sent, only statistical evidence and entity names. Use `--no-llm` for statistical-only mode, `--model` to override, and `--decision-limit` to cap calls (default 30). Results are in `decisions.json`. Extraction proposals remain advisory and require additional evidence. Policy DSL conformance and Planfile generation are not implemented yet. Tests mock Ollama; live model quality is unverified.
+Use a local OQLLM endpoint at `http://127.0.0.1:11434` with `d1:2b` available
+through `/v1/systemone`. For a history scan with one advisory decision, run
+
+    gitev --repos ./existing-clones --out ./report --model d1:2b --decision-limit 1
+
+The decision request contains repository facts and entity names. Check
+`report/decisions.json` for the status and decision. Use `--no-llm` to skip
+inference. The default repair generator is `qwen3.5:4b` via `/api/chat`.
+Only an explicit repair sends code and diagnostics to the generator.
+Run `make qualify-ollama OLLAMA_REPORT=./qualification.json` from the repository
+root with a fresh output path to check the pair. A `review_only` result
+does not authorize execution or publication.
 
 ## Release with Goal
 
