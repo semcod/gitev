@@ -1,0 +1,28 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-048",
+  "summary": "Plan bounded SLM refactoring sandboxes with addressed source ranges and focused tests",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-048/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-slices.md",
+    "semcod/gitev/docs/slm-slices.report.json",
+    "semcod/gitev/gitev/slm/**",
+    "semcod/gitev/tests/test_slm_assembly.py",
+    "semcod/gitev/tests/test_slm_slices.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
