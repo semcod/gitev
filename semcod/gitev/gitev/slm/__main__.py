@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import plan, preview, run
+from . import plan, preview, run, stage
 from .run import DEFAULT_MODEL, DEFAULT_URL
 
 
@@ -22,6 +22,12 @@ def main(argv=None):
     ask.add_argument("--num-predict", type=int, default=1024)
     ask.add_argument("--timeout", type=int, default=300)
     ask.add_argument("--only", help="ask for a single slice URN")
+    overlay = sub.add_parser("stage", help="copy tracked files and overlay a verified preview")
+    overlay.add_argument("--root", type=Path, default=Path.cwd())
+    overlay.add_argument("--bundle", type=Path, required=True)
+    overlay.add_argument("--pin", required=True)
+    overlay.add_argument("--preview", type=Path, required=True, help="output directory of preview")
+    overlay.add_argument("--out", type=Path, required=True, help="new private directory")
     for command in (create, assemble):
         command.add_argument("--root", type=Path, default=Path.cwd())
         command.add_argument("--out", type=Path, required=True, help="new private directory")
@@ -50,6 +56,8 @@ def main(argv=None):
                           coverage=coverage, byte_limit=args.bytes, line_limit=args.lines,
                           examples=args.examples, retry=args.retry, references=args.reference,
                           optional=args.optional)
+        elif args.action == "stage":
+            result = stage(args.root, args.bundle, args.pin, args.preview, args.out)
         elif args.action == "run":
             result = run(args.root, args.bundle, args.pin, args.replies, model=args.model, url=args.url,
                          num_predict=args.num_predict, timeout=args.timeout, only=args.only)
