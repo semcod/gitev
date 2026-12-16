@@ -1,0 +1,202 @@
+{
+ "schema": "gitev.slm.pilot/v1",
+ "date": "2026-12-16",
+ "authority": "none",
+ "gitev_base": "25b6213d712f0c0bc61d48b6386f47ab074368eb",
+ "target": {
+  "repository": "semcod/swop",
+  "commit": "34e3d6996b5fd93bf9ef1944a9e74b504ea5092f",
+  "environment": "doql 0.1.3 installed (Python 3.12)",
+  "defects": [
+   "graph_builder reads doql Page objects only as dicts (2 tests)",
+   "DoqlBridge._build_spec loses sections doql does not model: environments, infrastructures, ingresses, ci_configs (4 tests)"
+  ]
+ },
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 4096,
+  "num_predict": 1024,
+  "think": false,
+  "via": "local Ollama /api/chat"
+ },
+ "tests": {
+  "before": "186 passed, 6 failed, 5 skipped",
+  "after": "192 passed, 5 skipped",
+  "note": "GitEv selected no focused tests: tests reach the private helpers through build_project_graph and DoqlBridge.from_text, so checks.json reports full_suite_required"
+ },
+ "goals": {
+  "plan1": [
+   {
+    "urn": "urn:gitev:slice:f9db347a4f9dea0cffa67402a489fd0bdded32507cf50f553654d0fc318efa31",
+    "symbol": "DoqlBridge._build_spec"
+   },
+   {
+    "urn": "urn:gitev:slice:633d4f077886cd5eda4bf6e23fbfb8cad005871277049f8163fc186aa32dbdbb",
+    "symbol": "_build_services"
+   },
+   {
+    "urn": "urn:gitev:slice:9310a0fdba9fa04679e449a9239251e4ae3f6d43bce6a9eefa41382b822a225a",
+    "symbol": "_build_ui_bindings"
+   }
+  ],
+  "plan2": [
+   {
+    "urn": "urn:gitev:slice:f9db347a4f9dea0cffa67402a489fd0bdded32507cf50f553654d0fc318efa31",
+    "symbol": "DoqlBridge._build_spec"
+   },
+   {
+    "urn": "urn:gitev:slice:633d4f077886cd5eda4bf6e23fbfb8cad005871277049f8163fc186aa32dbdbb",
+    "symbol": "_build_services"
+   },
+   {
+    "urn": "urn:gitev:slice:9310a0fdba9fa04679e449a9239251e4ae3f6d43bce6a9eefa41382b822a225a",
+    "symbol": "_build_ui_bindings"
+   }
+  ],
+  "plan3": [
+   {
+    "urn": "urn:gitev:slice:f9db347a4f9dea0cffa67402a489fd0bdded32507cf50f553654d0fc318efa31",
+    "symbol": "DoqlBridge._build_spec"
+   },
+   {
+    "urn": "urn:gitev:slice:633d4f077886cd5eda4bf6e23fbfb8cad005871277049f8163fc186aa32dbdbb",
+    "symbol": "_build_services"
+   },
+   {
+    "urn": "urn:gitev:slice:9310a0fdba9fa04679e449a9239251e4ae3f6d43bce6a9eefa41382b822a225a",
+    "symbol": "_build_ui_bindings"
+   }
+  ]
+ },
+ "plan_pins": {
+  "plan1": "0d570f64b5cf1c55ba2bfe28ddd9d90d477b6a5cdd2cfade8d2ab6700d51ee7f",
+  "plan2": "32e422dbccdd9ae46d86bfb9e733a85a936d3aea79dbee2425f47e7e86e1941d",
+  "plan3": "83390248a8ca9eb70d5a50dfc42933f33c3b2dec38c4b2a48c278f7c27d8c4a7"
+ },
+ "attempts": [
+  {
+   "plan": "plan1",
+   "job": "dc6d940ccedc3325bc3839d8aaf7a4e062372a537e8c8bf5c42d8a957f258ea6",
+   "urn": "urn:gitev:slice:633d4f077886cd5eda4bf6e23fbfb8cad005871277049f8163fc186aa32dbdbb",
+   "symbol": "_build_services",
+   "model": "qwen3.5:4b",
+   "stop": "stop",
+   "ms": 8223,
+   "input": 409,
+   "output": 448,
+   "answer_sha256": "fa93706d764014782d97a3b9ffe8d5bfc784f0c00a558f29fce9ee2e9f4ba2a5",
+   "preview_strict": "accepted",
+   "preview_with_ticket_064": "accepted",
+   "outcome": "fixes test_graph_services_from_interfaces"
+  },
+  {
+   "plan": "plan1",
+   "job": "b43e0c2e54f9b0fb9ec3c107b9e8657f119f2eb48dbd41f0adfbabf0b743899a",
+   "urn": "urn:gitev:slice:9310a0fdba9fa04679e449a9239251e4ae3f6d43bce6a9eefa41382b822a225a",
+   "symbol": "_build_ui_bindings",
+   "model": "qwen3.5:4b",
+   "stop": "stop",
+   "ms": 4929,
+   "input": 329,
+   "output": 269,
+   "answer_sha256": "f84009789bc54af7ba34b16f5b4178dd5967e43eae7336f30666df70138aeb54",
+   "preview_strict": "accepted",
+   "preview_with_ticket_064": "accepted",
+   "outcome": "fixes test_graph_ui_bindings_from_pages"
+  },
+  {
+   "plan": "plan1",
+   "job": "b1d741ac648cfa50a2ad1dad78a0183846d8d36b8c8920d8e06980c881f8dd6a",
+   "urn": "urn:gitev:slice:f9db347a4f9dea0cffa67402a489fd0bdded32507cf50f553654d0fc318efa31",
+   "symbol": "DoqlBridge._build_spec",
+   "model": "qwen3.5:4b",
+   "stop": "stop",
+   "ms": 11331,
+   "input": 218,
+   "output": 192,
+   "answer_sha256": "c20ac0b1a2976bd8397e6f60c4892e57e2b88e5d656a4ca492545672be152be9",
+   "preview_strict": "rejected: Markdown fence; aborted the whole preview without naming the slice",
+   "preview_with_ticket_064": "accepted (markdown-fence-stripped)",
+   "outcome": "treats the doql dataclass as a dict: no test gained"
+  },
+  {
+   "plan": "plan2",
+   "job": "f6d021606ccdb377d7d5bbc03381472a242b770e3c5298ba4da4e14ee60392fb",
+   "urn": "urn:gitev:slice:f9db347a4f9dea0cffa67402a489fd0bdded32507cf50f553654d0fc318efa31",
+   "symbol": "DoqlBridge._build_spec",
+   "model": "qwen3.5:4b",
+   "stop": "stop",
+   "ms": 3698,
+   "input": 232,
+   "output": 182,
+   "answer_sha256": "c5235bfe0ea16398dbb64d4a0f98c880a8147fad6f9dfeff2ba6e8587bed60d0",
+   "preview_strict": "rejected: Markdown fence again after the syntax retry hint",
+   "preview_with_ticket_064": "accepted (markdown-fence-stripped)",
+   "outcome": "same dict assumption: no test gained"
+  },
+  {
+   "plan": "plan3",
+   "job": "4e4c32e8025cc6c04352a24bce84658a7050c70ef9abe0335e4b430d3507b16d",
+   "urn": "urn:gitev:slice:f9db347a4f9dea0cffa67402a489fd0bdded32507cf50f553654d0fc318efa31",
+   "symbol": "DoqlBridge._build_spec",
+   "model": "qwen3.5:4b",
+   "stop": "stop",
+   "ms": 2839,
+   "input": 262,
+   "output": 148,
+   "answer_sha256": "b7f7e9136788afec422c263b313d374d24e6cac275d6e3568b7dee01fedcdb44",
+   "preview_strict": "rejected: Markdown fence",
+   "preview_with_ticket_064": "accepted (markdown-fence-stripped)",
+   "outcome": "45/46 markpact; `is None` misses empty lists and returns None without doql: hidden regression"
+  },
+  {
+   "plan": "plan3",
+   "job": "4e4c32e8025cc6c04352a24bce84658a7050c70ef9abe0335e4b430d3507b16d",
+   "urn": "urn:gitev:slice:f9db347a4f9dea0cffa67402a489fd0bdded32507cf50f553654d0fc318efa31",
+   "symbol": "DoqlBridge._build_spec",
+   "model": "qwen3:8b",
+   "stop": "stop",
+   "ms": 81370,
+   "input": 256,
+   "output": 122,
+   "answer_sha256": "d3bd377ee4fbf64f6aa3c9a1c1fd08fc10c668eea41e7dcc4c67862821adaea4",
+   "preview_strict": "rejected: method written at column 0",
+   "preview_with_ticket_064": "accepted (method-reindented)",
+   "outcome": "escalation after 3 small-model attempts: swop 192/192, no-doql fallback intact"
+  }
+ ],
+ "findings": [
+  {
+   "id": "fence",
+   "fixed_by": "ticket-064",
+   "detail": "qwen3.5:4b fenced 3 of 3 method replies despite 'No fences'; strict preview rejected otherwise valid code"
+  },
+  {
+   "id": "column-zero-method",
+   "fixed_by": "ticket-064",
+   "detail": "qwen3:8b returned a correct method at column 0; rejected by the class wrapper"
+  },
+  {
+   "id": "opaque-error",
+   "fixed_by": "ticket-064",
+   "detail": "error cited the synthetic 'class Owner' line and no URN; one bad reply aborted the series"
+  },
+  {
+   "id": "retry-hint",
+   "fixed_by": "ticket-064",
+   "detail": "syntax retry hint did not mention fences or indentation"
+  },
+  {
+   "id": "indirect-tests",
+   "fixed_by": "ticket-058",
+   "detail": "no test selection for private helpers reached via public entry points without --coverage"
+  },
+  {
+   "id": "hidden-regression",
+   "fixed_by": "ticket-061",
+   "detail": "a passing small-model reply broke the no-doql path; plan --optional doql now adds a blocked run that fails it (22 failed) and passes the accepted reply"
+  }
+ ],
+ "summary": "qwen3.5:4b fixed 2 of 3 slices on the first attempt; the bridge slice needed escalation to qwen3:8b. With ticket-064 the strict-preview rejections (4 of 6 attempts) become accepted, verified edits."
+}

@@ -196,3 +196,35 @@ Podaj jawnie `keep blank values`, jeśli puste pola mają pozostać w wyniku.
 porównanie doboru wskazówek od wpływu dodatkowego zdania o imporcie.
 Pole `checks` w każdym zadaniu listy `frozen.tasks` opisuje sprawdziany oceniające.
 Do polecenia modelu trafia wyłącznie jawny przykład z pola `example`.
+
+## Normalizacja odpowiedzi
+
+Małe modele często otaczają kod blokiem Markdown mimo zakazu w poleceniu. Zdarza się
+też, że metodę klasy zwracają od kolumny zero. `preview` usuwa dokładnie jeden
+otaczający blok ```` ``` ```` i wcina metodę do kolumny oryginału. Nie wcina kodu
+z wielowierszowym literałem tekstowym. Każdą taką zmianę zapisuje w polu `warnings`
+jako `markdown-fence-stripped` albo `method-reindented`. Wynik nadal przechodzi pełną
+kontrolę składni, AST, sygnatury i zakresu. Błąd odpowiedzi podaje URN wycinka,
+aby kontroler wiedział, którą próbę ponowić.
+
+## Pilotaż na semcod/swop
+
+16 grudnia 2026 r. GitEv naprawiał w `semcod/swop` dwa rzeczywiste błędy
+widoczne przy zainstalowanym `doql` 0.1.3. `graph_builder` czytał strony
+wyłącznie jako słowniki. `DoqlBridge._build_spec` gubił sekcje, których importer
+`doql` nie modeluje. Przed zmianą 6 z 192 testów nie przechodziło.
+
+`qwen3.5:4b` poprawił oba wycinki `graph_builder` w pierwszej próbie. Wycinek
+mostu wymagał trzech prób i eskalacji do `qwen3:8b`. Mały model raz po raz
+traktował obiekt `doql` jak słownik, a w trzeciej próbie zgubił ścieżkę bez
+`doql`. Testy tego nie wykryły. Po eskalacji przeszło 192 z 192 testów,
+a ścieżka bez `doql` działała. Cztery z sześciu odpowiedzi odrzucił ścisły
+podgląd z powodu formatu, nie treści. Po normalizacji zostały przyjęte i sprawdzone.
+
+GitEv nie wybrał wtedy żadnego testu dla prywatnych funkcji wywoływanych przez
+publiczne API. Od ticket-058 bierze testy publicznych funkcji, które je wywołują,
+i zapisuje je w `via`. Od ticket-061 `plan --optional doql` dodaje do `checks`
+przebieg z zablokowanym pakietem. Ten przebieg odrzuca ukrytą regresję
+(22 testy nie przechodzą) i przepuszcza przyjętą odpowiedź.
+[Pełne dane pilotażu](slm-pilot-swop.report.json) zawierają cele, skróty
+odpowiedzi i wynik każdej próby.

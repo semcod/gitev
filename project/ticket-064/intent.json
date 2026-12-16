@@ -1,0 +1,28 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-064",
+  "summary": "Normalize fenced and column-zero SLM replies and name the failing slice",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-064/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-pilot-swop.report.json",
+    "semcod/gitev/docs/slm-slices.md",
+    "semcod/gitev/gitev/slm/preview.py",
+    "semcod/gitev/gitev/slm/slices.py",
+    "semcod/gitev/tests/test_slm_assembly.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
