@@ -10,7 +10,7 @@ from .stream import MODELS
 
 
 def run(out, side, file, image, registry, root, *, old=None, new=None,
-        budget=3, port=11434, model=None, apply=False, record_diff=False,
+        budget=3, port=11434, model=None, apply=False, record_diff=False, word_only=False,
         learning_problem=None, learning_environment=None,
         probe=four_state.compare, deterministic=repair_loop.run,
         decide=ollama_runtime.select, patch=typed_patch.run):
@@ -19,6 +19,8 @@ def run(out, side, file, image, registry, root, *, old=None, new=None,
     if model is not None and model not in MODELS:
         raise ValueError('unsupported generator model')
     generators = (model,) if model is not None else ('qwen3:4b', 'qwen3:8b')
+    if word_only and (old or new):
+        raise ValueError('word-only mode excludes module rewrites')
     if bool(old) != bool(new): raise ValueError('both module names required')
     out = Path(out).resolve(strict=True)
     events = Events(out/'events.jsonl', 'refactor-001')
@@ -75,8 +77,15 @@ def run(out, side, file, image, registry, root, *, old=None, new=None,
         used.add(selected)
         budget -= 1
         # Operator opt-in authorizes only this bounded candidate patch, not publication.
-        result=patch(out,side,file,image,model=selected,port=port,apply=True,record_diff=record_diff)
-        attempts.append({'strategy':selected,'status':result['status']})
+        scope = {'word_only': True} if word_only else {}
+        result=patch(out,side,file,image,model=selected,port=port,apply=True,record_diff=record_diff,**scope)
+        attempt = {'strategy': selected, 'status': result['status']}
+        attempts.append(attempt)
+        if result['status'] == 'proposal_rejected':
+            attempt['reason'] = result['reason']
+            return finish('proposal_rejected')
+        if result['status'] not in ('probes_passed', 'repair_reverted'):
+            return finish('blocked_patch_result')
         report,status=inspect()
         learn(selected,result,report,started,selected)
         if status!='regression': return finish(status)
@@ -92,6 +101,7 @@ def main(argv=None):
     p.add_argument('--model', choices=MODELS,
                    help='Offer D1 only this generator. By default D1 can choose qwen3:4b or qwen3:8b.')
     p.add_argument('--learning-problem'); p.add_argument('--learning-environment')
+    p.add_argument('--word-only',action='store_true',help=typed_patch.WORD_HELP)
     p.add_argument('--apply',action='store_true'); p.add_argument('--record-diff',action='store_true')
     result=run(**vars(p.parse_args(argv))); print(json.dumps(result,indent=2))
     return 0 if result['status']=='probes_passed' else 2

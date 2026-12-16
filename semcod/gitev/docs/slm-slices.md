@@ -1,6 +1,6 @@
 # Małe zadania dla modeli kodujących w GitEv
 
-Moduł `gitev.slm` przygotowuje krótkie polecenia o zmianę kodu Python i składa odpowiedzi w osobnym katalogu do testów. Wybór modelu, uruchomienie testów, decyzja o zapisie i publikacja pozostają po stronie operatora lub kontrolera. W tej wersji GitEv nie wysyła kodu do usługi modelowej.
+Moduł `gitev.slm` przygotowuje krótkie polecenia o zmianę kodu Python i składa odpowiedzi w osobnym katalogu do testów. Wybór modelu, uruchomienie testów, decyzja o zapisie i publikacja pozostają po stronie operatora lub kontrolera. Samo planowanie w `gitev.slm` odbywa się lokalnie bez wywołań modelu.
 
 ## Co dał eksperyment
 
@@ -113,3 +113,47 @@ Do bazy trafiają identyfikatory, skróty, rozmiar i liczby przypadków. Treść
 Pierwsza seria posłużyła do dostrojenia opisu operacji, rozpoznania ograniczeń na podstawie testów i podania pierwszych wierszy funkcji przy imporcie. W raporcie pozostają obie próby pośrednie. Końcowa wersja nadal nie poradziła sobie z identyfikatorem i porcjowaniem iteratora. W drugiej serii zastosowano zamrożony zestaw reguł. Model poprawnie obsłużył CSV, zliczanie słów, kodowanie segmentu URL i JSON. Parser parametrów URL nadal gubił powtórzone klucze i puste wartości. Kontrola zakresu tych błędów nie wychwyci, dlatego potrzebne są testy zachowania.
 
 Wzorce były specjalnie przygotowanymi, analogicznymi funkcjami o pokrewnych nazwach. Pomiar obejmuje po jednej próbie na kombinację, bez rozgrzewki, planowania i testów w czasie generacji. Skrócenie czasu drugiej serii zależało m.in. od jednej uciętej odpowiedzi w wariancie bazowym. Wynik nie określa oczekiwanej skuteczności w całym repozytorium. Przed zastosowaniem na większą skalę oceń na własnych zadaniach odsetek zmian zaakceptowanych po pełnym zestawie testów.
+
+## Korekta po nieudanym teście
+
+Do poprawki jednej literówki w kopii kandydującej użyj osobnego polecenia
+`gitev-orchestrate`. Wymaga ono przygotowanej sesji `gitev-sandbox`,
+aktualnego rejestru URIOps oraz obrazu Dockera przypiętego skrótem.
+Poniższy przykład zakłada lokalne OQLLM na porcie 11434. Kontroler przekazuje
+modelowi treść wybranego pliku i końcówki diagnostyki z nieudanych prób
+wybranej strony. Przed uruchomieniem sprawdź, czy mogą trafić do modelu.
+
+```bash
+gitev-orchestrate --out "$SESSION" --side source --file validation.py \
+  --registry "$REGISTRY/current.json" --root "$REPOS" --image "$IMAGE" \
+  --model qwen3.5:4b --port 11434 --budget 2 --word-only --apply
+```
+
+D1 może zatrzymać próbę lub wskazać podany model. Budżet 2 obejmuje jedną
+decyzję i jedną propozycję. Bez `--apply` orkiestrator zatrzymuje się przed
+generowaniem. Do obejrzenia samej propozycji służy `gitev-patch --word-only`
+bez `--apply`. Ten wariant zwraca fragmenty kodu na standardowe wyjście.
+
+Opcja `--word-only` ogranicza `old` i `new` do 1–64 znaków słowa w rozumieniu
+wyrażenia regularnego Pythona `\w`. Obejmuje litery, cyfry i podkreślenie.
+Stary ciąg musi wystąpić dokładnie raz jako całe słowo i nigdzie indziej,
+również wewnątrz dłuższego słowa. To ograniczenie tekstowe. Zmiana jednego
+słowa nadal może zmienić logikę programu. Przepisanie importów za pomocą
+`--old` i `--new` wymaga osobnego uruchomienia bez tej opcji.
+
+GitEv sprawdza zamknięty schemat odpowiedzi, SHA-256, składnię Pythona
+i kompletność strumienia. Odrzucona propozycja daje `proposal_rejected`
+i kod wyjścia 2. Przy `incomplete_generation` sprawdź czas oczekiwania
+i obciążenie hosta. Przy `word_scope_exceeded` sprawdź granice edycji.
+Zniknięcie testu po edycji powoduje wycofanie zmiany. Wynik `probes_passed`
+dotyczy tylko skonfigurowanych prób. Publikacja pozostaje zablokowana.
+
+## Wskazówki z przykładów
+
+Przy włączonych przykładach i wzorcach GitEv uwzględnia typ wyniku.
+Dla listy list proponuje zbieranie porcji w pętli nawet wtedy, gdy wzorzec
+używa generatora. Dla słownika list oraz jawnego wymogu zachowania pustych
+wartości przypomina o `keep_blank_values=True`. Podaje też pełny import
+`urllib.parse`. Dla cyfr ASCII szuka przykładu rozróżniającego znaki Unicode
+i przypomina o grupie przechwytującej przy odczycie liczby. Każdy z tych
+warunków wymaga niezależnego testu poza promptem.
