@@ -15,3 +15,13 @@ def test_metrics():
     m2.accept(dict(q,kind='MODEL_CALL_FINISHED',eval_count=42,prompt_eval_count=300,total_duration=5000))
     r2=m2.report()
     assert r2['models']['qwen3.5:4b']['finished']==1 and r2['models']['qwen3.5:4b']['eval_count']==42
+
+
+def test_systemone_usage():
+    metrics = Metrics()
+    event = dict(call_id='d1-test', model='d1:2b', provenance='local_http')
+    metrics.accept(dict(event, kind='MODEL_CALL_STARTED'))
+    metrics.accept(dict(event, kind='MODEL_CALL_FINISHED', prompt_eval_count=156, eval_count=0))
+    counts = metrics.report()['models']['d1:2b']
+    assert counts['started'] == counts['finished'] == 1
+    assert counts['prompt_eval_count'] == 156 and counts['eval_count'] == 0

@@ -46,7 +46,10 @@ def generate(prompt, events, model='qwen3.5:4b', port=11434, show_content=False,
                 if not line: break
                 if len(line)>262144: raise ValueError('oversized frame')
                 frame=json.loads(line)
-                if frame.get('error'): raise ValueError('backend error')
+                if not isinstance(frame, dict) or frame.get('error'):
+                    raise ValueError('backend error')
+                if frame.get('model') != model:
+                    raise ValueError('unexpected generator model')
                 content=frame.get('message',{}).get('content','')
                 if not isinstance(content,str): raise ValueError('invalid content')
                 size+=len(content.encode())

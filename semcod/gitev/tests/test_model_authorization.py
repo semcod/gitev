@@ -32,3 +32,18 @@ def test_qwen35_profile_default_accepted_and_qwen25_rejected():
     for bad in (['bielik'],['qwen2.5-coder:3b'],['qwen3.5:4b','extra']):
         broken=copy.deepcopy(QWEN35_PROFILE); broken['generators']=bad
         with pytest.raises(ValueError): validate_profile({'model_profile':broken},STEPS,11434)
+
+
+def test_default_decision_binding():
+    assert DEFAULT_PROFILE['decision'] == 'd1:2b'
+    assert DEFAULT_PROFILE['generators'] == ['qwen3.5:4b']
+    altered = dict(DEFAULT_PROFILE, decision='qwen3.5:4b')
+    with pytest.raises(ValueError):
+        validate_profile({'model_profile': altered}, STEPS, 11434)
+
+
+def test_stale_signed_policy_is_not_reinterpreted():
+    for profile in (QWEN35_PROFILE, PROFILE):
+        old = dict(profile, decision='d1:3b')
+        with pytest.raises(ValueError):
+            validate_profile({'model_profile': old}, STEPS, 11434)

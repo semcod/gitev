@@ -1,67 +1,94 @@
-import io,json,tempfile,unittest,urllib.error
-from pathlib import Path
-from gitev.ollama_runtime import select
+import io
+import json
+
+import pytest
+
 from gitev.live import Events
-from uriops.epoch import inventory
+from gitev.ollama_runtime import select
 from uriops.discovery import digest
+from uriops.epoch import inventory
 
-class OllamaTests(unittest.TestCase):
-    def case(self,choice='deterministic',drift=False,budget=1,regression=True):
-        with tempfile.TemporaryDirectory() as d:
-            p=Path(d); root=p/'workspace'; repo=root/'org'/'repo'; repo.mkdir(parents=True)
-            code=repo/'a.py'; code.write_text('x=1'); body={'inventory':inventory(root)}
-            reg=p/'registry.json'; reg.write_text(json.dumps(body|{'revision':digest(body)})); calls=[]
-            def snap(status): return {'image':'python','probes':{'syntax':{'status':'pass'},'unit':{'status':status}}}
-            class Backend:
-                def open(self,req,timeout):
-                    calls.append(json.loads(req.data)); assert req.full_url=='http://127.0.0.1:11434/api/chat'
-                    if drift: code.write_text('x=2')
-                    return io.BytesIO(json.dumps({'done':True,'message':{'content':json.dumps({'strategy':choice})}}).encode())
-            r=select({'before':snap('pass'),'after':snap('fail' if regression else 'pass')},reg,root,Events(p/'events','test'),['deterministic'],budget=budget,opener=Backend())
-            self.assertFalse(r['execution_authorized']); return r,calls
-    def test_choice(self):
-        r,c=self.case(); self.assertEqual(r['status'],'advisory'); self.assertIsNone(r['decision_event_id']); self.assertEqual(c[0]['format']['properties']['strategy']['enum'],['deterministic','STOP'])
-    def test_invalid(self): self.assertEqual(self.case('qwen3:8b')[0]['status'],'blocked')
-    def test_stop(self): self.assertEqual(self.case('STOP')[0]['reason'],'MODEL_ABSTAINED')
-    def test_drift(self): self.assertEqual(self.case(drift=True)[0]['status'],'blocked')
-    def test_budget(self): self.assertEqual(self.case(budget=0)[1],[])
-    def test_stable(self): self.assertEqual(self.case(regression=False)[1],[])
-    def test_systemone_fallback(self):
-        def run_so(choice):
-            with tempfile.TemporaryDirectory() as d:
-                p=Path(d); root=p/'workspace'; repo=root/'org'/'repo'; repo.mkdir(parents=True)
-                (repo/'a.py').write_text('x=1'); body={'inventory':inventory(root)}
-                reg=p/'registry.json'; reg.write_text(json.dumps(body|{'revision':digest(body)})); urls=[]
-                def snap(status): return {'image':'python','probes':{'syntax':{'status':'pass'},'unit':{'status':status}}}
-                class Backend:
-                    def open(self,req,timeout):
-                        urls.append(req.full_url)
-                        if req.full_url.endswith('/api/chat'):
-                            raise urllib.error.HTTPError(req.full_url,400,'Bad Request',{},io.BytesIO(b'{"error":"\\"d1:3b\\" does not support chat"}'))
-                        assert req.full_url=='http://127.0.0.1:11434/v1/systemone'
-                        payload=json.loads(req.data)
-                        assert payload['questions']['strategy']['type']=='choice'
-                        return io.BytesIO(json.dumps({'model':'d1:3b','answers':{'strategy':{'type':'choice','choice':choice}}}).encode())
-                return select({'before':snap('pass'),'after':snap('fail')},reg,root,Events(p/'events','test'),['qwen3:4b','qwen3:8b'],budget=1,opener=Backend()),urls
-        ok_res,urls=run_so('qwen3:4b')
-        self.assertEqual(ok_res['status'],'advisory')
-        self.assertEqual(ok_res['strategy'],'qwen3:4b')
-        self.assertFalse(ok_res['execution_authorized'])
-        self.assertEqual(urls,['http://127.0.0.1:11434/api/chat','http://127.0.0.1:11434/v1/systemone'])
-        self.assertEqual(run_so('STOP')[0]['reason'],'MODEL_ABSTAINED')
-        self.assertEqual(run_so('unknown')[0]['status'],'blocked')
 
-    def test_systemone_qwen35_strategy(self):
-        with tempfile.TemporaryDirectory() as d:
-            p=Path(d); root=p/'workspace'; repo=root/'org'/'repo'; repo.mkdir(parents=True)
-            (repo/'a.py').write_text('x=1'); body={'inventory':inventory(root)}
-            reg=p/'registry.json'; reg.write_text(json.dumps(body|{'revision':digest(body)}))
-            def snap(status): return {'image':'python','probes':{'syntax':{'status':'pass'},'unit':{'status':status}}}
-            class Backend:
-                def open(self,req,timeout):
-                    if req.full_url.endswith('/api/chat'):
-                        raise urllib.error.HTTPError(req.full_url,502,'Bad Gateway',{},io.BytesIO(b'"d1:3b" does not support chat'))
-                    return io.BytesIO(json.dumps({'model':'d1:3b','answers':{'strategy':{'type':'choice','choice':'qwen3.5:4b'}}}).encode())
-            res=select({'before':snap('pass'),'after':snap('fail')},reg,root,Events(p/'events','test'),['qwen3.5:4b'],budget=1,opener=Backend())
-            self.assertEqual(res['status'],'advisory')
-            self.assertEqual(res['strategy'],'qwen3.5:4b')
+@pytest.fixture
+def scenario(tmp_path):
+    root = tmp_path / 'workspace'
+    repo = root / 'org' / 'repo'
+    repo.mkdir(parents=True)
+    source = repo / 'a.py'
+    source.write_text('x=1')
+    body = {'inventory': inventory(root)}
+    registry = tmp_path / 'registry.json'
+    registry.write_text(json.dumps(body | {'revision': digest(body)}))
+    events = Events(tmp_path / 'events', 'test')
+    requests = []
+
+    def run(choice='qwen3.5:4b', *, reply=None, drift=False, budget=1,
+            after='fail', strategies=('qwen3.5:4b',), **kwargs):
+        def snap(status):
+            return {'image': 'python', 'probes': {'syntax': {'status': 'pass'},
+                    'unit': {'status': status, 'log': 'private test output'}}}
+
+        class Backend:
+            def open(self, req, timeout):
+                requests.append((req.full_url, json.loads(req.data), timeout))
+                if drift:
+                    source.write_text('x=2')
+                if reply is not None:
+                    return io.BytesIO(reply)
+                answer = {'type': 'choice', 'choice': choice}
+                return io.BytesIO(json.dumps({'model': 'd1:2b', 'answers': {'strategy': answer}}).encode())
+
+        result = select({'before': snap('pass'), 'after': snap(after)}, registry, root,
+                        events, strategies, budget=budget, opener=Backend(), **kwargs)
+        assert not result['execution_authorized']
+        return result
+
+    return run, requests
+
+
+def test_native_decision(scenario):
+    run, calls = scenario
+    result = run(model='d1:2b')
+    assert result['status'] == 'advisory'
+    assert result['strategy'] == 'qwen3.5:4b'
+    assert result['decision_event_id'] is None
+    (url, body, timeout), = calls
+    assert url == 'http://127.0.0.1:11434/v1/systemone' and timeout == 90
+    assert body['model'] == 'd1:2b' and body['offline'] is True
+    assert 'context' not in body and 'private test output' not in body['state']
+    state = json.loads(body['state'])
+    assert state['regression_detected'] and state['evidence_complete']
+    assert state['evidence'][1] == dict(sensor='unit', classification='regression', before='pass', after='fail')
+    question = body['questions']['strategy']
+    assert question['type'] == 'choice'
+    assert set(question['criteria']) == {'qwen3.5:4b', 'STOP'}
+
+
+def test_default_and_abstention(scenario):
+    run, calls = scenario
+    assert run('deterministic', strategies=['deterministic'])['strategy'] == 'deterministic'
+    assert run('STOP')['reason'] == 'MODEL_ABSTAINED'
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize('kwargs', [
+    {'after': 'pass'}, {'after': 'unavailable'}, {'budget': 0}, {'budget': True},
+    {'model': 'qwen3.5:4b'}, {'port': 0}, {'port': True}, {'strategies': ['unknown']},
+    {'strategies': ['deterministic', 'deterministic']},
+])
+def test_preconditions_do_not_call_backend(scenario, kwargs):
+    run, calls = scenario
+    assert run(**kwargs)['status'] == 'blocked'
+    assert not calls
+
+
+@pytest.mark.parametrize('kwargs', [
+    {'choice': 'qwen3:8b'}, {'drift': True}, {'reply': b'{'}, {'reply': b' ' * 65537},
+    {'reply': b'{"model":"d1:3b","answers":{"strategy":{"type":"choice","choice":"qwen3.5:4b"}}}'},
+    {'reply': b'{"model":"d1:2b","answers":{"strategy":{"choice":"qwen3.5:4b"}}}'},
+    {'reply': b'{"model":"d1:2b","answers":{"strategy":{"type":"choice","choice":[]}}}'},
+])
+def test_invalid_or_stale_response_no_retry(scenario, kwargs):
+    run, calls = scenario
+    assert run(**kwargs)['status'] == 'blocked'
+    assert len(calls) == 1

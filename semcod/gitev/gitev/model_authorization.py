@@ -1,12 +1,10 @@
 """Fixed inference profile bound by the signed plan's local policy digest."""
-PROFILE = dict(endpoint='http://127.0.0.1:11434', decision='d1:3b',
-               generators=['qwen3:4b','qwen3:8b'], decision_tokens=128,
-               generation_tokens=2048, decision_timeout=90,
+from .decision import MODEL, ORIGIN
+
+PROFILE = dict(endpoint=ORIGIN, decision=MODEL, generators=['qwen3:4b', 'qwen3:8b'],
+               decision_tokens=128, generation_tokens=2048, decision_timeout=90,
                generation_timeout=120, attempts=1)
-QWEN35_PROFILE = dict(endpoint='http://127.0.0.1:11434', decision='d1:3b',
-                      generators=['qwen3.5:4b'], decision_tokens=128,
-                      generation_tokens=2048, decision_timeout=90,
-                      generation_timeout=120, attempts=1)
+QWEN35_PROFILE = dict(PROFILE, generators=['qwen3.5:4b'])
 DEFAULT_PROFILE = QWEN35_PROFILE
 SUPPORTED_PROFILES = (QWEN35_PROFILE, PROFILE)
 

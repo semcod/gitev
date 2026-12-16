@@ -1,0 +1,38 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-043",
+  "summary": "Use D1 2B System One for local GitEv repair and qualify Qwen 3.5 4B",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-043/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "scripts/ollama_qualify.py",
+    "scripts/test_ollama_qualify.py",
+    "semcod/gitev/gitev/advisor.py",
+    "semcod/gitev/gitev/model_authorization.py",
+    "semcod/gitev/gitev/model_repair.py",
+    "semcod/gitev/gitev/ollama_runtime.py",
+    "semcod/gitev/gitev/performance.py",
+    "semcod/gitev/gitev/recipe_execute.py",
+    "semcod/gitev/gitev/refactor_cli.py",
+    "semcod/gitev/gitev/stream.py",
+    "semcod/gitev/tests/test_explicit_model_repair.py",
+    "semcod/gitev/tests/test_model_authorization.py",
+    "semcod/gitev/tests/test_ollama_runtime.py",
+    "semcod/gitev/tests/test_performance.py",
+    "semcod/gitev/tests/test_stream.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
