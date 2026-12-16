@@ -285,3 +285,16 @@ Na `diagit` `parse_process_uri` skrócił się z 82 do 23 wierszy przez pięciu
 pomocników, po jednym na rodzinę adresów. Na `planfile` `_update_local_ticket`
 skrócił się z 96 do 27 wierszy przez czterech pomocników. Wyniki testów zawiera
 [raport](slm-extract-blocks.report.json).
+
+### Typy w pomocnikach
+
+Argument, który jest parametrem funkcji, dostaje adnotację tego parametru.
+`*args` i `**kwargs` dostają typy kontenerów. Pomocnik bez wyniku i bez `return`
+dostaje `-> None`. Pozostałe argumenty i wynik pole `untyped` w paragonie
+wymienia z nazwy, bo zmiennych lokalnych nie da się otypować bez analizy typów.
+
+Przy dostarczaniu do `diagit` (PR semcod/diagit#120) ścisły `mypy` odrzucił
+pomocniki bez typów. Typy uzupełnił człowiek. Wzór `found, value` zamienił
+na `Process | None`, bo każde `return` w tych blokach tworzy komunikat.
+W bibliotekach z `mypy --strict` traktuj wynik `extract` jako szkic analizy
+wejść i wyjść, a nie gotową zmianę.

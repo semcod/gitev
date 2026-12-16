@@ -167,6 +167,18 @@ def _analyse(tree, lines, lo, hi, name):
     args = fn.args
     params = [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs]
     params += [a.arg for a in (args.vararg, args.kwarg) if a]
+    source = "\n".join(lines)
+
+    def annotation(node, wrap="{}"):
+        text = ast.get_source_segment(source, node) or ast.unparse(node)
+        return wrap.format(text)
+    # A parameter's declared type is the argument's type; *args and **kwargs are containers.
+    types = {a.arg: annotation(a.annotation)
+             for a in args.posonlyargs + args.args + args.kwonlyargs if a.annotation}
+    if args.vararg and args.vararg.annotation:
+        types[args.vararg.arg] = annotation(args.vararg.annotation, "tuple[{}, ...]")
+    if args.kwarg and args.kwarg.annotation:
+        types[args.kwarg.arg] = annotation(args.kwarg.annotation, "dict[str, {}]")
     local = set(params).union(*(_bound_names(s) for s in fn.body))
     definite = set(params).union(*(_definite(s) for s in before))
     stores = set().union(*(_bound_names(s) for s in block))
@@ -198,7 +210,7 @@ def _analyse(tree, lines, lo, hi, name):
         raise ValueError(f"{name} is already used in the module")
     outer = next(node for node in tree.body if first_line(node) <= fn.lineno <= node.end_lineno)
     flags = _returns(block)
-    return {"qual": qual, "fn": fn, "block": block, "inputs": needed, "outputs": outputs,
+    return {"qual": qual, "fn": fn, "block": block, "inputs": needed, "outputs": outputs, "types": types,
             "returns": bool(flags), "flags": flags, "outer": outer, "taken": taken}
 
 
@@ -249,7 +261,10 @@ def _render(text, lines, info, name, width=99):
         out_lines.append(f"    return False, ({result})" if outputs else "    return False, None")
     elif outputs:
         out_lines.append(f"    return {result}")
-    definition = "\n".join(_wrap(f"def {name}", info["inputs"], ":", "", width) + out_lines) + "\n"
+    typed = [f"{var}: {info['types'][var]}" if var in info["types"] else var for var in info["inputs"]]
+    # Without returns or outputs the helper provably returns None; other results need a human.
+    result = " -> None:" if not info["returns"] and not outputs else ":"
+    definition = "\n".join(_wrap(f"def {name}", typed, result, "", width) + out_lines) + "\n"
     if info["returns"]:
         found = _unique("found", info["taken"])
         value = _unique("value", info["taken"])
@@ -310,6 +325,8 @@ def extract(root, out, targets, width=99):
                           definition.split("\n") + [""]))
             helpers.append({"path": path, "name": name, "function": info["qual"], "lines": [lo, hi],
                             "inputs": info["inputs"], "outputs": info["outputs"], "returns": info["returns"],
+                            "untyped": [v for v in info["inputs"] if v not in info["types"]]
+                            + (["return"] if info["returns"] or info["outputs"] else []),
                             "_info": info})
         # Apply bottom-up; inserts before a definition come after edits inside it at equal lines.
         # Later helpers inserted at the same line go first, so helpers keep block order.

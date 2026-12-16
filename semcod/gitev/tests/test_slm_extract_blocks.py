@@ -224,3 +224,18 @@ def test_long_signatures_and_calls_are_wrapped(tmp_path):
     namespace = {}
     exec(candidate, namespace)
     assert namespace["f"](1, 2, 3, 4, 5) == 15 and namespace["f"](0, 1, 1, 1, 1) == 0
+
+
+def test_parameter_annotations_are_carried_and_untyped_names_reported(tmp_path):
+    source = '''
+    def f(count: int, *names: str, flag=False, **extra: float) -> int:
+        total = count
+        print(names, extra, flag)
+        return total
+    '''
+    receipt, candidate, ns = run(tmp_path, source, [(2, 2, "_start"), (3, 3, "_show")])
+    first, second = receipt["helpers"]
+    assert "def _start(count: int):" in candidate and first["untyped"] == ["return"]
+    assert "def _show(extra: dict[str, float], flag, names: tuple[str, ...]) -> None:" in candidate
+    assert second["untyped"] == ["flag"]
+    assert ns["f"](3, "a", x=1.0) == 3
