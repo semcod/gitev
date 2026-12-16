@@ -22,6 +22,7 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 - [`analysis/native-runtime-qualification.md`](analysis/native-runtime-qualification.md) — three Docker regression repairs with `d1:2b` and `qwen3.5:4b` on `73b808b`, with test results, model digests and resource usage
 - [`analysis/semcod-pilot-campaign.md`](analysis/semcod-pilot-campaign.md) — fleet duplication benchmark (`102` repos) and live Docker/Ollama pilot refactoring campaign (`code2flow->code2graph`, `usbc->fixop`, `content->portalmenu`, `retire->content`, plus `d1:3b` + `qwen2.5-coder:3b` pilots `bottlenecks->pentests` and `monag->portalhub`, `v2`) on `main` (`b04bd5a`)
 - [GitEv SLM repair pilot](analysis/slm-repair-pilot.md) — CLI restoration, interrupted writes, paired hint trials and diagnostic retries.
+- [GitEv SLM guidance](analysis/slm-guidance.md) — paired URL and iterator trials, [policy evidence](assets/slm-guidance/attempts.json) and [report manifest](analysis/slm-guidance.report.json).
 
 ## Architecture Decisions
 

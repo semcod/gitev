@@ -1,0 +1,128 @@
+{
+  "id": "slm-guidance",
+  "title": "Kiedy wskazówka GitEv pomaga małemu modelowi poprawić funkcję?",
+  "owner": "semcod/gitev",
+  "version": 1,
+  "status": "draft",
+  "kind": "analysis",
+  "created": "2026-12-16",
+  "updated": "2026-12-16",
+  "review_after": "2027-03-16",
+  "schema": "wellmanifest.report/manifest/v1",
+  "authority": "none",
+  "document": {
+    "path": "docs/analysis/slm-guidance.md",
+    "index_path": "docs/README.md",
+    "sha256": "9be9c6f5be15fbdfa784dda61116aa0e60625ca9be2807b7fcf8b79cf493ee01"
+  },
+  "scope": {
+    "repositories": [
+      "semcod/gitev"
+    ],
+    "subjects": [
+      {
+        "id": "gitev",
+        "repository": "semcod/gitev",
+        "revision": "083c2bb29bac6758e03034c58804874f4b2e2545"
+      }
+    ],
+    "exclusions": [
+      "Trzy dodatkowe odpowiedzi diagnostyczne pozostają poza mianownikiem."
+    ]
+  },
+  "coverage": {
+    "state": "complete",
+    "unit": "pierwsza odpowiedź w parze",
+    "expected": 20,
+    "observed": 20
+  },
+  "findings": [
+    {
+      "id": "url",
+      "kind": "fact",
+      "text": "Pierwsza zmiana poprawiła wynik URL z 0/3 do 3/3. Wynik iteratorów pozostał na poziomie 2/3.",
+      "evidence_ids": [
+        "runs",
+        "guidance",
+        "tests"
+      ]
+    },
+    {
+      "id": "import",
+      "kind": "fact",
+      "text": "Po dodaniu wskazówki o imporcie wynik dodatkowej serii wzrósł z 2/4 do 4/4.",
+      "evidence_ids": [
+        "runs",
+        "events"
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "fact",
+      "text": "Cztery z dwudziestu pierwszych odpowiedzi spełniły warunki przeglądu.",
+      "evidence_ids": [
+        "runs",
+        "attempts"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "runs",
+      "kind": "source",
+      "subject_id": "gitev",
+      "reference": "repo://semcod/gitev@083c2bb29bac6758e03034c58804874f4b2e2545/semcod/gitev/docs/slm-transfer.report.json",
+      "sha256": "a1541d7fa54d026ddbdf18ead06993ae20cb85528501eee325888c28e0d50def"
+    },
+    {
+      "id": "guidance",
+      "kind": "source",
+      "subject_id": "gitev",
+      "reference": "repo://semcod/gitev@083c2bb29bac6758e03034c58804874f4b2e2545/semcod/gitev/gitev/slm/guidance.py",
+      "sha256": "4f58ecb52825a5b27cec924b71e546d2a18c8159d0de20bc339a126907795c38"
+    },
+    {
+      "id": "tests",
+      "kind": "source",
+      "subject_id": "gitev",
+      "reference": "repo://semcod/gitev@083c2bb29bac6758e03034c58804874f4b2e2545/semcod/gitev/tests/test_slm_hints.py",
+      "sha256": "4f9d98e9939649c842485b0f0270ea5fddd432794d9d5acf8a6060c4804c4715"
+    },
+    {
+      "id": "attempts",
+      "kind": "observation",
+      "subject_id": "gitev",
+      "reference": "artifact:sha256:937fe515efff72b95a95225c5c88d65d48fbcc42366bf094d1361bae5008522f",
+      "sha256": "937fe515efff72b95a95225c5c88d65d48fbcc42366bf094d1361bae5008522f"
+    },
+    {
+      "id": "events",
+      "kind": "observation",
+      "subject_id": "gitev",
+      "reference": "artifact:sha256:94187cf1301bcb1a9723465a73e6915810f0567e74b44799646449c4236dcec1",
+      "sha256": "94187cf1301bcb1a9723465a73e6915810f0567e74b44799646449c4236dcec1"
+    }
+  ],
+  "checks": [],
+  "assessment": "not_assessed",
+  "limitations": [
+    "Jeden model i jedno ziarno. Druga seria bada kolejne zadania z tej samej rodziny."
+  ],
+  "next_actions": [
+    {
+      "description": "Oddzielić dobór wzorca od wskazówki o sygnaturze.",
+      "owner": "semcod/gitev",
+      "resume_when": "Dostępny niezależny zestaw z innego projektu."
+    }
+  ],
+  "redaction": {
+    "state": "not_checked",
+    "evidence_ids": []
+  },
+  "publication": {
+    "state": "local",
+    "revision": null,
+    "pull_request": null,
+    "evidence_ids": []
+  }
+}
