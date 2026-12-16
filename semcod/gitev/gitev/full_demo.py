@@ -26,7 +26,7 @@ def run(out):
         roots=[session/phase/k for k in projects]; env={**os.environ,'PYTHONPATH':os.pathsep.join(map(str,roots))}
         r=subprocess.run([sys.executable,'-B','-c',"from client import run; assert [run(x) for x in (' ABC ',' X ','')] == ['abc','x','']"],cwd=out,env=env,capture_output=True,text=True,timeout=10)
         return r.returncode==0, (r.stderr.strip().splitlines() or ['3 assertions passed'])[-1]
-    capture('Configure source / target / consumer','d1:3b | qwen3:4b | qwen3:8b | MOCK models')
+    capture('Configure source / target / consumer','d1:2b | qwen3:4b | qwen3:8b | MOCK models')
     capture('Inspect disk','Actual multi_repo.prepare and AST snapshots')
     ok,msg=probe('baseline'); assert ok; capture('Baseline PASS',msg)
     capture('D1 selects extraction (MOCK)','Move parse; preserve signature and behavior')

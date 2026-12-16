@@ -1,0 +1,35 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-042",
+  "summary": "Route GitEV architecture choices and strategy benchmarks through OQLLM D1 2B",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-042/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/examples/model-jobs.json",
+    "semcod/gitev/examples/performance-demo.json",
+    "semcod/gitev/gitev/__init__.py",
+    "semcod/gitev/gitev/architecture_decision.py",
+    "semcod/gitev/gitev/decision.py",
+    "semcod/gitev/gitev/full_demo.py",
+    "semcod/gitev/gitev/parallel_strategy.py",
+    "semcod/gitev/gitev/strategy_benchmark.py",
+    "semcod/gitev/tests/test_architecture_decision.py",
+    "semcod/gitev/tests/test_decision.py",
+    "semcod/gitev/tests/test_gpu_scheduler.py",
+    "semcod/gitev/tests/test_strategy_benchmark.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from .worktrees import prepare, inspect
 from .strategy_benchmark import chat
+from .decision import MODEL
 from .typed_patch import validate, digest
 from .repair_loop import rewrite
 
@@ -39,7 +40,7 @@ def run(projects, out, project, file, old, new, expected, workers=4, model_worke
         try:
             choice = 'deterministic' if strategy == 'deterministic' else 'generate'
             if strategy.startswith('d1_') and backend:
-                response = json.loads(ask('d1:3b', {'code':source.decode(), 'old_module':old,'new_module':new}, {'type':'object','required':['strategy'],'additionalProperties':False,'properties':{'strategy':{'enum':['deterministic','generate','STOP']}}}))
+                response = json.loads(ask(MODEL, {'code':source.decode(), 'old_module':old,'new_module':new}, {'type':'object','required':['strategy'],'additionalProperties':False,'properties':{'strategy':{'enum':['deterministic','generate','STOP']}}}))
                 if set(response) != {'strategy'} or response['strategy'] not in ('deterministic','generate','STOP'): raise ValueError('invalid decision')
                 choice = response['strategy']
             output = None

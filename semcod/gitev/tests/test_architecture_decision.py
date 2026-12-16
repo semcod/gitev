@@ -17,3 +17,25 @@ def test_scope():
 def test_conflict():
     r=json.loads(REPORT.read_text()); r['variants'][2]['candidates'][0]['internal_edges']=99
     with pytest.raises(ValueError): project(r,'a'*64,['scope://github.com/semcod/a'])
+
+
+def test_architecture_selection_over_oqllm(tmp_path, monkeypatch):
+    from io import BytesIO
+    from gitev.architecture_decision import decide
+    from uriops import epoch
+    registry = tmp_path / 'registry.json'
+    registry.write_text(json.dumps({'revision': 'a'*64}))
+    calls = []
+    monkeypatch.setattr(epoch, 'validate_epoch', lambda *_: calls.append('verify'))
+
+    class Native:
+        def open(self, req, timeout):
+            assert req.full_url == 'http://127.0.0.1:11434/v1/systemone'
+            payload = json.loads(req.data)
+            assert payload['model'] == 'd1:2b' and payload['state']
+            assert set(payload['questions']['choice']['criteria']) == {'0', 'MORE_EVIDENCE', 'STOP'}
+            return BytesIO(b'{"model":"d1:2b","answers":{"choice":{"type":"choice","choice":"0"}}}')
+
+    result = decide(REPORT, registry, tmp_path, ['scope://github.com/semcod/a'], budget=1, opener=Native())
+    assert result['status'] == 'advisory' and not result['execution_authorized']
+    assert calls == ['verify', 'verify']
