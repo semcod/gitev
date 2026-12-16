@@ -39,6 +39,36 @@ def _json(opener, url, payload=None, timeout=30):
         return json.load(response)
 
 
+MAX_ANSWER = 256 * 1024
+
+
+def _chat(opener, url, payload, timeout):
+    """Stream NDJSON chunks. The timeout bounds each read, so a gateway that limits whole
+    responses cannot cut a slow but progressing answer. Returns the final chunk with the
+    assembled message text."""
+    request = urllib.request.Request(url, data=json.dumps({**payload, "stream": True}).encode(),
+                                     headers={"Content-Type": "application/json"})
+    parts, size, final = [], 0, None
+    with opener.open(request, timeout=timeout) as response:
+        for line in response:
+            if not line.strip():
+                continue
+            chunk = json.loads(line)
+            if "error" in chunk:
+                raise ValueError(f"model endpoint error: {chunk['error']}")
+            text = chunk.get("message", {}).get("content", "")
+            size += len(text.encode())
+            if size > MAX_ANSWER:
+                raise ValueError("answer exceeds the size limit")
+            parts.append(text)
+            if chunk.get("done"):
+                final = chunk
+                break
+    if final is None:
+        raise ValueError("stream ended before the final chunk")
+    return {**final, "message": {"role": "assistant", "content": "".join(parts)}}
+
+
 def _digest(opener, base, model):
     for entry in _json(opener, base + "/api/tags", timeout=10).get("models", []):
         if model in (entry.get("name"), entry.get("model")):
@@ -77,9 +107,15 @@ def run(root, bundle, pin, replies, *, model=DEFAULT_MODEL, url=DEFAULT_URL, num
             records.append({**record, "status": "kept"})
             continue
         _, messages = verified_request(root, bundle, pin, job["urn"])
-        payload = {"model": model, "messages": messages, "stream": False, "think": False, "options": options}
+        payload = {"model": model, "messages": messages, "stream": True, "think": False, "options": options}
         started = time.monotonic()
-        answer = _json(opener, base + "/api/chat", payload, timeout)
+        try:
+            answer = _chat(opener, base + "/api/chat", payload, timeout)
+        except (OSError, ValueError) as err:
+            # One failed request must not discard the receipt for the others.
+            records.append({**record, "status": "error", "error": f"{type(err).__name__}: {err}"[:300],
+                            "ms": round((time.monotonic() - started) * 1000)})
+            continue
         elapsed = round((time.monotonic() - started) * 1000)
         if answer.get("model") != model or answer.get("done") is not True:
             raise ValueError(f"{job['urn']}: unexpected response from the model endpoint")
