@@ -9,7 +9,7 @@ class Backend:
     def __init__(self,frames): self.frames=frames
     def open(self,req,timeout):
         self.request=json.loads(req.data)
-        return io.BytesIO(b''.join(json.dumps(x).encode()+b'\n' for x in self.frames))
+        return io.BytesIO(b''.join(json.dumps({'model': self.request['model'], **x}).encode()+b'\n' for x in self.frames))
 class StreamTests(unittest.TestCase):
     def test_private_default(self):
         e=Events(); b=Backend([{'message':{'content':'secret'},'done':False},{'done':True,'eval_count':3}])
@@ -40,3 +40,8 @@ class StreamTests(unittest.TestCase):
         self.assertIs(b.request['think'],False)
         self.assertEqual(b.request['keep_alive'],'30m')
         self.assertEqual(b.request['options']['num_ctx'],8192)
+
+    def test_substituted_model(self):
+        for model in ('qwen3:4b', 'unrelated', None):
+            with self.assertRaises(ValueError):
+                generate('x', Events(), opener=Backend([{'model': model, 'done': True}]))

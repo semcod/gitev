@@ -2,6 +2,7 @@
 import json
 import math
 from .experience import rank
+from .decision import MODEL
 
 STRATEGIES = ('deterministic', 'compatibility_shim', 'qwen3.5:4b', 'qwen3:4b', 'qwen3:8b')
 ABSTAIN = ('NO_MATCH', 'CLARIFY', 'PLAN_REQUIRED')
@@ -37,7 +38,7 @@ def advise(records, problem, environment, advisor, context, *, strategies=STRATE
 
 def native_advisor(store, registry):
     from urtlog.decision import UrtDecisionAdvisor
-    return UrtDecisionAdvisor(store, registry, model='d1:3b', transport='oqllm', base_url='http://127.0.0.1:11437')
+    return UrtDecisionAdvisor(store, registry, model=MODEL, transport='oqllm', base_url='http://127.0.0.1:11437')
 
 def repair_order(proposal):
     """Return advisory escalation order, never run a model or apply a patch."""

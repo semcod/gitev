@@ -3,6 +3,12 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from .decision import MODEL
+from .stream import MODELS
+
+# Older event logs may still contain measurements from D1 3B.
+_MEASURED_MODELS = (MODEL, 'd1:3b', *MODELS)
+
 
 class Metrics:
     def __init__(self):
@@ -15,7 +21,7 @@ class Metrics:
             self.counts[kind] += 1
         if kind not in ('MODEL_CALL_STARTED','MODEL_CALL_FINISHED'): return
         cid, model = e.get('call_id'), e.get('model')
-        if not isinstance(cid,str) or not cid or model not in ('d1:3b','qwen3.5:4b','qwen3:4b','qwen3:8b'): return
+        if not isinstance(cid,str) or not cid or model not in _MEASURED_MODELS: return
         if cid not in self.calls:
             if len(self.calls)>=10000:
                 self.overflow=True; return
@@ -31,7 +37,7 @@ class Metrics:
         call['provenance']=e.get('provenance','unknown')
     def report(self):
         groups={}
-        for model in ('d1:3b','qwen3.5:4b','qwen3:4b','qwen3:8b'):
+        for model in _MEASURED_MODELS:
             rows=[c for c in self.calls.values() if c['model']==model and c['provenance']=='local_http']
             finished=[c for c in rows if c.get('finished')]
             groups[model]={'started':sum(bool(c.get('started')) for c in rows),'finished':len(finished)}
