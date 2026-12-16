@@ -1,13 +1,13 @@
 {"panel": "architecture", "trace_id": "refactor-001", "message": "semcod/consumer: 1 files copied", "timestamp": 1797267546.431073, "kind": "SNAPSHOT_CREATED"}
 {"panel": "architecture", "trace_id": "refactor-001", "message": "semcod/parser: 1 files copied", "timestamp": 1797267546.4316874, "kind": "SNAPSHOT_CREATED"}
 {"panel": "architecture", "trace_id": "refactor-001", "message": "semcod/project-a: 1 files copied", "timestamp": 1797267546.432125, "kind": "SNAPSHOT_CREATED"}
-{"panel": "logs", "trace_id": "refactor-001", "message": "Configure source / target / consumer | d1:3b | qwen3:4b | qwen3:8b | MOCK models", "timestamp": 1797267546.433511}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Configure source / target / consumer | d1:2b | qwen3.5:4b | MOCK models", "timestamp": 1797267546.433511}
 {"panel": "logs", "trace_id": "refactor-001", "message": "Inspect disk | Actual multi_repo.prepare and AST snapshots", "timestamp": 1797267546.434113}
 {"panel": "logs", "trace_id": "refactor-001", "message": "Baseline PASS | 3 assertions passed", "timestamp": 1797267547.266323}
 {"panel": "logs", "trace_id": "refactor-001", "message": "D1 selects extraction (MOCK) | Move parse; preserve signature and behavior", "timestamp": 1797267547.2669957}
 {"panel": "logs", "trace_id": "refactor-001", "message": "Move parse() on disk | Actual writes; observed match only", "timestamp": 1797267547.2686546}
-{"panel": "logs", "trace_id": "refactor-001", "message": "Regression FAIL | ImportError: cannot import name 'parse' from 'core' (/mnt/data/gitev-demo-v028/session/candidate/semcod/project-a/core.py)", "timestamp": 1797267548.0357232}
-{"panel": "logs", "trace_id": "refactor-001", "message": "Qwen3:4b proposal (MOCK) | Typed patch validated for syntax", "timestamp": 1797267548.0365007}
+{"panel": "logs", "trace_id": "refactor-001", "message": "Regression FAIL | ImportError: cannot import name 'parse' from 'core' (session/candidate/semcod/project-a/core.py)", "timestamp": 1797267548.0357232}
+{"panel": "logs", "trace_id": "refactor-001", "message": "qwen3.5:4b proposal (MOCK) | Typed patch validated for syntax", "timestamp": 1797267548.0365007}
 {"panel": "architecture", "trace_id": "refactor-001", "message": "REPAIR_DIFF_FORWARD consumer/client.py", "timestamp": 1797267548.0367603, "kind": "REPAIR_DIFF_FORWARD"}
 {"panel": "architecture", "trace_id": "refactor-001", "message": "--- consumer/client.py before", "timestamp": 1797267548.0367842, "kind": "REPAIR_DIFF_LINE"}
 {"panel": "architecture", "trace_id": "refactor-001", "message": "+++ consumer/client.py after", "timestamp": 1797267548.0367937, "kind": "REPAIR_DIFF_LINE"}

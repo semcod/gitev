@@ -1,7 +1,7 @@
 [
   {
     "title": "Configure source / target / consumer",
-    "detail": "d1:3b | qwen3:4b | qwen3:8b | MOCK models",
+    "detail": "d1:2b | qwen3.5:4b | MOCK models",
     "tree": [
       [
         "semcod/consumer",
@@ -194,7 +194,7 @@
   },
   {
     "title": "Regression FAIL",
-    "detail": "ImportError: cannot import name 'parse' from 'core' (/mnt/data/gitev-demo-v028/session/candidate/semcod/project-a/core.py)",
+    "detail": "ImportError: cannot import name 'parse' from 'core' (session/candidate/semcod/project-a/core.py)",
     "tree": [
       [
         "semcod/consumer",
@@ -225,7 +225,7 @@
     "moves": []
   },
   {
-    "title": "Qwen3:4b proposal (MOCK)",
+    "title": "qwen3.5:4b proposal (MOCK)",
     "detail": "Typed patch validated for syntax",
     "tree": [
       [
