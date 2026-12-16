@@ -159,5 +159,14 @@ def commands(jobs):
     for kind in ("unit", "e2e"):
         nodes = sorted({n for job in jobs for n in job["tests"][kind]})
         checks[kind] = ["python", "-m", "pytest", "-q", "--", *nodes] if nodes else None
-    return {"focused_argv": checks, "missing": [k for k, v in checks.items() if not v],
-            "full_suite_required": True, "publication_authorized": False}
+    result = {"focused_argv": checks, "missing": [k for k, v in checks.items() if not v],
+              "full_suite_required": True, "publication_authorized": False}
+    optional = sorted({m for job in jobs for m in job.get("optional", ())})
+    nodes = sorted({n for job in jobs for kind in ("unit", "e2e") for n in job["tests"][kind]})
+    if optional:
+        # One run per optional package, blocked as if absent: fallbacks need their own evidence.
+        result["dependency_matrix"] = [
+            {"blocked": [module], "env": {"GITEV_BLOCK_MODULES": module},
+             "argv": ["python", "-m", "pytest", "-q", "-p", "gitev.slm.block", "--", *nodes] if nodes else None}
+            for module in optional]
+    return result

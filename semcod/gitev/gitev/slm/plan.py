@@ -59,13 +59,16 @@ def encoded(value):
 
 def plan(root, out, targets, *, tests=(), support=(), coverage=None,
          byte_limit=4096, line_limit=60, examples=False, retry=None,
-         references=(), records=(), environment=None):
+         references=(), records=(), environment=None, optional=()):
     """targets is a list of (file, goal) or (file#Lstart-Lend, goal) pairs."""
     if not 1 <= byte_limit <= 8192 or not 1 <= line_limit <= 200:
         raise ValueError("invalid prompt budget")
     if retry and (len(retry) != 2 or retry[1] not in FEEDBACK):
         raise ValueError("invalid retry reason")
     tests, support = set(tests), set(support)
+    optional = sorted(set(optional))
+    if any(not name.isidentifier() for name in optional):
+        raise ValueError("optional dependencies are top-level package names")
     groups = defaultdict(list)
     for target, goal in targets:
         path, first, last, expected = target_parts(target)
@@ -95,6 +98,8 @@ def plan(root, out, targets, *, tests=(), support=(), coverage=None,
                 raise ValueError("overlapping edits")
             previous = job["last"]
             job["tests"] = focus(job, index, coverage or {}, source[path])
+            if optional:
+                job["optional"] = optional
             jobs.append(job)
             prompts[job["id"]] = messages
     if retry and not any(job["urn"] == retry[0] for job in jobs):
