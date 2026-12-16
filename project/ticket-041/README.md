@@ -3,7 +3,7 @@
 - **ID**: ticket-041
 - **Owner**: unresolved:human
 - **Status**: IN_PROGRESS
-- **Workflow state**: VALIDATION
+- **Workflow state**: PUBLICATION
 - **Created**: 2026-12-16
 
 ## Goal and scope
@@ -14,6 +14,9 @@ Record evidence in the [native runtime report](../../docs/analysis/native-runtim
 and update the documentation index. Application changes and publication are outside this run.
 
 The user approved a local report update covering the repair in ticket 043.
+PLF-001 extends this report to Docker regression tests, local model digests,
+optional integrations and resource measurements. The user authorized local
+commits, push, a pull request and independent validation for merge.
 
 ## Acceptance criteria
 
@@ -21,6 +24,7 @@ The user approved a local report update covering the repair in ticket 043.
 - [x] AC-02 Compare the stock repair path with direct model calls and verify synthetic patches without executing them.
 - [x] AC-03 Record the test counts, model results, integration gaps and limits in the indexed report.
 - [x] AC-04 Record the live results and limits for the native selector in ticket 043.
+- [x] AC-05 Verify the Docker results, test dependencies and model evidence before publication.
 
 ## Tracking boundary
 
