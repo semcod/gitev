@@ -34,6 +34,8 @@ def main(argv=None):
     create.add_argument("--coverage", type=Path, help="coverage.py contexts or testless JSON")
     create.add_argument("--examples", action="store_true", help="include literal cases from trusted tests")
     create.add_argument("--retry", nargs=2, metavar=("URN", "scope|syntax|test"))
+    create.add_argument("--optional", action="append", default=[], metavar="PACKAGE",
+                        help="optional dependency; checks get an extra run with it blocked")
     create.add_argument("--bytes", type=int, default=4096)
     create.add_argument("--lines", type=int, default=60)
     assemble.add_argument("--bundle", type=Path, required=True)
@@ -46,7 +48,8 @@ def main(argv=None):
             coverage = json.loads(args.coverage.read_bytes()) if args.coverage else None
             result = plan(args.root, args.out, args.target, tests=args.test, support=args.support,
                           coverage=coverage, byte_limit=args.bytes, line_limit=args.lines,
-                          examples=args.examples, retry=args.retry, references=args.reference)
+                          examples=args.examples, retry=args.retry, references=args.reference,
+                          optional=args.optional)
         elif args.action == "run":
             result = run(args.root, args.bundle, args.pin, args.replies, model=args.model, url=args.url,
                          num_predict=args.num_predict, timeout=args.timeout, only=args.only)
