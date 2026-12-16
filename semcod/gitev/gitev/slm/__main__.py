@@ -18,6 +18,8 @@ def main(argv=None):
     ask.add_argument("--pin", required=True, help="pin returned by the trusted plan command")
     ask.add_argument("--replies", type=Path, required=True, help="directory for <job-id>.txt; existing replies are kept")
     ask.add_argument("--model", default=DEFAULT_MODEL)
+    ask.add_argument("--escalate", action="append", default=[], metavar="MODEL",
+                     help="stronger model for jobs whose reply fails the preview checks; repeatable")
     ask.add_argument("--url", default=DEFAULT_URL, help="Ollama base URL")
     ask.add_argument("--num-predict", type=int, default=1024)
     ask.add_argument("--timeout", type=int, default=300)
@@ -63,7 +65,8 @@ def main(argv=None):
             result = stage(args.root, args.bundle, args.pin, args.preview, args.out)
         elif args.action == "run":
             result = run(args.root, args.bundle, args.pin, args.replies, model=args.model, url=args.url,
-                         num_predict=args.num_predict, timeout=args.timeout, only=args.only)
+                         num_predict=args.num_predict, timeout=args.timeout, only=args.only,
+                         escalate=args.escalate)
         else:
             result = preview(args.root, args.bundle, args.pin, args.replies, args.out, only=args.only)
     except (OSError, ValueError, SyntaxError) as exc:
