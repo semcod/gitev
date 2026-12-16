@@ -155,13 +155,43 @@ def _steps(fn, imports):
     return tuple(steps), query_chain
 
 
-def _contrasts(tests):
-    """Recognize transformations that collapse distinct literal test outcomes."""
+def _string_cases(tests):
     values = {}
     for test in tests:
         args = test.left.args
         if len(args) == 1 and isinstance(args[0], ast.Constant) and isinstance(args[0].value, str):
             values[args[0].value] = ast.literal_eval(test.comparators[0])
+    return values
+
+
+def _ascii_digit_pair(values):
+    """Match a rejected Unicode decimal variant to an accepted ASCII spelling."""
+    for text, result in values.items():
+        if result is not None and result is not False:
+            continue
+        counterpart = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
+        if (counterpart != text and counterpart in values
+                and values[counterpart] is not None and values[counterpart] is not False):
+            return True
+    return False
+
+
+def _integer_extraction(values, goal):
+    """The example template returns the single decimal field or None."""
+    if not re.search(r"\bone or more ASCII digits\b", goal, re.IGNORECASE):
+        return False
+    if not re.search(r"\bint(?:eger)?\b", goal, re.IGNORECASE):
+        return False
+    for text, value in values.items():
+        if value is not None:
+            digits = re.findall("[0-9]+", text)
+            if type(value) is not int or len(digits) != 1 or int(digits[0]) != value:
+                return False
+    return True
+
+
+def _contrasts(values):
+    """Recognize transformations that collapse distinct literal test outcomes."""
     rules = ((str.strip, "Use the original string unchanged. Never call .strip() here."),
              (str.casefold, "Preserve case. Avoid .lower() and .casefold()."),
              (lambda s: unicodedata.normalize("NFKC", s), "Preserve Unicode distinctions."))
@@ -194,14 +224,26 @@ def _matches_url_query(tests, keep_blanks):
 def _adapt(steps, goal, tests, *, sort_requested, keep_blanks, url_query):
     """Use only the declared task and visible examples to narrow reference advice."""
     steps = list(steps)
-    rules = _contrasts(tests)
+    values = _string_cases(tests)
+    rules = _contrasts(values)
     outputs = [ast.literal_eval(t.comparators[0]) for t in tests]
-    if ("re.fullmatch with ASCII digits [0-9]" in steps
-            and "Preserve Unicode distinctions." in rules
-            and re.search(r"\bASCII digits\b", goal, re.IGNORECASE)):
-        rules.append("For ASCII-only matching pass flags=re.ASCII to re.fullmatch. Use [0-9] for digits.")
-        if any(type(out) is int for out in outputs):
-            rules.append("Capture the digits in parentheses before converting group(1) to an integer.")
+    ascii_digits = ("re.fullmatch with ASCII digits [0-9]" in steps
+                    and _ascii_digit_pair(values)
+                    and bool(re.search(r"(?<!non-)(?<!non )\bASCII digits\b", goal, re.IGNORECASE)))
+    if ascii_digits:
+        integer = any(type(out) is int for out in outputs)
+        if integer and _integer_extraction(values, goal):
+            steps[steps.index("re.fullmatch with ASCII digits [0-9]")] = "re.fullmatch"
+            rules.append("Adapt this example for a different format. "
+                         "m = re.fullmatch(r'X([0-9]+)Y', s, flags=re.ASCII) "
+                         "then return int(m.group(1)) if m else None. "
+                         "Replace X and Y with the required prefix and suffix, and s with the input. "
+                         "Keep the parentheses around [0-9]+.")
+        else:
+            rules.append("Use the literal [0-9] class for digits. Call re.fullmatch(pattern, text, flags=re.ASCII) "
+                         "with the actual input parameter. Keep the ASCII flag in the call.")
+            if integer:
+                rules.append("Capture the digits in parentheses before converting group(1) to an integer.")
     if ("itertools.islice" in steps and "yield" in steps and outputs
             and all(isinstance(out, list) for out in outputs)
             and any(out for out in outputs)
@@ -227,7 +269,7 @@ def _adapt(steps, goal, tests, *, sort_requested, keep_blanks, url_query):
                          + ") using the actual parameter name. It decodes plus signs as spaces.")
         elif keep_blanks:
             rules.append("Use urllib.parse.parse_qs with keep_blank_values=True for a dict of lists.")
-    return steps, rules
+    return steps, rules, ascii_digits
 
 
 class Guidance:
@@ -286,10 +328,13 @@ class Guidance:
         if len({ref.steps for ref in winners}) > 1:
             return None
         best = min(winners, key=lambda ref: ref.uri)
-        steps, constraints = _adapt(best.steps, goal, tests, sort_requested=sort_requested,
-                                    keep_blanks=keep_blanks, url_query=url_query)
+        steps, constraints, ascii_digits = _adapt(
+            best.steps, goal, tests, sort_requested=sort_requested,
+            keep_blanks=keep_blanks, url_query=url_query,
+        )
         modules = sorted({"urllib.parse" if step.startswith("urllib.parse.") else step.split(".")[0]
                           for step in steps if step.split(" ")[0] in _APIS})
         return {"uri": best.uri, "problem": problem, "steps": steps,
                 "modules": modules, "constraints": constraints,
+                **({"ascii_digits": True} if ascii_digits else {}),
                 "history_match": best.uri in history}

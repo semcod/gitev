@@ -1,11 +1,13 @@
 """Compose verified replacements in fresh directories. Never write into source files."""
 import ast
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
 from ..fingerprints import digest_bytes, digest_json_strict
 from .focus import commands
+from .guidance import _call, _imports
 from .plan import encoded, inputs, read, write
 from .slices import FUNCTIONS, first_line, functions
 
@@ -37,9 +39,59 @@ def _insert(tree, job, code):
         start = next(i for i, stmt in enumerate(fn.body) if first_line(stmt) == left)
         end = next(i for i, stmt in enumerate(fn.body) if stmt.end_lineno == right)
         fn.body[start:end + 1] = wrapper[0].body
+    return fn
 
 
-def replace(data, edits):
+def _calls(stmt):
+    pending = [stmt]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (*FUNCTIONS, ast.ClassDef, ast.Lambda)):
+            continue
+        if isinstance(node, ast.Call):
+            yield node
+        pending.extend(ast.iter_child_nodes(node))
+
+
+def _digit_warnings(fn, module_imports):
+    """Check simple local bindings only. Never compile a supplied pattern."""
+    imports = module_imports | _imports(fn.body)
+    literals = {}
+    no_groups = set()
+    warnings = set()
+    for stmt in fn.body:
+        target = None
+        if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
+                and isinstance(stmt.targets[0], ast.Name)):
+            target = stmt.targets[0].id
+            no_groups.discard(target)
+            literals.pop(target, None)
+            if isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                literals[target] = stmt.value.value
+        for call in _calls(stmt):
+            method = call.func
+            if (isinstance(method, ast.Attribute) and method.attr == "group"
+                    and isinstance(method.value, ast.Name) and method.value.id in no_groups
+                    and any(isinstance(arg, ast.Constant) and arg.value == 1 for arg in call.args)):
+                warnings.add("missing-capture-group")
+            if len(call.args) < 2 or _call(call, imports) not in {
+                "re.fullmatch", "re.fullmatch with ASCII digits [0-9]"
+            }:
+                continue
+            arg = call.args[0]
+            pattern = literals.get(arg.id) if isinstance(arg, ast.Name) else getattr(arg, "value", None)
+            if not isinstance(pattern, str):
+                continue
+            if target and stmt.value is call and "(" not in pattern:
+                no_groups.add(target)
+            # Leave explicit flags and inline flag groups to behavior tests.
+            if (len(call.args) == 2 and not call.keywords and not re.search(r"\(\?[aiLmsux-]", pattern)
+                    and re.search(r"(?<!\\)(?:\\\\)*\\d", pattern)):
+                warnings.add("unicode-digit-escape")
+    return sorted(warnings)
+
+
+def replace(data, edits, *, warnings=None):
     text = data.decode("utf-8")
     newline = "\r\n" if "\r\n" in text else "\n"
     if newline == "\r\n" and "\n" in text.replace("\r\n", ""):
@@ -52,7 +104,10 @@ def replace(data, edits):
         code = answer.replace("\r\n", "\n").rstrip("\n")
         if not code.strip() or "\r" in code:
             raise ValueError("invalid replacement")
-        _insert(tree, job, code)
+        fn = _insert(tree, job, code)
+        if warnings is not None and job.get("guidance", {}).get("ascii_digits"):
+            for code_id in _digit_warnings(fn, _imports(tree.body)):
+                warnings.append({"code": code_id, "urn": job["urn"]})
         lines[job["first"] - 1:job["last"]] = code.split("\n")
     result = newline.join(lines).encode()
     compile(result, "<preview>", "exec")
@@ -102,10 +157,13 @@ def preview(root, bundle, pin, replies, out, *, only=None):
         edits[job["path"]].append((job, reply))
         for kind in ("unit", "e2e"):
             paths.update(node.split("::")[0] for node in job["tests"][kind])
-    updates = {name: replace(source[name], changes) for name, changes in edits.items()}
+    warnings = []
+    updates = {name: replace(source[name], changes, warnings=warnings) for name, changes in edits.items()}
     checks = commands(jobs)
     result = {"pin": pin, "slices": [job["urn"] for job in jobs],
               "changed": [name for name in updates if updates[name] != source[name]], **checks}
+    if warnings:
+        result["warnings"] = warnings
     out = Path(out)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     for name in sorted(paths | updates.keys()):
