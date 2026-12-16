@@ -1,0 +1,308 @@
+{
+  "date": "2026-12-16",
+  "repository": "semcod/gitev",
+  "revision": "642c5c10220962fed3a03ce49ce60629fae09fe9",
+  "sample": {
+    "repository": "semcod/code2flow",
+    "revision": "0e50224d1af6839f96104df0fac95e878b24d5fb",
+    "path": "code2flow/validation.py",
+    "controlled_regression": true,
+    "original_sha256": "d64ce30270a9dc6ed91521eb714b1a011c2e50bf3e101d1456182f262db014c7",
+    "mutant_sha256": "e14a295d1603c343f87ae581accd0dda72d567beffd78ab7ea22ea7457ba9777",
+    "repaired_sha256": "d64ce30270a9dc6ed91521eb714b1a011c2e50bf3e101d1456182f262db014c7"
+  },
+  "docker_image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "tools": {
+    "cotutorial": "0.11.0",
+    "twinerd_cli": "0.2.0",
+    "twinerd_mcp": "0.1.0",
+    "twinerd_source": "fbf0eebe67cde739a0586114ec99942bcd1eb290"
+  },
+  "model_catalog": [
+    {
+      "name": "qwen3.5:4b",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"
+    },
+    {
+      "name": "d1:2b",
+      "digest": null
+    }
+  ],
+  "trials": [
+    {
+      "trial": 1,
+      "profile": "CLI / full module",
+      "outcome": "JSONDecodeError at character 0",
+      "cotutorial": {
+        "receipt_sha256": "ff860cead8b35369393bee178244d82c576701d6fb640c3bfbab78acf3bfb4ab",
+        "steps": {
+          "prepare": "passed",
+          "compare": "passed",
+          "repair": "failed",
+          "verify": "pending"
+        }
+      },
+      "calls": [
+        {
+          "model": "d1:2b",
+          "provenance": "local_http",
+          "prompt_eval_count": 160,
+          "eval_count": 0
+        },
+        {
+          "model": "qwen3.5:4b",
+          "provenance": "local_http",
+          "prompt_eval_count": 1915,
+          "eval_count": 2048
+        }
+      ],
+      "events_sha256": "39d26c553e844640fe25abc4c6a3fac9ba3ab5b17063541ba8d72418c44e05a4"
+    },
+    {
+      "trial": 2,
+      "profile": "CLI / extracted function",
+      "outcome": "invalid fixture permissions; no model call",
+      "cotutorial": {
+        "receipt_sha256": "5ae07a0cedcd1849b654ca79c2fb59a3d1978f8dc331c86efafd55f4ffa2091b",
+        "steps": {
+          "prepare": "passed",
+          "compare": "failed",
+          "repair": "pending",
+          "verify": "pending"
+        }
+      },
+      "calls": [],
+      "events_sha256": "f09e57acd24a3a664898018dbab9414382e95e2788fa8a818f38c711e1ff7d5a"
+    },
+    {
+      "trial": 3,
+      "profile": "CLI / extracted function",
+      "outcome": "JSONDecodeError at character 0",
+      "cotutorial": {
+        "receipt_sha256": "b1857c0013f16807e37a3f57e0a80e520a0671d0d68a907b84da09932ac5d883",
+        "steps": {
+          "prepare": "passed",
+          "compare": "passed",
+          "repair": "failed",
+          "verify": "pending"
+        }
+      },
+      "calls": [
+        {
+          "model": "d1:2b",
+          "provenance": "local_http",
+          "prompt_eval_count": 160,
+          "eval_count": 0
+        },
+        {
+          "model": "qwen3.5:4b",
+          "provenance": "local_http",
+          "prompt_eval_count": 806,
+          "eval_count": 671
+        }
+      ],
+      "events_sha256": "aae1bb83567dd0ed875ff97a234fdf51f907e772fe3d72ff545bbc13dbcc3905"
+    },
+    {
+      "trial": 4,
+      "profile": "model_repair.repair / full module",
+      "outcome": "candidate differed from reference; guard rejected; restored to mutant",
+      "cotutorial": {
+        "receipt_sha256": "ca555e8d11bd9e4507527a501eb673f6cd9b7be3c48f0479185450515f1ed231",
+        "steps": {
+          "prepare": "passed",
+          "compare": "passed",
+          "repair": "failed",
+          "verify": "pending"
+        }
+      },
+      "calls": [
+        {
+          "model": "d1:2b",
+          "provenance": "local_http",
+          "prompt_eval_count": 160,
+          "eval_count": 0
+        },
+        {
+          "model": "qwen3.5:4b",
+          "provenance": "local_http",
+          "prompt_eval_count": 1678,
+          "eval_count": 101
+        }
+      ],
+      "events_sha256": "90445864b6666ba096a5662c564099db7fab42e06de63f06564ef4bd62c4cde3"
+    },
+    {
+      "trial": 5,
+      "profile": "orchestrate.run + PATCH_SCHEMA / full module",
+      "outcome": "incomplete JSON string in new",
+      "cotutorial": {
+        "receipt_sha256": "6e6b62cd2a34f8f9e1adb7f907da73f5988d6ce529866f24786ff2b8ac916761",
+        "steps": {
+          "prepare": "passed",
+          "compare": "passed",
+          "repair": "failed",
+          "verify": "pending"
+        }
+      },
+      "calls": [
+        {
+          "model": "d1:2b",
+          "provenance": "local_http",
+          "prompt_eval_count": 160,
+          "eval_count": 0
+        },
+        {
+          "model": "qwen3.5:4b",
+          "provenance": "local_http",
+          "prompt_eval_count": 1915,
+          "eval_count": 2048
+        }
+      ],
+      "events_sha256": "42c8f1b86fe4a4c83962efdeaf87b00bb52634e012070761b628a6c4d5edfb6b"
+    },
+    {
+      "trial": 6,
+      "profile": "orchestrate.run + PATCH_SCHEMA + one-word instruction / full module",
+      "outcome": "probes_passed",
+      "cotutorial": {
+        "receipt_sha256": "98fa47c82f2b1e38fd19729b743b42755f6d0243bc43058e3b930cedaad40ff1",
+        "steps": {
+          "prepare": "passed",
+          "compare": "passed",
+          "repair": "passed",
+          "verify": "passed"
+        }
+      },
+      "calls": [
+        {
+          "model": "d1:2b",
+          "provenance": "local_http",
+          "prompt_eval_count": 160,
+          "eval_count": 0
+        },
+        {
+          "model": "qwen3.5:4b",
+          "provenance": "local_http",
+          "prompt_eval_count": 1958,
+          "eval_count": 77
+        }
+      ],
+      "events_sha256": "a18174aaf6b932e04db50317e01446d98e88842233f950b5b84b19cd9b237a78"
+    }
+  ],
+  "verified_trial": {
+    "trial": 6,
+    "before_repair": {
+      "source_before": {
+        "syntax": "pass",
+        "unit": "pass",
+        "passed": 5,
+        "total": 5,
+        "failed": [],
+        "unit_log_sha256": "b439f61c1e7c33d7be80ef236fc03c96430d219e68235598ed1f115983c2bf8d"
+      },
+      "source_after": {
+        "syntax": "pass",
+        "unit": "fail",
+        "passed": 4,
+        "total": 5,
+        "failed": [
+          "test_flowchart"
+        ],
+        "unit_log_sha256": "e5c823a289fba47ed6727583b2e4d4da78364cc730a78de9c5577f5a44234c7e"
+      },
+      "target_before": {
+        "syntax": "pass",
+        "unit": "pass",
+        "passed": 1,
+        "total": 1,
+        "failed": [],
+        "unit_log_sha256": "d8777db379b778395453a94d2bc06bb3622a7ff42f29a6afb1a0587ae05ee950"
+      },
+      "target_after": {
+        "syntax": "pass",
+        "unit": "pass",
+        "passed": 1,
+        "total": 1,
+        "failed": [],
+        "unit_log_sha256": "d8777db379b778395453a94d2bc06bb3622a7ff42f29a6afb1a0587ae05ee950"
+      }
+    },
+    "after_repair": {
+      "source_before": {
+        "syntax": "pass",
+        "unit": "pass",
+        "passed": 5,
+        "total": 5,
+        "failed": [],
+        "unit_log_sha256": "cac0654fd4551d77bfc457988b30553a45e94ca0d20a0d775a4b9a8740d06ad0"
+      },
+      "source_after": {
+        "syntax": "pass",
+        "unit": "pass",
+        "passed": 5,
+        "total": 5,
+        "failed": [],
+        "unit_log_sha256": "b439f61c1e7c33d7be80ef236fc03c96430d219e68235598ed1f115983c2bf8d"
+      },
+      "target_before": {
+        "syntax": "pass",
+        "unit": "pass",
+        "passed": 1,
+        "total": 1,
+        "failed": [],
+        "unit_log_sha256": "d8777db379b778395453a94d2bc06bb3622a7ff42f29a6afb1a0587ae05ee950"
+      },
+      "target_after": {
+        "syntax": "pass",
+        "unit": "pass",
+        "passed": 1,
+        "total": 1,
+        "failed": [],
+        "unit_log_sha256": "d8777db379b778395453a94d2bc06bb3622a7ff42f29a6afb1a0587ae05ee950"
+      }
+    },
+    "patch": {
+      "before_sha256": "e14a295d1603c343f87ae581accd0dda72d567beffd78ab7ea22ea7457ba9777",
+      "old": "flowchrt",
+      "new": "flowchart"
+    },
+    "publication_authorized": false
+  },
+  "twinerd": {
+    "target_status": "ambiguous",
+    "preflight": {
+      "receipt_sha256": "2a91fe5df3b2cee6434c03c273ff8039858413c6148f13a10f611d371245867f",
+      "steps": {
+        "ready": "failed"
+      }
+    },
+    "replay": {
+      "receipt_sha256": "2fcfc872b5857ffec8c2309f02ca07bd775ee4afc79698c4e96699bed009dcfb",
+      "steps": {
+        "screen-01": "passed",
+        "screen-02": "passed",
+        "screen-03": "passed",
+        "screen-04": "passed",
+        "screen-05": "passed",
+        "screen-06": "passed"
+      }
+    },
+    "actions": {
+      "targets_list": 1,
+      "windows_list": 6,
+      "desktop_observe": 6,
+      "pty_run": 5
+    },
+    "keyboard": "Twinerd SessionManager.press_key via pty_run, window title checked before and after"
+  },
+  "gif": {
+    "kind": "timed replay of selected results",
+    "sha256": "87bd9389cf5f444194d9f754572dfba4a8b40771b9bbdef34121d6fd936ca2e8",
+    "width": 1120,
+    "height": 700,
+    "frames": 18,
+    "seconds": 24.13
+  }
+}
