@@ -20,6 +20,40 @@ def blob(repo,rev,path):
     try: return git(repo,'show',rev+':'+path)
     except subprocess.CalledProcessError: return ''
 
+def _changed_entities(repo, sha, parent, symbol_parser):
+    # Raw object IDs keep even paths containing newlines out of the batch protocol.
+    from .duplication import _read_blobs
+
+    fields = iter(git(repo, 'diff-tree', '--root', '--no-commit-id', '-r',
+                      '-M', '--raw', '--no-abbrev', '-z', sha).split('\0'))
+    entities = []
+    changes = []
+    oids = {}
+    for header in fields:
+        if not header:
+            break
+        old_mode, new_mode, old, new, status = header[1:].split()
+        path = next(fields)
+        if status.startswith(('R', 'C')):
+            path = next(fields)
+        if not path.endswith(('.py', '.ts', '.tsx', '.js', '.rs', '.go', '.php', '.java', '.c', '.cpp', '.h')):
+            continue
+        entities.append(path)
+        if path.endswith('.py'):
+            changes.append((path, old, new))
+            for mode, oid in ((old_mode, old), (new_mode, new)):
+                if mode not in ('000000', '160000'):
+                    oids[oid] = None
+
+    blobs = _read_blobs(repo, oids)
+    for path, old, new in changes:
+        before = symbol_parser(blobs.get(old, b'').decode('utf-8', 'replace')) if parent else {}
+        after = symbol_parser(blobs.get(new, b'').decode('utf-8', 'replace'))
+        entities.extend(path + '::' + name for name in before.keys() | after.keys()
+                        if before.get(name) != after.get(name))
+    return entities
+
+
 def scan(repo, since=None, all_refs=False, revisions=None, symbol_parser=symbols):
     args=['log','--no-merges','--reverse','--format=%H%x09%ct%x09%P']
     if since: args.append('--since='+since)
@@ -27,16 +61,7 @@ def scan(repo, since=None, all_refs=False, revisions=None, symbol_parser=symbols
     else: args.append('--all' if all_refs else 'HEAD')
     for line in git(repo,*args).splitlines():
         sha,ts,parents=line.split('\t'); parent=parents.split()[0] if parents else None
-        diff=['diff-tree','--root','--no-commit-id','-r','-M','--name-status','-z',sha]
-        fields=git(repo,*diff).split('\0'); entities=[]; i=0
-        while i<len(fields)-1:
-            status=fields[i]; old=fields[i+1]; i+=2; path=old
-            if status.startswith(('R','C')): path=fields[i]; i+=1
-            if not path.endswith(('.py','.ts','.tsx','.js','.rs','.go','.php','.java','.c','.cpp','.h')): continue
-            entities.append(path)
-            if path.endswith('.py'):
-                before=symbol_parser(blob(repo,parent,old)) if parent else {}; after=symbol_parser(blob(repo,sha,path))
-                entities.extend(path+'::'+s for s in before.keys()|after.keys() if before.get(s)!=after.get(s))
+        entities = _changed_entities(repo, sha, parent, symbol_parser)
         yield {'repo':repo.name,'sha':sha,'time':int(ts),'entities':sorted(set(entities))}
 
 def analyze(events):
