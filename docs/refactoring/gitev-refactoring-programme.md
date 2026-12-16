@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "gitev-refactoring-programme",
   "kind": "refactoring-plan",
-  "version": 1,
+  "version": 2,
   "title": "Program refaktoryzacji bibliotek semcod z GitEv",
   "status": "draft",
   "owner": "semcod/gitev",
@@ -11,7 +11,7 @@
   "created": "2026-12-16",
   "updated": "2026-12-16",
   "review_after": "2027-01-16",
-  "source_revision": "610ae7e278740f3ba4e212e377b0d856040e5c84",
+  "source_revision": "3eef38c60cf12afd8251ab584b92d07902b299c5",
   "affected_repositories": [
     "semcod/gitev"
   ],
@@ -19,7 +19,10 @@
     "artifact://semcod/gitev/hotspot-scan/2026-12-16/14-repositories",
     "github://semcod/gitev/pull/56",
     "repo://semcod/gitev/docs/analysis/semcod-pilot-campaign.md",
-    "repo://semcod/gitev/semcod/gitev/docs/slm-slices.md"
+    "repo://semcod/gitev/semcod/gitev/docs/slm-slices.md",
+    "repo://semcod/gitev/semcod/gitev/docs/slm-pilot-swop.report.json",
+    "repo://semcod/gitev/semcod/gitev/docs/slm-pilot-diagit.report.json",
+    "github://semcod/gitev/pull/65"
   ]
 }
 ---
@@ -109,7 +112,7 @@ po scaleniu ticket-057.
 | ID | Funkcja GitEv | Powód z pilotażu |
 | --- | --- | --- |
 | G1 | `gitev.slm run`: wbudowany runner Ollama z zamrożonymi opcjami, skrótami odpowiedzi i raportem | pilotaże używały jednorazowych skryptów |
-| G2 | normalizacja odpowiedzi i URN w błędach (ticket-057) | 4 z 6 odrzuceń w `swop` wynikało z formatu |
+| G2 | normalizacja odpowiedzi i URN w błędach | 4 z 6 odrzuceń w `swop` wynikało z formatu |
 | G3 | automatyczna eskalacja: trzy próby `qwen3.5:4b` z `--retry`, potem `qwen3:8b`, potem człowiek | ręczna eskalacja w `swop` |
 | G4 | tryb ekstrakcji: deterministyczne wydzielenie spójnych bloków instrukcji z długiej funkcji na bazie `extraction.py`, model upraszcza dopiero wydzielone części | 61 z 161 hotspotów przekracza budżet |
 | G5 | macierz zależności opcjonalnych w `checks.json` | odpowiedź przeszła testy, łamiąc ścieżkę bez `doql` |
@@ -121,12 +124,18 @@ repozytorium docelowego.
 <!-- docs:section migration -->
 ## Migration
 
-1. Scal ticket-056, potem ticket-057.
+1. Scal ticket-056, potem normalizację G2. Wykonane: ticket-056 i ticket-064.
 2. Dostarcz G1 i G3, aby kolejne pilotaże były powtarzalne bez skryptów.
+   G1 wykonane w ticket-060, ticket-062 (`stage`) i ticket-063 (strumień).
+   G3 pozostaje: `run` uzupełnia już tylko brakujące odpowiedzi silniejszym modelem.
 3. Fala A w `koru` po odblokowaniu kolejki Heyasa, aby uniknąć konfliktu z aktywnymi
    agentami. Przed każdym celem sprawdź tablicę autonomii i dzierżawy repozytorium.
-4. Dostarcz G5 i G6, potem falę B w `diagit` i `planfile`.
+4. Dostarcz G5 i G6, potem falę B w `diagit` i `planfile`. G5 wykonane w ticket-061.
+   Pierwszy cel fali B, `diagit` `parse_process_uri`, zakończył się eskalacją
+   do człowieka. Oba modele zmieniły zachowanie, a pełny zestaw testów to wykrył.
 5. Dostarcz G4 i wykonaj falę C, zaczynając od `diagit` `_parser`, który ma mało rozgałęzień.
+   Ticket-065 dodał przyjmowanie nowych funkcji pomocniczych od modelu. Deterministyczne
+   wydzielanie bloków pozostaje warunkiem fal B i C powyżej około 60 wierszy.
 6. Fala D po decyzji właścicieli `llx` i `prellm` o adopcji governance.
 
 Każdy cel przechodzi ten sam cykl: ticket w repozytorium docelowym, plan z zamrożonego
@@ -163,6 +172,9 @@ cofa jej PR bez wpływu na repozytoria docelowe.
 
 - Małe próbki: wyniki 8/12 czy 2/3 nie są istotne statystycznie.
 - Ukryte regresje w ścieżkach bez testów. Ograniczenie: G5 i G6.
+- Pojemność lokalnych modeli. Przy 82 wierszach oba modele złamały zachowanie.
+  Ograniczenie: deterministyczne wydzielanie bloków i mniejsze kroki.
+- Lokalna bramka modeli przerywa odpowiedź po 180 s. Ograniczenie: strumień w `run`.
 - Konflikty z innymi agentami w `koru` i `planfile`, które są najczęściej zmieniane.
 - Miejsce na dysku: około 17 GB wolnego miejsca podczas skanu.
 - Zmiana modelu lokalnego. Raporty zapisują skrót modelu, a pilotaże go weryfikują.
