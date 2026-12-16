@@ -206,3 +206,21 @@ def test_stage_outside_git_keeps_project_dotfiles(tmp_path):
     assert result["source"] == "walk"
     assert (staged / ".github/workflows/ci.yml").exists() and (staged / ".dockerignore").exists()
     assert not any((staged / junk).exists() for junk in (".git", "__pycache__", ".pytest_cache", ".venv", ".ext"))
+
+
+def test_long_signatures_and_calls_are_wrapped(tmp_path):
+    source = '''
+    def f(alpha_value, beta_value, gamma_value, delta_value, epsilon_value):
+        if alpha_value:
+            return alpha_value + beta_value + gamma_value + delta_value + epsilon_value
+        return 0
+    '''
+    (tmp_path / "mod.py").write_text(textwrap.dedent(source).lstrip())
+    extract(tmp_path, tmp_path / "out", [("mod.py#L2-L3", "_sum_all")], width=60)
+    candidate = (tmp_path / "out/candidate/mod.py").read_text()
+    assert "def _sum_all(\n    alpha_value,\n" in candidate and "\n):\n" in candidate
+    assert "    found, value = _sum_all(\n        alpha_value,\n" in candidate and "\n    )\n    if found:" in candidate
+    assert max(len(line) for line in candidate.splitlines() if "_sum_all" in line) <= 60
+    namespace = {}
+    exec(candidate, namespace)
+    assert namespace["f"](1, 2, 3, 4, 5) == 15 and namespace["f"](0, 1, 1, 1, 1) == 0

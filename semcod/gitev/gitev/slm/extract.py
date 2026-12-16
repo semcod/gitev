@@ -210,7 +210,15 @@ def _unique(base, taken):
     return name
 
 
-def _render(text, lines, info, name):
+def _wrap(head, args, tail, indent, width):
+    """One line when it fits, otherwise one argument per line with a trailing comma."""
+    line = f"{head}({', '.join(args)}){tail}"
+    if len(indent) + len(line) <= width or not args:
+        return [line]
+    return [f"{head}(", *(f"    {arg}," for arg in args), f"){tail}"]
+
+
+def _render(text, lines, info, name, width=99):
     """Helper definition text and call-site text, built from the original source text."""
     starts = _offsets(text)
     first, last = first_line(info["block"][0]), info["block"][-1].end_lineno
@@ -241,18 +249,18 @@ def _render(text, lines, info, name):
         out_lines.append(f"    return False, ({result})" if outputs else "    return False, None")
     elif outputs:
         out_lines.append(f"    return {result}")
-    definition = f"def {name}({', '.join(info['inputs'])}):\n" + "\n".join(out_lines) + "\n"
-    call = f"{name}({', '.join(info['inputs'])})"
+    definition = "\n".join(_wrap(f"def {name}", info["inputs"], ":", "", width) + out_lines) + "\n"
     if info["returns"]:
         found = _unique("found", info["taken"])
         value = _unique("value", info["taken"])
-        site = [f"{found}, {value} = {call}", f"if {found}:", f"    return {value}"]
+        site = [*_wrap(f"{found}, {value} = {name}", info["inputs"], "", indent, width),
+                f"if {found}:", f"    return {value}"]
         if outputs:
             site.append(f"{', '.join(outputs)}{',' if len(outputs) == 1 else ''} = {value}")
     elif outputs:
-        site = [f"{', '.join(outputs)} = {call}"]
+        site = _wrap(f"{', '.join(outputs)} = {name}", info["inputs"], "", indent, width)
     else:
-        site = [call]
+        site = _wrap(name, info["inputs"], "", indent, width)
     return definition, [indent + line for line in site]
 
 
@@ -268,8 +276,9 @@ def _check(original, candidate, info, name):
         raise ValueError(f"{name}: self-check failed, arguments differ")
 
 
-def extract(root, out, targets):
-    """targets: (file#Lx-Ly, helper_name) pairs. Writes baseline/, candidate/, extract.json."""
+def extract(root, out, targets, width=99):
+    """targets: (file#Lx-Ly, helper_name) pairs. Writes baseline/, candidate/, extract.json.
+    Signatures and call sites longer than width are wrapped one argument per line."""
     grouped = {}
     for target, name in targets:
         path, lo, hi, digest = target_parts(target)
@@ -295,7 +304,7 @@ def extract(root, out, targets):
             names.add(name)
             info = _analyse(tree, lines, lo, hi, name)
             info["taken"] |= names
-            definition, site = _render(text, lines, info, name)
+            definition, site = _render(text, lines, info, name, width)
             edits.append((first_line(info["block"][0]), info["block"][-1].end_lineno, len(edits), site))
             edits.append((first_line(info["outer"]), first_line(info["outer"]) - 1, len(edits),
                           definition.split("\n") + [""]))
