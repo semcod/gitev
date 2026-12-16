@@ -1,11 +1,12 @@
 """Explicit Python inputs only. The dispatcher retains the manifest pin."""
 import json
-from itertools import islice
 from collections import defaultdict
+from itertools import islice
 from pathlib import Path
 
 from ..fingerprints import digest_bytes, digest_json_strict
-from .focus import commands, focus, index_tests, examples_for
+from .focus import commands, examples_for, focus, index_tests
+from .guidance import Guidance
 from .slices import FEEDBACK, requests, target_parts, wire
 
 MAX_FILE = 4_000_000
@@ -57,7 +58,8 @@ def encoded(value):
 
 
 def plan(root, out, targets, *, tests=(), support=(), coverage=None,
-         byte_limit=4096, line_limit=60, examples=False, retry=None):
+         byte_limit=4096, line_limit=60, examples=False, retry=None,
+         references=(), records=(), environment=None):
     """targets is a list of (file, goal) or (file#Lstart-Lend, goal) pairs."""
     if not 1 <= byte_limit <= 8192 or not 1 <= line_limit <= 200:
         raise ValueError("invalid prompt budget")
@@ -70,13 +72,17 @@ def plan(root, out, targets, *, tests=(), support=(), coverage=None,
         groups[path].append((first, last, expected, goal))
     if not groups or groups.keys() & (tests | support):
         raise ValueError("provide targets disjoint from test and support files")
-    source = inputs(root, groups.keys() | tests | support)
+    references = set(references)
+    if references & (groups.keys() | tests | support):
+        raise ValueError("references must be separate from test, support and target files")
+    source = inputs(root, groups.keys() | tests | support | references)
+    guide = Guidance({key: source[key] for key in references}, records, environment) if references else None
     index, samples = index_tests({key: source[key] for key in tests}, examples)
     prompts, jobs = {}, []
     seen = 0
     for path in sorted(groups):
         cases = examples_for(path, groups, samples)
-        requests_for_file = requests(path, source[path], groups[path], byte_limit, line_limit, cases, retry)
+        requests_for_file = requests(path, source[path], groups[path], byte_limit, line_limit, cases, retry, guide)
         found = list(islice(requests_for_file, MAX_JOBS + 1 - seen))
         seen += len(found)
         if seen > MAX_JOBS:
@@ -98,6 +104,8 @@ def plan(root, out, targets, *, tests=(), support=(), coverage=None,
         "inputs": {name: digest_bytes(data) for name, data in source.items()},
         "support": sorted(support), "checks": commands(jobs),
     }
+    if references:
+        manifest["references"] = sorted(references)
     raw = encoded(manifest)
     if len(raw) > MAX_FILE:
         raise ValueError("manifest too large, split the plan")

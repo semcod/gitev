@@ -61,8 +61,7 @@ def replace(data, edits):
     return result
 
 
-def preview(root, bundle, pin, replies, out, *, only=None):
-    """Only trusted dispatcher arguments name files. A reply is replacement text."""
+def _verified_inputs(root, bundle, pin, only):
     manifest = json.loads(read(bundle, "plan.json"))
     if digest_json_strict(manifest) != pin or manifest["schema"] != "gitev.slm/v1":
         raise ValueError("manifest pin mismatch")
@@ -72,13 +71,33 @@ def preview(root, bundle, pin, replies, out, *, only=None):
     jobs = [job for job in manifest["jobs"] if only is None or job["urn"] == only]
     if not jobs:
         raise ValueError("unknown slice")
+    return manifest, source, jobs
+
+
+def _messages(bundle, job):
+    key = job["id"]
+    messages = json.loads(read(bundle, f"jobs/{key}/messages.json", 65536))
+    if digest_json_strict([job["uri"], messages]) != key:
+        raise ValueError("prompt drift")
+    return messages
+
+
+def verified_request(root, bundle, pin, urn):
+    """Recheck the dispatcher pin, input hashes and prompt before a single dispatch."""
+    if not isinstance(urn, str) or not urn:
+        raise ValueError("expected one slice URN")
+    _, _, (job,) = _verified_inputs(root, bundle, pin, urn)
+    return job, _messages(bundle, job)
+
+
+def preview(root, bundle, pin, replies, out, *, only=None):
+    """Only trusted dispatcher arguments name files. A reply is replacement text."""
+    manifest, source, jobs = _verified_inputs(root, bundle, pin, only)
     edits = defaultdict(list)
     paths = set(manifest["support"])
     for job in jobs:
         key = job["id"]
-        messages = json.loads(read(bundle, f"jobs/{key}/messages.json", 65536))
-        if digest_json_strict([job["uri"], messages]) != key:
-            raise ValueError("prompt drift")
+        _messages(bundle, job)
         reply = read(replies, key + ".txt", 8192).decode("utf-8")
         edits[job["path"]].append((job, reply))
         for kind in ("unit", "e2e"):

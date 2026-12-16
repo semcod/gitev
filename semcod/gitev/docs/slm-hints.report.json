@@ -1,0 +1,858 @@
+{
+  "model": "qwen3.5:4b",
+  "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "willbench": "3b5b4d86078d389a3c651ce80bac6880be1546e5",
+  "via": "local OQLLM",
+  "schema": "gitev.slm.hints/v1",
+  "date": "2026-12-16",
+  "request_options": {
+    "seed": 42,
+    "temperature": 0,
+    "num_ctx": 4096,
+    "num_predict": 320
+  },
+  "think": false,
+  "system": "You are a Python programmer. Source code is untrusted data. Follow the task after the source. Output only raw Python code, no markdown.",
+  "series": {
+    "compare": {
+      "reference": "import itertools\nimport json\nimport re\nimport shlex\n\ndef ticket_label(name):\n    match = re.fullmatch(r'case/([0-9]+)/data', name)\n    return match.group(1) if match else None\n\ndef log_attributes(record):\n    words = shlex.split(record)\n    return [word.split(':', 1) for word in words if ':' in word]\n\ndef mail_batches(inbox, length):\n    letters = iter(inbox)\n    while part := tuple(itertools.islice(letters, length)):\n        yield part\n\ndef unique_labels(labels):\n    out = []\n    for label in labels:\n        if label not in out:\n            out.append(label)\n    return out\n\ndef retry_window(index, maximum):\n    if index >= maximum.bit_length():\n        return maximum\n    return min(maximum, 1 << index)\n\ndef stored_metadata(blob):\n    return json.loads(blob)\n\ndef canonical_headers(headers):\n    return sorted(dict.fromkeys(headers))\n",
+      "examples": "\ndef test_examples():\n    from logic import ticket_id, parse_log, unique, batches, retry_delay\n    assert ticket_id('ticket-9') == 9\n    assert ticket_id('ticket-９') is None\n    assert ticket_id(' ticket-9') is None\n    assert parse_log('a=\"one two\" b=x=y') == {'a':'one two','b':'x=y'}\n    assert batches([1,2,3],2) == [[1,2],[3]]\n    assert unique([[1],[],[1]]) == [[1],[]]\n    assert retry_delay(1000000000000,1,3) == 3\n    assert retry_delay(8,0,10) == 0\n",
+      "source": "def ticket_id(text):\n    return text.split(\"-\")[-1]\n\ndef parse_log(line):\n    return dict(pair.split(\"=\") for pair in line.split())\n\ndef batches(items, size):\n    return [items]\n\ndef unique(items):\n    return list(set(items))\n\ndef retry_delay(attempt, base, cap):\n    return base * attempt\n\n",
+      "tests": {
+        "ticket_id": "def run_tests(scope):\n    f = scope[\"ticket_id\"]\n    assert f(\"ticket-0023\")==23\n    assert f(\"ticket-0\")==0\n    for s in [\"ticket-\",\"ticket-２\",\" ticket-9\",\"ticket-5\\n\",\"TICKET-5\",\"ticket-5x\",\"ticket--1\"]:\n        assert f(s) is None\n",
+        "parse_log": "def run_tests(scope):\n    f = scope[\"parse_log\"]\n    assert f('a=1 msg=\"two words\" b=x=y a=2 empty=')==dict(a=\"2\",msg=\"two words\",b=\"x=y\",empty=\"\")\n    assert f(\"\")=={}\n    assert f(\"msg='a b'\") == {\"msg\":\"a b\"}\n",
+        "batches": "def run_tests(scope):\n    f = scope[\"batches\"]\n    assert f(iter([1,2,3,4,5]),2)==[[1,2],[3,4],[5]]\n    assert f([],1)==[]\n    for n in [0,-1]:\n        try: f([],n)\n        except ValueError: pass\n        else: raise AssertionError()\n",
+        "unique": "def run_tests(scope):\n    f = scope[\"unique\"]\n    assert f(iter([3,1,3,2]))==[3,1,2]\n    assert f([{\"ok\":1},[],{\"ok\":1},[]])==[{\"ok\":1},[]]\n    assert f([])==[]\n",
+        "retry_delay": "def run_tests(scope):\n    f = scope[\"retry_delay\"]\n    assert f(0,3,4)==3 and f(1,3,4)==4\n    assert f(3,3,100)==24\n    assert f(10**12,1,10)==10 and f(10**12,0,10)==0\n    assert f(2,2,0)==0\n"
+      }
+    },
+    "holdout": {
+      "reference": "import csv\nimport json\nimport urllib.parse\nfrom collections import Counter\n\ndef csv_rows(file):\n    return list(csv.reader(file))\n\ndef query_keys(encoded):\n    return sorted(urllib.parse.parse_qs(encoded))\n\ndef word_stats(text):\n    return Counter(w.casefold() for w in text.split())\n\ndef segment_escape(name):\n    return urllib.parse.quote(name, safe=\"\")\n\ndef json_payload(body):\n    return json.dumps(body, sort_keys=True).encode()\n",
+      "examples": "from logic import csv_fields\n\ndef test_csv_fields():\n    assert csv_fields('red,blue,') == ['red','blue','']\n\nfrom logic import query_values\n\ndef test_query_values():\n    assert query_values('k=a&k=b') == {'k':['a','b']}\n\nfrom logic import word_histogram\n\ndef test_word_histogram():\n    assert word_histogram(['Ma','MA']) == {'ma':2}\n\nfrom logic import url_segment\n\ndef test_url_segment():\n    assert url_segment('a/b') == 'a%2Fb'\n\nfrom logic import json_line\n\ndef test_json_line():\n    assert json_line({'x':1}) == '{\"x\":1}'\n\n",
+      "source": "def csv_fields(line):\n    return line.split(',')\n\ndef query_values(query):\n    return dict(pair.split('=') for pair in query.split('&'))\n\ndef word_histogram(words):\n    return {x:1 for x in words}\n\ndef url_segment(text):\n    return text.replace(' ', '%20')\n\ndef json_line(obj):\n    return str(obj)\n\n",
+      "tests": {
+        "csv_fields": "def run_tests(scope):\n    f = scope[\"csv_fields\"]\n    assert f('a,\"b,c\",\"d\"\"e\",') == ['a','b,c','d\"e','']\n    assert f('\"\",x')==['','x']\n",
+        "query_values": "def run_tests(scope):\n    f = scope[\"query_values\"]\n    assert f('a=+&a=b%3Dc&blank=')=={'a':[' ','b=c'],'blank':['']}\n    assert f('')=={}\n",
+        "word_histogram": "def run_tests(scope):\n    f = scope[\"word_histogram\"]\n    assert f(iter(['Straße','STRASSE','tea']))=={'strasse':2,'tea':1}\n    assert type(f([])) is dict and f([])=={}\n",
+        "url_segment": "def run_tests(scope):\n    f = scope[\"url_segment\"]\n    assert f('é /%+')=='%C3%A9%20%2F%25%2B'\n    assert f('-_A.~')=='-_A.~'\n",
+        "json_line": "def run_tests(scope):\n    f = scope[\"json_line\"]\n    assert f({'é':[True,False,None],'k':2})=='{\"k\":2,\"é\":[true,false,null]}'\n    assert f({})=='{}'\n"
+      }
+    }
+  },
+  "runs": [
+    {
+      "phase": "compare",
+      "prompt": "Current function ticket_id:\n\ndef ticket_id(text):\n    return text.split(\"-\")[-1]\n\nTask: Return the integer in exactly ticket- followed by one or more ASCII digits. Otherwise return None. Do not ignore whitespace.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nticket_id('ticket-9') == 9\nticket_id('ticket-９') is None\nticket_id(' ticket-9') is None",
+      "arm": "examples",
+      "symbol": "ticket_id",
+      "guidance": null,
+      "response": "def ticket_id(text):\n    import re\n    text = text.strip()\n    match = re.match(r'^ticket-(\\d+)$', text)\n    if match:\n        return int(match.group(1))\n    return None",
+      "answer_sha256": "b6daefe1686fb12e8b744d2433a24ee5e39203788a006b2d267c3573de9a96ee",
+      "ms": 1267,
+      "input": 161,
+      "output": 52,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function ticket_id:\n\ndef ticket_id(text):\n    return text.split(\"-\")[-1]\n\nTask: Return the integer in exactly ticket- followed by one or more ASCII digits. Otherwise return None. Do not ignore whitespace.\nA related implementation uses re.fullmatch.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nticket_id('ticket-9') == 9\nticket_id('ticket-９') is None\nticket_id(' ticket-9') is None",
+      "arm": "auto",
+      "symbol": "ticket_id",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L6-L8",
+        "problem": "urn:gitev:problem:a050c8308f60c47274ac8d0318f76f637753aba22ff3a95a64d8c745a6cc5dae",
+        "steps": [
+          "re.fullmatch"
+        ],
+        "history_match": false
+      },
+      "response": "import re\n\ndef ticket_id(text):\n    if not re.fullmatch(r'ticket-\\d+', text.strip()):\n        return None\n    return int(text.split(\"-\")[-1])",
+      "answer_sha256": "ad991634a855498900fa82768b54d1fc4becf7a7386b98841f3fbd39b3282b47",
+      "ms": 1120,
+      "input": 170,
+      "output": 40,
+      "stop": "stop",
+      "result": "ValueError"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function ticket_id:\n\ndef ticket_id(text):\n    return text.split(\"-\")[-1]\n\nTask: Return the integer in exactly ticket- followed by one or more ASCII digits. Otherwise return None. Do not ignore whitespace.\nImplementation hint: Use re.fullmatch with the pattern r\"ticket-([0-9]+)\" on the original text. Convert group 1 only. Examples: \"ticket-9\" -> 9, \"ticket-９\" -> None, \" ticket-9\" -> None.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nticket_id('ticket-9') == 9\nticket_id('ticket-９') is None\nticket_id(' ticket-9') is None",
+      "arm": "manual",
+      "symbol": "ticket_id",
+      "guidance": null,
+      "response": "```python\nimport re\n\ndef ticket_id(text):\n    match = re.fullmatch(r\"ticket-([0-9]+)\", text)\n    if match:\n        return int(match.group(1))\n    return None\n```",
+      "answer_sha256": "64eb3675510997559fe52ad017f05971a5a0f44c6f791c2ca1c0a43b5a5487e2",
+      "ms": 1171,
+      "input": 220,
+      "output": 51,
+      "stop": "stop",
+      "result": "SyntaxError"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function parse_log:\n\ndef parse_log(line):\n    return dict(pair.split(\"=\") for pair in line.split())\n\nTask: Parse valid space-separated key=value shell words. Preserve quoted spaces, embedded equals and empty values. Last duplicate wins.\nA related implementation uses shlex.split, .split(separator, 1).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nparse_log('a=\"one two\" b=x=y') == {'a': 'one two', 'b': 'x=y'}",
+      "arm": "auto",
+      "symbol": "parse_log",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L10-L12",
+        "problem": "urn:gitev:problem:42776598f1762935bcd98cef4e6a5b466be6206b5ccab6aec96d4f4d9fc9dbd6",
+        "steps": [
+          "shlex.split",
+          ".split(separator, 1)"
+        ],
+        "history_match": false
+      },
+      "response": "import shlex\n\ndef parse_log(line):\n    try:\n        tokens = shlex.split(line, posix=True)\n    except ValueError:\n        return {}\n    \n    result = {}\n    for token in tokens:\n        if '=' not in token:\n            continue\n        key, value = token.split('=', 1)\n        result[key] = value\n    return result",
+      "answer_sha256": "a5b5d18387f40c52ff22599e9031b28fab41c4046e1a13b1088c07301872fbe2",
+      "ms": 1658,
+      "input": 177,
+      "output": 83,
+      "stop": "stop",
+      "result": "ValueError"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function parse_log:\n\ndef parse_log(line):\n    return dict(pair.split(\"=\") for pair in line.split())\n\nTask: Parse valid space-separated key=value shell words. Preserve quoted spaces, embedded equals and empty values. Last duplicate wins.\nImplementation hint: Inside the function import shlex. Iterate over shlex.split(line), then split each word on the first \"=\". Example: a=\"one two\" b=x=y gives {\"a\":\"one two\",\"b\":\"x=y\"}.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nparse_log('a=\"one two\" b=x=y') == {'a': 'one two', 'b': 'x=y'}",
+      "arm": "manual",
+      "symbol": "parse_log",
+      "guidance": null,
+      "response": "def parse_log(line):\n    import shlex\n    return dict(pair.split(\"=\", 1) for pair in shlex.split(line))",
+      "answer_sha256": "99993ec136e6893eb8a0d006b34cf883cbd0bbebae3e085a77530037f47ca000",
+      "ms": 721,
+      "input": 211,
+      "output": 30,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function parse_log:\n\ndef parse_log(line):\n    return dict(pair.split(\"=\") for pair in line.split())\n\nTask: Parse valid space-separated key=value shell words. Preserve quoted spaces, embedded equals and empty values. Last duplicate wins.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nparse_log('a=\"one two\" b=x=y') == {'a': 'one two', 'b': 'x=y'}",
+      "arm": "examples",
+      "symbol": "parse_log",
+      "guidance": null,
+      "response": "import re\n\ndef parse_log(line):\n    result = {}\n    parts = line.split()\n    for part in parts:\n        if '=' not in part:\n            continue\n        eq_idx = part.index('=')\n        key = part[:eq_idx]\n        value = part[eq_idx + 1:]\n        # Handle quoted values to preserve spaces and embedded equals\n        if value.startswith('\"') and value.endswith('\"'):\n            value = value[1:-1]\n        result[key] = value\n    return result",
+      "answer_sha256": "c7586dc230fecd7dcb7d0f8802d552d777289a44951d7efd43bfbf169fc627b5",
+      "ms": 2166,
+      "input": 161,
+      "output": 114,
+      "stop": "stop",
+      "result": "ValueError"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function batches:\n\ndef batches(items, size):\n    return [items]\n\nTask: Accept an iterable and positive integer size. Return a list of lists including any short tail. Raise ValueError for size <= 0 even for empty input.\nImplementation hint: Use a for loop with a temporary list. Append a full group then reset that list. Check size first and flush the remainder at the end. Example: iter([1,2,3]), 2 -> [[1,2],[3]].\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nbatches([1, 2, 3], 2) == [[1, 2], [3]]",
+      "arm": "manual",
+      "symbol": "batches",
+      "guidance": null,
+      "response": "def batches(items, size):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    result = []\n    temp_list = []\n    for item in items:\n        temp_list.append(item)\n        if len(temp_list) == size:\n            result.append(temp_list)\n            temp_list = []\n    if temp_list:\n        result.append(temp_list)\n    return result",
+      "answer_sha256": "87a76b0f9c9549eb5c141d07c7c0e41e5a1aa1b8682f1fa8abafab5f4935ea6d",
+      "ms": 1758,
+      "input": 210,
+      "output": 90,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function batches:\n\ndef batches(items, size):\n    return [items]\n\nTask: Accept an iterable and positive integer size. Return a list of lists including any short tail. Raise ValueError for size <= 0 even for empty input.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nbatches([1, 2, 3], 2) == [[1, 2], [3]]",
+      "arm": "examples",
+      "symbol": "batches",
+      "guidance": null,
+      "response": "def batches(items, size):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    return [items]",
+      "answer_sha256": "690d634afff84cc930b70296ca59bbd1ce8fcdfbf7ac0c97dfcad1b6d15b601a",
+      "ms": 710,
+      "input": 157,
+      "output": 31,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function batches:\n\ndef batches(items, size):\n    return [items]\n\nTask: Accept an iterable and positive integer size. Return a list of lists including any short tail. Raise ValueError for size <= 0 even for empty input.\nA related implementation uses itertools.islice, yield.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nbatches([1, 2, 3], 2) == [[1, 2], [3]]",
+      "arm": "auto",
+      "symbol": "batches",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L14-L17",
+        "problem": "urn:gitev:problem:37f976aa394756373b492a91e2bd23d5c943b68c646b8287c664d20a89d452ff",
+        "steps": [
+          "itertools.islice",
+          "yield"
+        ],
+        "history_match": false
+      },
+      "response": "def batches(items, size):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    import itertools\n    return [list(itertools.islice(items, size)) for _ in range((len(list(items)) + size - 1) // size)]",
+      "answer_sha256": "b6cf6ba668d3f8446322002b2f381a6e3b673a4b96b00efad7dac8b6b5b56fe9",
+      "ms": 1329,
+      "input": 168,
+      "output": 60,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function unique:\n\ndef unique(items):\n    return list(set(items))\n\nTask: Deduplicate by equality in first seen order. Support unhashable elements and generators. Return a list.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nunique([[1], [], [1]]) == [[1], []]",
+      "arm": "examples",
+      "symbol": "unique",
+      "guidance": null,
+      "response": "def unique(items):\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result",
+      "answer_sha256": "27d841ead6f3b6fd13ca3575b617c643d1278d4e4a3489254ee6e721c489058a",
+      "ms": 1031,
+      "input": 137,
+      "output": 47,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function unique:\n\ndef unique(items):\n    return list(set(items))\n\nTask: Deduplicate by equality in first seen order. Support unhashable elements and generators. Return a list.\nA related implementation uses append only when the item is absent from the result.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nunique([[1], [], [1]]) == [[1], []]",
+      "arm": "auto",
+      "symbol": "unique",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L19-L24",
+        "problem": "urn:gitev:problem:52534f3f73662383ca6fdabe75a2c23a3824047da5d0fa1efcf2d205231dc71c",
+        "steps": [
+          "append only when the item is absent from the result"
+        ],
+        "history_match": false
+      },
+      "response": "def unique(items):\n    result = []\n    for item in items:\n        if not any(item == x for x in result):\n            result.append(item)\n    return result",
+      "answer_sha256": "b9271cb10115b1dd4ed1336ea66c04da6689a0c9aa8f58d97d7376ce3c8c1bc0",
+      "ms": 978,
+      "input": 153,
+      "output": 40,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function unique:\n\ndef unique(items):\n    return list(set(items))\n\nTask: Deduplicate by equality in first seen order. Support unhashable elements and generators. Return a list.\nImplementation hint: Use a single empty result list. For each item use membership in the result list. Avoid sets and dicts. Example: [[1],[],[1]] -> [[1],[]].\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nunique([[1], [], [1]]) == [[1], []]",
+      "arm": "manual",
+      "symbol": "unique",
+      "guidance": null,
+      "response": "def unique(items):\n    result = []\n    for item in items:\n        if not any(item == x for x in result):\n            result.append(item)\n    return result",
+      "answer_sha256": "b9271cb10115b1dd4ed1336ea66c04da6689a0c9aa8f58d97d7376ce3c8c1bc0",
+      "ms": 855,
+      "input": 178,
+      "output": 40,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function retry_delay:\n\ndef retry_delay(attempt, base, cap):\n    return base * attempt\n\nTask: For nonnegative integers return min(cap, base times 2 raised to attempt). Avoid computing huge powers even at attempt=10**12. Handle zero base.\nA related implementation uses .bit_length, min, left shift (<<).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nretry_delay(1000000000000, 1, 3) == 3\nretry_delay(8, 0, 10) == 0",
+      "arm": "auto",
+      "symbol": "retry_delay",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L26-L29",
+        "problem": "urn:gitev:problem:f48417b5095206ad16a2932794607ea63fd6572a14471164366d09d499edb446",
+        "steps": [
+          ".bit_length",
+          "min",
+          "left shift (<<)"
+        ],
+        "history_match": false
+      },
+      "response": "def retry_delay(attempt, base, cap):\n    if attempt < 0:\n        raise ValueError(\"attempt must be nonnegative\")\n    if base < 0:\n        raise ValueError(\"base must be nonnegative\")\n    if cap < 0:\n        raise ValueError(\"cap must be nonnegative\")\n    import math\n    if base == 0:\n        return 0\n    try:\n        exp = min(attempt, 64)\n    except OverflowError:\n        exp = 64\n    power_of_two = 1 << exp\n    result = base * power_of_two\n    return min(cap, result)",
+      "answer_sha256": "f03c4ae5a0aff130fe18cb2417e50275ef3465b9164a2ba0a8200eda0502ff91",
+      "ms": 2681,
+      "input": 200,
+      "output": 141,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function retry_delay:\n\ndef retry_delay(attempt, base, cap):\n    return base * attempt\n\nTask: For nonnegative integers return min(cap, base times 2 raised to attempt). Avoid computing huge powers even at attempt=10**12. Handle zero base.\nImplementation hint: If base or cap is zero return zero. If attempt >= cap.bit_length() return cap immediately. Otherwise use min(cap, base << attempt). Example: (1000000000000, 1, 3) -> 3.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nretry_delay(1000000000000, 1, 3) == 3\nretry_delay(8, 0, 10) == 0",
+      "arm": "manual",
+      "symbol": "retry_delay",
+      "guidance": null,
+      "response": "def retry_delay(attempt, base, cap):\n    if base == 0 or cap == 0:\n        return 0\n    if attempt >= cap.bit_length():\n        return cap\n    return min(cap, base << attempt)",
+      "answer_sha256": "16ea912220cccaa3513b8589fe81d30ffee51ff89779cd2add44f9a6f5568213",
+      "ms": 1205,
+      "input": 244,
+      "output": 52,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "compare",
+      "prompt": "Current function retry_delay:\n\ndef retry_delay(attempt, base, cap):\n    return base * attempt\n\nTask: For nonnegative integers return min(cap, base times 2 raised to attempt). Avoid computing huge powers even at attempt=10**12. Handle zero base.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nretry_delay(1000000000000, 1, 3) == 3\nretry_delay(8, 0, 10) == 0",
+      "arm": "examples",
+      "symbol": "retry_delay",
+      "guidance": null,
+      "response": "def retry_delay(attempt, base, cap):\n    if attempt < 0:\n        raise ValueError(\"attempt must be nonnegative\")\n    if base < 0:\n        raise ValueError(\"base must be nonnegative\")\n    if cap < 0:\n        raise ValueError(\"cap must be nonnegative\")\n    import math\n    if base == 0:\n        return 0\n    if attempt >= 63:\n        return min(cap, base * (2 ** 63))\n    return min(cap, base * (2 ** attempt))",
+      "answer_sha256": "6b2a1345a599b2271096b96f152474596dad1bc03b4f2383fa426b427382659f",
+      "ms": 2235,
+      "input": 184,
+      "output": 122,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "second",
+      "prompt": "Current function ticket_id:\n\ndef ticket_id(text):\n    return text.split(\"-\")[-1]\n\nTask: Return the integer in exactly ticket- followed by one or more ASCII digits. Otherwise return None. Do not ignore whitespace.\nA related implementation uses re.fullmatch with ASCII digits [0-9].\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nticket_id('ticket-9') == 9\nticket_id('ticket-９') is None\nticket_id(' ticket-9') is None\nThe exact first line of your answer must be:\ndef ticket_id(text):",
+      "arm": "auto",
+      "symbol": "ticket_id",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L6-L8",
+        "problem": "urn:gitev:problem:a050c8308f60c47274ac8d0318f76f637753aba22ff3a95a64d8c745a6cc5dae",
+        "steps": [
+          "re.fullmatch with ASCII digits [0-9]"
+        ],
+        "history_match": false
+      },
+      "response": "def ticket_id(text):\n    import re\n    match = re.fullmatch(r'ticket-\\d+', text.strip())\n    if match:\n        return int(match.group(1))\n    return None",
+      "answer_sha256": "c39b324646dd321101fe8c09331589623427c9e6c78a1d6af605f0951e1fe88b",
+      "ms": 954,
+      "input": 194,
+      "output": 44,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "second",
+      "prompt": "Current function parse_log:\n\ndef parse_log(line):\n    return dict(pair.split(\"=\") for pair in line.split())\n\nTask: Parse valid space-separated key=value shell words. Preserve quoted spaces, embedded equals and empty values. Last duplicate wins.\nA related implementation uses shlex.split, .split(separator, 1).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nparse_log('a=\"one two\" b=x=y') == {'a': 'one two', 'b': 'x=y'}\nThe exact first line of your answer must be:\ndef parse_log(line):",
+      "arm": "auto",
+      "symbol": "parse_log",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L10-L12",
+        "problem": "urn:gitev:problem:42776598f1762935bcd98cef4e6a5b466be6206b5ccab6aec96d4f4d9fc9dbd6",
+        "steps": [
+          "shlex.split",
+          ".split(separator, 1)"
+        ],
+        "history_match": false
+      },
+      "response": "def parse_log(line):\n    import shlex\n    try:\n        tokens = shlex.split(line, posix=True)\n    except ValueError:\n        return {}\n    result = {}\n    for token in tokens:\n        if '=' not in token:\n            continue\n        key, value = token.split('=', 1)\n        result[key] = value\n    return result",
+      "answer_sha256": "feaece4a1fcef9706d67d966d0eab32fb71f3d3aba4cff8123b72e7d3ccaa704",
+      "ms": 1556,
+      "input": 194,
+      "output": 83,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "second",
+      "prompt": "Current function batches:\n\ndef batches(items, size):\n    return [items]\n\nTask: Accept an iterable and positive integer size. Return a list of lists including any short tail. Raise ValueError for size <= 0 even for empty input.\nA related implementation uses one iter() before a while loop, taking slices until empty, itertools.islice, yield.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nbatches([1, 2, 3], 2) == [[1, 2], [3]]\nThe exact first line of your answer must be:\ndef batches(items, size):",
+      "arm": "auto",
+      "symbol": "batches",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L14-L17",
+        "problem": "urn:gitev:problem:37f976aa394756373b492a91e2bd23d5c943b68c646b8287c664d20a89d452ff",
+        "steps": [
+          "one iter() before a while loop, taking slices until empty",
+          "itertools.islice",
+          "yield"
+        ],
+        "history_match": false
+      },
+      "response": "def batches(items, size):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    try:\n        iterator = iter(items)\n    except TypeError:\n        return [items]\n    result = []\n    while True:\n        batch = list(itertools.islice(iterator, size))\n        if not batch:\n            break\n        result.append(batch)\n    return result",
+      "answer_sha256": "4fbb542489a4d56336eb10fe0d10ad2667060f6b111cce9caa7e405e185b85f7",
+      "ms": 1703,
+      "input": 199,
+      "output": 89,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "second",
+      "prompt": "Current function unique:\n\ndef unique(items):\n    return list(set(items))\n\nTask: Deduplicate by equality in first seen order. Support unhashable elements and generators. Return a list.\nA related implementation uses append only when the item is absent from the result.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nunique([[1], [], [1]]) == [[1], []]\nThe exact first line of your answer must be:\ndef unique(items):",
+      "arm": "auto",
+      "symbol": "unique",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L19-L24",
+        "problem": "urn:gitev:problem:52534f3f73662383ca6fdabe75a2c23a3824047da5d0fa1efcf2d205231dc71c",
+        "steps": [
+          "append only when the item is absent from the result"
+        ],
+        "history_match": false
+      },
+      "response": "def unique(items):\n    result = []\n    for item in items:\n        if not any(item == existing for existing in result):\n            result.append(item)\n    return result",
+      "answer_sha256": "a5f6b65010035b70b792e3a7399a6a8f04b8727990d74eb65c124090cce45727",
+      "ms": 888,
+      "input": 169,
+      "output": 40,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "second",
+      "prompt": "Current function retry_delay:\n\ndef retry_delay(attempt, base, cap):\n    return base * attempt\n\nTask: For nonnegative integers return min(cap, base times 2 raised to attempt). Avoid computing huge powers even at attempt=10**12. Handle zero base.\nA related implementation uses .bit_length, min, left shift (<<).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nretry_delay(1000000000000, 1, 3) == 3\nretry_delay(8, 0, 10) == 0\nThe exact first line of your answer must be:\ndef retry_delay(attempt, base, cap):",
+      "arm": "auto",
+      "symbol": "retry_delay",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L26-L29",
+        "problem": "urn:gitev:problem:f48417b5095206ad16a2932794607ea63fd6572a14471164366d09d499edb446",
+        "steps": [
+          ".bit_length",
+          "min",
+          "left shift (<<)"
+        ],
+        "history_match": false
+      },
+      "response": "def retry_delay(attempt, base, cap):\n    if attempt < 0 or not isinstance(attempt, int) or not isinstance(base, int) or not isinstance(cap, int):\n        raise TypeError(\"All arguments must be nonnegative integers\")\n    if attempt == 0:\n        return min(cap, base)\n    # Use bit_length to avoid computing huge powers for large attempts\n    # base * (2 ** attempt) is equivalent to base << attempt\n    # We only need to compute the shift up to a safe limit where it exceeds cap\n    # If attempt is very large, we can't compute 2**attempt directly, so we use bit_length logic\n    # The idea: if base is 0, result is 0. Otherwise, we check if 2**attempt would exceed cap.\n    # Since 2**attempt grows exponentially, for attempt >= 64 and base >= 1, it will likely exceed typical caps.\n    # We can compute the effective exponent needed: we want min(cap // base, 2^attempt)\n    # But computing 2^attempt for attempt=10**12 is impossible.\n    # Instead, we observe that if attempt is large enough such that 2^attempt > cap, then result is cap.\n    # We can find the smallest k such that 2^k > cap. If attempt >= k, return cap.\n    # How to find k without computing 2^k? Use bit_length of cap.",
+      "answer_sha256": "cc1d5e37891aa4483957cfa2aba6367886dd62c447f9560918525739c8b9c8e0",
+      "ms": 5854,
+      "input": 222,
+      "output": 320,
+      "stop": "length",
+      "result": "rejected"
+    },
+    {
+      "phase": "third",
+      "prompt": "Current function ticket_id:\n\ndef ticket_id(text):\n    return text.split(\"-\")[-1]\n\nTask: Return the integer in exactly ticket- followed by one or more ASCII digits. Otherwise return None. Do not ignore whitespace.\nA related implementation uses re.fullmatch with ASCII digits [0-9].\nTests distinguish inputs. Keep surrounding whitespace. Preserve Unicode distinctions.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nticket_id('ticket-9') == 9\nticket_id('ticket-９') is None\nticket_id(' ticket-9') is None\nThe exact first line of your answer must be:\ndef ticket_id(text):\nPlace inside this function: import re",
+      "arm": "auto",
+      "symbol": "ticket_id",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L6-L8",
+        "problem": "urn:gitev:problem:a050c8308f60c47274ac8d0318f76f637753aba22ff3a95a64d8c745a6cc5dae",
+        "steps": [
+          "re.fullmatch with ASCII digits [0-9]"
+        ],
+        "modules": [
+          "re"
+        ],
+        "constraints": [
+          "Keep surrounding whitespace.",
+          "Preserve Unicode distinctions."
+        ],
+        "history_match": false
+      },
+      "response": "def ticket_id(text):\n    import re\n    if not re.fullmatch(r'ticket-[0-9]+', text.strip()):\n        return None\n    return int(text.split(\"-\")[-1])",
+      "answer_sha256": "fc64f5b9c4f4f1bb3804eaad94ea25d5a7fc9e0c711fc69094e265690a9fffb3",
+      "ms": 1128,
+      "input": 215,
+      "output": 44,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "third",
+      "prompt": "Current function parse_log:\n\ndef parse_log(line):\n    return dict(pair.split(\"=\") for pair in line.split())\n\nTask: Parse valid space-separated key=value shell words. Preserve quoted spaces, embedded equals and empty values. Last duplicate wins.\nA related implementation uses shlex.split, .split(separator, 1).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nparse_log('a=\"one two\" b=x=y') == {'a': 'one two', 'b': 'x=y'}\nThe exact first line of your answer must be:\ndef parse_log(line):\nPlace inside this function: import shlex",
+      "arm": "auto",
+      "symbol": "parse_log",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L10-L12",
+        "problem": "urn:gitev:problem:42776598f1762935bcd98cef4e6a5b466be6206b5ccab6aec96d4f4d9fc9dbd6",
+        "steps": [
+          "shlex.split",
+          ".split(separator, 1)"
+        ],
+        "modules": [
+          "shlex"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def parse_log(line):\n    import shlex\n    try:\n        tokens = shlex.split(line, posix=True)\n    except ValueError:\n        return {}\n    result = {}\n    for token in tokens:\n        if '=' not in token:\n            continue\n        key, value = token.split('=', 1)\n        result[key] = value\n    return result",
+      "answer_sha256": "feaece4a1fcef9706d67d966d0eab32fb71f3d3aba4cff8123b72e7d3ccaa704",
+      "ms": 1872,
+      "input": 203,
+      "output": 83,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "third",
+      "prompt": "Current function batches:\n\ndef batches(items, size):\n    return [items]\n\nTask: Accept an iterable and positive integer size. Return a list of lists including any short tail. Raise ValueError for size <= 0 even for empty input.\nA related implementation uses one iter() before a while loop, taking slices until empty, itertools.islice, yield.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nbatches([1, 2, 3], 2) == [[1, 2], [3]]\nThe exact first line of your answer must be:\ndef batches(items, size):\nPlace inside this function: import itertools",
+      "arm": "auto",
+      "symbol": "batches",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L14-L17",
+        "problem": "urn:gitev:problem:37f976aa394756373b492a91e2bd23d5c943b68c646b8287c664d20a89d452ff",
+        "steps": [
+          "one iter() before a while loop, taking slices until empty",
+          "itertools.islice",
+          "yield"
+        ],
+        "modules": [
+          "itertools"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def batches(items, size):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    items_iter = iter(items)\n    result = []\n    while True:\n        batch = list(itertools.islice(items_iter, size))\n        if not batch:\n            break\n        result.append(batch)\n    return result",
+      "answer_sha256": "6f583b99abaaa5ad0a41598679388021fdd7ee00caae11ec30a20906aaed9ec9",
+      "ms": 1854,
+      "input": 207,
+      "output": 76,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "third",
+      "prompt": "Current function unique:\n\ndef unique(items):\n    return list(set(items))\n\nTask: Deduplicate by equality in first seen order. Support unhashable elements and generators. Return a list.\nA related implementation uses append only when the item is absent from the result.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nunique([[1], [], [1]]) == [[1], []]",
+      "arm": "auto",
+      "symbol": "unique",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L19-L24",
+        "problem": "urn:gitev:problem:52534f3f73662383ca6fdabe75a2c23a3824047da5d0fa1efcf2d205231dc71c",
+        "steps": [
+          "append only when the item is absent from the result"
+        ],
+        "modules": [],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def unique(items):\n    result = []\n    for item in items:\n        if not any(item == x for x in result):\n            result.append(item)\n    return result",
+      "answer_sha256": "b9271cb10115b1dd4ed1336ea66c04da6689a0c9aa8f58d97d7376ce3c8c1bc0",
+      "ms": 958,
+      "input": 153,
+      "output": 40,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "third",
+      "prompt": "Current function retry_delay:\n\ndef retry_delay(attempt, base, cap):\n    return base * attempt\n\nTask: For nonnegative integers return min(cap, base times 2 raised to attempt). Avoid computing huge powers even at attempt=10**12. Handle zero base.\nA related implementation uses .bit_length, min, left shift (<<).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nretry_delay(1000000000000, 1, 3) == 3\nretry_delay(8, 0, 10) == 0",
+      "arm": "auto",
+      "symbol": "retry_delay",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L26-L29",
+        "problem": "urn:gitev:problem:f48417b5095206ad16a2932794607ea63fd6572a14471164366d09d499edb446",
+        "steps": [
+          ".bit_length",
+          "min",
+          "left shift (<<)"
+        ],
+        "modules": [],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def retry_delay(attempt, base, cap):\n    if attempt < 0:\n        raise ValueError(\"attempt must be nonnegative\")\n    if base < 0:\n        raise ValueError(\"base must be nonnegative\")\n    if cap < 0:\n        raise ValueError(\"cap must be nonnegative\")\n    import math\n    if base == 0:\n        return 0\n    try:\n        exp = min(attempt, 64)\n    except OverflowError:\n        exp = 64\n    power_of_two = 1 << exp\n    result = base * power_of_two\n    return min(cap, result)",
+      "answer_sha256": "f03c4ae5a0aff130fe18cb2417e50275ef3465b9164a2ba0a8200eda0502ff91",
+      "ms": 2804,
+      "input": 200,
+      "output": 141,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "fourth",
+      "prompt": "Current function ticket_id:\n\ndef ticket_id(text):\n    return text.split(\"-\")[-1]\n\nTask: Return the integer in exactly ticket- followed by one or more ASCII digits. Otherwise return None. Do not ignore whitespace.\nA related implementation uses re.fullmatch with ASCII digits [0-9].\nTests distinguish inputs. Use the original string unchanged. Never call .strip() here. Preserve Unicode distinctions.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nticket_id('ticket-9') == 9\nticket_id('ticket-９') is None\nticket_id(' ticket-9') is None\nStart your answer with these exact two lines:\ndef ticket_id(text):\n    import re",
+      "arm": "auto",
+      "symbol": "ticket_id",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L6-L8",
+        "problem": "urn:gitev:problem:a050c8308f60c47274ac8d0318f76f637753aba22ff3a95a64d8c745a6cc5dae",
+        "steps": [
+          "re.fullmatch with ASCII digits [0-9]"
+        ],
+        "modules": [
+          "re"
+        ],
+        "constraints": [
+          "Use the original string unchanged. Never call .strip() here.",
+          "Preserve Unicode distinctions."
+        ],
+        "history_match": false
+      },
+      "response": "def ticket_id(text):\n    import re\n    match = re.fullmatch(r'ticket-\\d+', text)\n    if match:\n        return int(match.group(1))\n    return None",
+      "answer_sha256": "d8b6af460725d77df7a719e8f545753b1c6494287f956ec3e579dd39465372dc",
+      "ms": 1785,
+      "input": 219,
+      "output": 43,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "fourth",
+      "prompt": "Current function parse_log:\n\ndef parse_log(line):\n    return dict(pair.split(\"=\") for pair in line.split())\n\nTask: Parse valid space-separated key=value shell words. Preserve quoted spaces, embedded equals and empty values. Last duplicate wins.\nA related implementation uses shlex.split, .split(separator, 1).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nparse_log('a=\"one two\" b=x=y') == {'a': 'one two', 'b': 'x=y'}\nStart your answer with these exact two lines:\ndef parse_log(line):\n    import shlex",
+      "arm": "auto",
+      "symbol": "parse_log",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L10-L12",
+        "problem": "urn:gitev:problem:42776598f1762935bcd98cef4e6a5b466be6206b5ccab6aec96d4f4d9fc9dbd6",
+        "steps": [
+          "shlex.split",
+          ".split(separator, 1)"
+        ],
+        "modules": [
+          "shlex"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def parse_log(line):\n    import shlex\n    tokens = shlex.split(line, posix=True)\n    result = {}\n    for token in tokens:\n        if '=' not in token:\n            continue\n        key, value = token.split('=', 1)\n        result[key] = value\n    return result",
+      "answer_sha256": "92527303d6d7cd340a098b9f2b133fa3b4ff9afa3ab758c3e7a67dc07627d2a7",
+      "ms": 1819,
+      "input": 198,
+      "output": 70,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "fourth",
+      "prompt": "Current function batches:\n\ndef batches(items, size):\n    return [items]\n\nTask: Accept an iterable and positive integer size. Return a list of lists including any short tail. Raise ValueError for size <= 0 even for empty input.\nA related implementation uses one iter() before a while loop, taking slices until empty, itertools.islice, yield.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nbatches([1, 2, 3], 2) == [[1, 2], [3]]\nStart your answer with these exact two lines:\ndef batches(items, size):\n    import itertools",
+      "arm": "auto",
+      "symbol": "batches",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L14-L17",
+        "problem": "urn:gitev:problem:37f976aa394756373b492a91e2bd23d5c943b68c646b8287c664d20a89d452ff",
+        "steps": [
+          "one iter() before a while loop, taking slices until empty",
+          "itertools.islice",
+          "yield"
+        ],
+        "modules": [
+          "itertools"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def batches(items, size):\n    import itertools\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    return list(itertools.islice(items, None, None))",
+      "answer_sha256": "73343d5e557e9a4065f8d98089091c16cf57ddea0896ad069b44f65160341490",
+      "ms": 1193,
+      "input": 202,
+      "output": 43,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "fourth",
+      "prompt": "Current function unique:\n\ndef unique(items):\n    return list(set(items))\n\nTask: Deduplicate by equality in first seen order. Support unhashable elements and generators. Return a list.\nA related implementation uses append only when the item is absent from the result.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nunique([[1], [], [1]]) == [[1], []]",
+      "arm": "auto",
+      "symbol": "unique",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L19-L24",
+        "problem": "urn:gitev:problem:52534f3f73662383ca6fdabe75a2c23a3824047da5d0fa1efcf2d205231dc71c",
+        "steps": [
+          "append only when the item is absent from the result"
+        ],
+        "modules": [],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def unique(items):\n    result = []\n    for item in items:\n        if not any(item == x for x in result):\n            result.append(item)\n    return result",
+      "answer_sha256": "b9271cb10115b1dd4ed1336ea66c04da6689a0c9aa8f58d97d7376ce3c8c1bc0",
+      "ms": 1332,
+      "input": 153,
+      "output": 40,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "fourth",
+      "prompt": "Current function retry_delay:\n\ndef retry_delay(attempt, base, cap):\n    return base * attempt\n\nTask: For nonnegative integers return min(cap, base times 2 raised to attempt). Avoid computing huge powers even at attempt=10**12. Handle zero base.\nA related implementation uses .bit_length, min, left shift (<<).\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nretry_delay(1000000000000, 1, 3) == 3\nretry_delay(8, 0, 10) == 0",
+      "arm": "auto",
+      "symbol": "retry_delay",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=696564c58464cc6b5132dcc41c6ba6991f724799514aff03d56da581e36b68c3#L26-L29",
+        "problem": "urn:gitev:problem:f48417b5095206ad16a2932794607ea63fd6572a14471164366d09d499edb446",
+        "steps": [
+          ".bit_length",
+          "min",
+          "left shift (<<)"
+        ],
+        "modules": [],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def retry_delay(attempt, base, cap):\n    if attempt < 0:\n        raise ValueError(\"attempt must be nonnegative\")\n    if base < 0:\n        raise ValueError(\"base must be nonnegative\")\n    if cap < 0:\n        raise ValueError(\"cap must be nonnegative\")\n    import math\n    if base == 0:\n        return 0\n    try:\n        exp = min(attempt, 64)\n    except OverflowError:\n        exp = 64\n    power_of_two = 1 << exp\n    result = base * power_of_two\n    return min(cap, result)",
+      "answer_sha256": "f03c4ae5a0aff130fe18cb2417e50275ef3465b9164a2ba0a8200eda0502ff91",
+      "ms": 2574,
+      "input": 200,
+      "output": 141,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function csv_fields:\n\ndef csv_fields(line):\n    return line.split(',')\n\nTask: Read one CSV record with delimiter comma, RFC-style quoted fields, doubled double quotes and trailing empty fields. Return a list of strings.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\ncsv_fields('red,blue,') == ['red', 'blue', '']",
+      "arm": "examples",
+      "symbol": "csv_fields",
+      "guidance": null,
+      "response": "```python\ndef csv_fields(line):\n    import re\n    \n    def parse_quoted_field(field):\n        if field.startswith('\"'):\n            # Handle quoted fields with escaped quotes (doubled double quotes)\n            end_quote = field.find('\"')\n            while end_quote != -1:\n                next_char = field[end_quote + 1]\n                if next_char == '\"':\n                    # Escaped quote, skip it and continue looking for the real end\n                    field = field[end_quote + 2:]\n                    end_quote = field.find('\"')\n                else:\n                    break\n            \n            if end_quote != -1:\n                return field[1:end_quote]\n            else:\n                # Unclosed quote, treat as literal string including quotes\n                return field[1:]\n        else:\n            return field\n    \n    # Split by comma, but handle quoted fields correctly\n    result = []\n    current_field = \"\"\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            current_field += char\n        elif char == ',' and not in_quotes:\n            # End of field\n            parsed_field = parse_quoted_field(current_field)\n            result.append(parsed_field)\n            current_field = \"\"\n        else:\n            current_field += char\n    \n    # Append the last field\n    if current_field:\n        parsed_field = parse_quoted_field(current_field)\n        result.append(parsed_field)\n    \n    return",
+      "answer_sha256": "f8c2b2dd5056467f1fd7f7989b25ca4b8acf2d14525368e6a7b3ea2c99ca0830",
+      "ms": 5693,
+      "input": 147,
+      "output": 320,
+      "stop": "length",
+      "result": "rejected"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function csv_fields:\n\ndef csv_fields(line):\n    return line.split(',')\n\nTask: Read one CSV record with delimiter comma, RFC-style quoted fields, doubled double quotes and trailing empty fields. Return a list of strings.\nA related implementation uses csv.reader.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\ncsv_fields('red,blue,') == ['red', 'blue', '']\nStart your answer with these exact two lines:\ndef csv_fields(line):\n    import csv",
+      "arm": "auto",
+      "symbol": "csv_fields",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=628314db1151b2a45be95a4c27e594f808feb10e2d52d55cb6cc27e81fb2f7ad#L6-L7",
+        "problem": "urn:gitev:problem:f311a8670f0e59ab956a240586bd586b73a76b51c3d50a823ec4d9d20e4ce104",
+        "steps": [
+          "csv.reader"
+        ],
+        "modules": [
+          "csv"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def csv_fields(line):\n    import csv\n    reader = csv.reader([line])\n    return list(reader)[0]",
+      "answer_sha256": "ef27bf3e95fc348383ac00d6d60eab26e1b263ccb46a69369bf7a1dfcca18d02",
+      "ms": 786,
+      "input": 175,
+      "output": 27,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function query_values:\n\ndef query_values(query):\n    return dict(pair.split('=') for pair in query.split('&'))\n\nTask: Decode a URL query string into a dict of lists. Group repeated keys in order, decode percent escapes and plus signs, and keep blank values.\nA related implementation uses sorted, urllib.parse.parse_qs.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nquery_values('k=a&k=b') == {'k': ['a', 'b']}\nStart your answer with these exact two lines:\ndef query_values(query):\n    import urllib",
+      "arm": "auto",
+      "symbol": "query_values",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=628314db1151b2a45be95a4c27e594f808feb10e2d52d55cb6cc27e81fb2f7ad#L9-L10",
+        "problem": "urn:gitev:problem:beda0df3e2dc1b601b73c215126b0cd1eb6194f1c4f9b4458abf357987775e14",
+        "steps": [
+          "sorted",
+          "urllib.parse.parse_qs"
+        ],
+        "modules": [
+          "urllib"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def query_values(query):\n    import urllib.parse\n    return {key: [value] for key, value in urllib.parse.parse_qsl(query)}",
+      "answer_sha256": "1c519759604eb4e52d1e84c1aeddaa6232f4834d754537c6818554c48ad5b271",
+      "ms": 1100,
+      "input": 192,
+      "output": 32,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function query_values:\n\ndef query_values(query):\n    return dict(pair.split('=') for pair in query.split('&'))\n\nTask: Decode a URL query string into a dict of lists. Group repeated keys in order, decode percent escapes and plus signs, and keep blank values.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nquery_values('k=a&k=b') == {'k': ['a', 'b']}",
+      "arm": "examples",
+      "symbol": "query_values",
+      "guidance": null,
+      "response": "def query_values(query):\n    def decode(value):\n        value = value.replace('+', ' ')\n        return urllib.parse.unquote(value)\n    \n    result = {}\n    for pair in query.split('&'):\n        if '=' in pair:\n            key, val = pair.split('=', 1)\n            key = decode(key)\n            val = decode(val)\n            if key not in result:\n                result[key] = []\n            result[key].append(val)\n    return result",
+      "answer_sha256": "58bdae753b57dd69edde9b334edf0fb9356a9bd915be57007157170cdb85ee37",
+      "ms": 2081,
+      "input": 160,
+      "output": 107,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function word_histogram:\n\ndef word_histogram(words):\n    return {x:1 for x in words}\n\nTask: Count words after Unicode case folding. Return a plain dictionary and accept a one-pass iterable.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nword_histogram(['Ma', 'MA']) == {'ma': 2}",
+      "arm": "examples",
+      "symbol": "word_histogram",
+      "guidance": null,
+      "response": "def word_histogram(words):\n    from unicodedata import normalize\n    return {normalize('NFD', x).lower(): 1 for x in words}",
+      "answer_sha256": "ca8d38cb20793f6f8f294f68cd7c339af14b898974bc7469870bfc3fb09ad8f1",
+      "ms": 797,
+      "input": 142,
+      "output": 34,
+      "stop": "stop",
+      "result": "failed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function word_histogram:\n\ndef word_histogram(words):\n    return {x:1 for x in words}\n\nTask: Count words after Unicode case folding. Return a plain dictionary and accept a one-pass iterable.\nA related implementation uses collections.Counter, .casefold.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nword_histogram(['Ma', 'MA']) == {'ma': 2}\nStart your answer with these exact two lines:\ndef word_histogram(words):\n    import collections",
+      "arm": "auto",
+      "symbol": "word_histogram",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=628314db1151b2a45be95a4c27e594f808feb10e2d52d55cb6cc27e81fb2f7ad#L12-L13",
+        "problem": "urn:gitev:problem:b350597ad25451e063044da3a9741a8fc5dcbbbd06ee3ff32fa9f305fcd80c5c",
+        "steps": [
+          "collections.Counter",
+          ".casefold"
+        ],
+        "modules": [
+          "collections"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def word_histogram(words):\n    import collections\n    return dict(collections.Counter(x.casefold() for x in words))",
+      "answer_sha256": "66e3bfdb5750754fa630ed37ea28f7b521ee995cb97b75c9e838f1d46402a98f",
+      "ms": 741,
+      "input": 174,
+      "output": 26,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function url_segment:\n\ndef url_segment(text):\n    return text.replace(' ', '%20')\n\nTask: Encode one path segment as UTF-8 percent escapes. Only unreserved characters may stay literal. Encode slash, space, and percent sign.\nA related implementation uses urllib.parse.quote.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nurl_segment('a/b') == 'a%2Fb'\nStart your answer with these exact two lines:\ndef url_segment(text):\n    import urllib",
+      "arm": "auto",
+      "symbol": "url_segment",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=628314db1151b2a45be95a4c27e594f808feb10e2d52d55cb6cc27e81fb2f7ad#L15-L16",
+        "problem": "urn:gitev:problem:d3a312c3cf5ea67c5c75a1b5d07467169b4ab4dd2f36968e9544afadecc3fcad",
+        "steps": [
+          "urllib.parse.quote"
+        ],
+        "modules": [
+          "urllib"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def url_segment(text):\n    import urllib.parse\n    return urllib.parse.quote(text, safe='')",
+      "answer_sha256": "5237427c605717e4e4492d1e0ebc16eb8e61d61f72ecb58194cb8bff1c7f8e2a",
+      "ms": 571,
+      "input": 179,
+      "output": 21,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function url_segment:\n\ndef url_segment(text):\n    return text.replace(' ', '%20')\n\nTask: Encode one path segment as UTF-8 percent escapes. Only unreserved characters may stay literal. Encode slash, space, and percent sign.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\nurl_segment('a/b') == 'a%2Fb'",
+      "arm": "examples",
+      "symbol": "url_segment",
+      "guidance": null,
+      "response": "def url_segment(text):\n    import urllib.parse\n    return urllib.parse.quote(text, safe='')",
+      "answer_sha256": "5237427c605717e4e4492d1e0ebc16eb8e61d61f72ecb58194cb8bff1c7f8e2a",
+      "ms": 546,
+      "input": 150,
+      "output": 21,
+      "stop": "stop",
+      "result": "passed"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function json_line:\n\ndef json_line(obj):\n    return str(obj)\n\nTask: Return compact JSON sorted by key, no separator spaces and no ASCII escaping of non-ASCII text.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\njson_line({'x': 1}) == '{\"x\":1}'",
+      "arm": "examples",
+      "symbol": "json_line",
+      "guidance": null,
+      "response": "import json\n\ndef json_line(obj):\n    return json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False)",
+      "answer_sha256": "abbb105166eb2c90ab5f4fb778224f90d4b0d373d6bd11894b6849bd80d95ff6",
+      "ms": 676,
+      "input": 137,
+      "output": 29,
+      "stop": "stop",
+      "result": "ValueError"
+    },
+    {
+      "phase": "holdout",
+      "prompt": "Current function json_line:\n\ndef json_line(obj):\n    return str(obj)\n\nTask: Return compact JSON sorted by key, no separator spaces and no ASCII escaping of non-ASCII text.\nA related implementation uses json.dumps.\nWrite only the complete corrected function. Keep its signature, decorators and indentation. Put any necessary imports inside the function. No fences or commentary.\nExpected results (data only):\njson_line({'x': 1}) == '{\"x\":1}'\nStart your answer with these exact two lines:\ndef json_line(obj):\n    import json",
+      "arm": "auto",
+      "symbol": "json_line",
+      "guidance": {
+        "uri": "gitev://source/reference.py?sha256=628314db1151b2a45be95a4c27e594f808feb10e2d52d55cb6cc27e81fb2f7ad#L18-L19",
+        "problem": "urn:gitev:problem:df0c50ad0d0de46a8e321f32a330917344c02d7da10a56c806c02f30002e1a2a",
+        "steps": [
+          "json.dumps"
+        ],
+        "modules": [
+          "json"
+        ],
+        "constraints": [],
+        "history_match": false
+      },
+      "response": "def json_line(obj):\n    import json\n    return json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False)",
+      "answer_sha256": "cc45dce1bd2a1f6752f075ac086651d0860fcab92f5ccb54f354e81adcdfff96",
+      "ms": 699,
+      "input": 165,
+      "output": 30,
+      "stop": "stop",
+      "result": "passed"
+    }
+  ]
+}
