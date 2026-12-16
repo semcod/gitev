@@ -24,6 +24,10 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 - [GitEv SLM repair pilot](analysis/slm-repair-pilot.md) — CLI restoration, interrupted writes, paired hint trials and diagnostic retries.
 - [GitEv SLM guidance](analysis/slm-guidance.md) — paired URL and iterator trials, [policy evidence](assets/slm-guidance/attempts.json) and [report manifest](analysis/slm-guidance.report.json).
 
+## Refactoring Plans
+
+- [Program refaktoryzacji bibliotek semcod z GitEv](refactoring/gitev-refactoring-programme.md) — fale A–D według skanu hotspotów 14 repozytoriów i funkcje GitEv G1–G6 wynikające z pilotaży.
+
 ## Architecture Decisions
 
 - [`decisions/tellmesh-lease-integration.md`](decisions/tellmesh-lease-integration.md) — extract change-lease lifecycle into standalone TellMesh repo `tellmesh/urilease` (`lease://`) and integrate `semcod/gitev` via `gitev.lease_mesh` (`semcod/gitev#26`)
