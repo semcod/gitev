@@ -1,0 +1,27 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-062",
+  "summary": "Add gitev.slm stage: overlay a verified preview on a full tracked copy so checks can run",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-062/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/slm/__init__.py",
+    "semcod/gitev/gitev/slm/__main__.py",
+    "semcod/gitev/gitev/slm/stage.py",
+    "semcod/gitev/tests/test_slm_stage.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
