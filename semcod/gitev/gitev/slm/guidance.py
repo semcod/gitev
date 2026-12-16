@@ -8,12 +8,14 @@ import re
 import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
+from urllib.parse import parse_qs, urlsplit
 
 from ..experience import rank
 from ..fingerprints import digest_bytes, digest_json_strict
 from .slices import address, first_line, functions
 
 # These describe syntax found in the reference, not the desired implementation.
+_ITERATOR_LOOP = "one iter() before a while loop, taking slices until empty"
 _APIS = {
     "re.fullmatch", "re.escape", "re.sub", "shlex.split", "shlex.join",
     "json.loads", "json.dumps", "csv.reader", "csv.DictReader",
@@ -34,6 +36,7 @@ class Reference:
     uri: str
     terms: frozenset
     steps: tuple
+    query_chain: bool
 
 
 def _terms(text):
@@ -98,15 +101,24 @@ def _iterator_loop(fn, imports):
     return False
 
 
+def _query_argument(call, imports):
+    """Recognize parse_qs(urlsplit(...).query), including import aliases."""
+    arg = call.args[0] if call.args else None
+    return (isinstance(arg, ast.Attribute) and arg.attr == "query"
+            and isinstance(arg.value, ast.Call)
+            and _call(arg.value, imports) == "urllib.parse.urlsplit")
+
+
 def _steps(fn, imports):
     """List source operations, visiting comprehension inputs before their results."""
     if len(fn.body) > 80:
-        return ()
+        return (), False
     imports = imports | _imports(fn.body)
     pending = list(reversed(fn.body))
     steps = []
+    query_chain = False
     if _iterator_loop(fn, imports):
-        steps.append("one iter() before a while loop, taking slices until empty")
+        steps.append(_ITERATOR_LOOP)
     while pending and len(steps) < 6:
         node = pending.pop()
         if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
@@ -114,6 +126,8 @@ def _steps(fn, imports):
         step = None
         if isinstance(node, ast.Call):
             step = _call(node, imports)
+            if step == "urllib.parse.parse_qs" and _query_argument(node, imports):
+                query_chain = True
         elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.LShift):
             step = "left shift (<<)"
         elif isinstance(node, ast.Yield):
@@ -138,14 +152,13 @@ def _steps(fn, imports):
         else:
             children = list(ast.iter_child_nodes(node))
         pending.extend(reversed(children))
-    return tuple(steps)
+    return tuple(steps), query_chain
 
 
-def _contrasts(samples):
+def _contrasts(tests):
     """Recognize transformations that collapse distinct literal test outcomes."""
     values = {}
-    for example in samples:
-        test = ast.parse(example, mode="eval").body
+    for test in tests:
         args = test.left.args
         if len(args) == 1 and isinstance(args[0], ast.Constant) and isinstance(args[0].value, str):
             values[args[0].value] = ast.literal_eval(test.comparators[0])
@@ -157,15 +170,35 @@ def _contrasts(samples):
     )]
 
 
-def _adapt(steps, goal, samples):
+def _matches_url_query(tests, keep_blanks):
+    """Require a nonempty result and agreement on every visible example."""
+    found = False
+    for test in tests:
+        args = test.left.args
+        if len(args) != 1 or not isinstance(args[0], ast.Constant) or not isinstance(args[0].value, str):
+            return False
+        try:
+            url = urlsplit(args[0].value)
+        except ValueError:
+            return False
+        if not url.scheme or not url.netloc:
+            return False
+        expected = ast.literal_eval(test.comparators[0])
+        decoded = parse_qs(url.query, keep_blank_values=keep_blanks)
+        if decoded != expected or list(decoded) != list(expected):
+            return False
+        found = found or bool(decoded)
+    return found
+
+
+def _adapt(steps, goal, tests, *, sort_requested, keep_blanks, url_query):
     """Use only the declared task and visible examples to narrow reference advice."""
     steps = list(steps)
-    rules = _contrasts(samples)
-    outputs = [ast.literal_eval(ast.parse(x, mode="eval").body.comparators[0])
-               for x in samples]
+    rules = _contrasts(tests)
+    outputs = [ast.literal_eval(t.comparators[0]) for t in tests]
     if ("re.fullmatch with ASCII digits [0-9]" in steps
             and "Preserve Unicode distinctions." in rules
-            and re.search(r"\bASCII digits\b", goal, re.I)):
+            and re.search(r"\bASCII digits\b", goal, re.IGNORECASE)):
         rules.append("For ASCII-only matching pass flags=re.ASCII to re.fullmatch. Use [0-9] for digits.")
         if any(type(out) is int for out in outputs):
             rules.append("Capture the digits in parentheses before converting group(1) to an integer.")
@@ -174,15 +207,25 @@ def _adapt(steps, goal, samples):
             and any(out for out in outputs)
             and all(isinstance(part, list) for out in outputs for part in out)):
         steps.remove("yield")
-        rules.append("In each iteration take a list of up to the requested size with itertools.islice. "
-                     "Append each nonempty list and return the collected lists.")
+        if _ITERATOR_LOOP in steps:
+            rules.append("First put import itertools inside the function. "
+                         "Create one iterator before the loop. In a while True loop take "
+                         "batch = list(itertools.islice(iterator, size)). Break only if batch is empty. "
+                         "Append each nonempty batch, including a short one. After the loop return the collected lists.")
+        else:
+            rules.append("In each iteration take a list of up to the requested size with itertools.islice. "
+                         "Append each nonempty list and return the collected lists.")
     if ("urllib.parse.parse_qs" in steps and outputs
             and all(isinstance(out, dict) for out in outputs)
             and any(out for out in outputs)
             and all(isinstance(v, list) for out in outputs for v in out.values())):
-        if not re.search(r"\b(?:sort|sorted|sorting)\b", goal, re.I):
+        if not sort_requested:
             steps = [step for step in steps if step != "sorted"]
-        if re.search(r"(?:^|[.,]\s*|\band\s+)(?:keep|preserve|retain) blank values\b", goal, re.I):
+        if url_query:
+            option = ", keep_blank_values=True" if keep_blanks else ""
+            rules.append("Return urllib.parse.parse_qs(urllib.parse.urlsplit(url).query" + option
+                         + ") using the actual parameter name. It decodes plus signs as spaces.")
+        elif keep_blanks:
             rules.append("Use urllib.parse.parse_qs with keep_blank_values=True for a dict of lists.")
     return steps, rules
 
@@ -201,11 +244,11 @@ class Guidance:
             imports = _imports(tree.body)
             digest = digest_bytes(data)
             for _, fn in functions(tree):
-                steps = _steps(fn, imports)
+                steps, query_chain = _steps(fn, imports)
                 if not steps:
                     continue
                 uri = address(path, digest, first_line(fn), fn.end_lineno)
-                ref = Reference(uri, _terms(fn.name), steps)
+                ref = Reference(uri, _terms(fn.name), steps, query_chain)
                 for term in ref.terms:
                     self.by_term[term].add(ref)
 
@@ -230,10 +273,21 @@ class Guidance:
             return None
         top = max(score for score, _ in ranked)
         winners = [ref for score, ref in ranked if score == top]
+        tests = [ast.parse(x, mode="eval").body for x in samples]
+        sort_requested = bool(re.search(r"\b(?:sort|sorted|sorting)\b", goal, re.IGNORECASE))
+        keep_blanks = bool(re.search(
+            r"(?:^|[.,]\s*|\band\s+)(?:keep|preserve|retain) blank values\b", goal, re.IGNORECASE))
+        # Never promote a lower ranked or historically unsuccessful reference.
+        chains = [ref for ref in winners if ref.query_chain]
+        url_query = (bool(chains) and not sort_requested and {"url", "query"} <= task
+                     and _matches_url_query(tests, keep_blanks))
+        if url_query:
+            winners = chains
         if len({ref.steps for ref in winners}) > 1:
             return None
         best = min(winners, key=lambda ref: ref.uri)
-        steps, constraints = _adapt(best.steps, goal, samples)
+        steps, constraints = _adapt(best.steps, goal, tests, sort_requested=sort_requested,
+                                    keep_blanks=keep_blanks, url_query=url_query)
         modules = sorted({"urllib.parse" if step.startswith("urllib.parse.") else step.split(".")[0]
                           for step in steps if step.split(" ")[0] in _APIS})
         return {"uri": best.uri, "problem": problem, "steps": steps,

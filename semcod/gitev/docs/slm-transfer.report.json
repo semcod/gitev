@@ -1,0 +1,449 @@
+{
+  "schema": "gitev.slm.paired-hints/v1",
+  "date": "2026-12-16",
+  "authority": "none",
+  "base": "a7e90e4236bc5373558f5da3b700fd531702f60d",
+  "via": "local Ollama",
+  "sandbox": {
+    "repository": "dockuri/willbench",
+    "commit": "45cee2fb42ffcf3b6be7849fe59572fd97993c67",
+    "entry": "willbench.code_bench.execute_test"
+  },
+  "series": [
+    {
+      "id": "transfer",
+      "frozen_sha256": "0a3c621c73484bb8179ba290ff893607f55b7f9d6907f264f8062b9633df14ca",
+      "frozen": {
+        "arms": [
+          "baseline",
+          "candidate"
+        ],
+        "model_sha256": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "options": {
+          "model": "qwen3.5:4b",
+          "options": {
+            "num_ctx": 4096,
+            "num_predict": 320,
+            "seed": 42,
+            "temperature": 0
+          },
+          "stream": false,
+          "think": false
+        },
+        "order": "alternate by task, baseline first for task zero",
+        "reference": "from itertools import islice\nfrom urllib.parse import parse_qs as pairs, urlsplit as split\nimport re\n\ndef segment_source(rows, k):\n    source = iter(rows)\n    while block := tuple(islice(source, k)):\n        yield block\n\ndef bundle_rows(xs, count):\n    seq = iter(xs)\n    while values := list(islice(seq, count)):\n        yield values\n\ndef packet_source(numbers, width):\n    stream = iter(numbers)\n    while group := tuple(islice(stream, width)):\n        yield group\n\ndef facet_names(link):\n    return sorted(pairs(split(link).query))\n\ndef facet_label(x):\n    return re.fullmatch('[a-z]+', x)\n\ndef filter_labels(site):\n    return sorted(pairs(split(site).query))\n\ndef option_names(s):\n    return sorted(pairs(split(s).query))\n\ndef option_number(s):\n    return re.fullmatch('[0-9]+', s)\n",
+        "success": "first complete reply passes scope, visible and hidden checks",
+        "tasks": [
+          {
+            "args": "cards, size",
+            "before": "[list(cards)]",
+            "checks": "assert f((x for x in [None,0,False,4,5,6,7]),3)==[[None,0,False],[4,5,6],[7]]\nassert f(iter([]),4)==[]\nassert f(iter('abcd'),2)==[['a','b'],['c','d']]\nassert f(iter([9,8]),1)==[[9],[8]]\nfor invalid in (0,-2):\n    try: f(iter([]),invalid)\n    except ValueError: pass\n    else: raise AssertionError('invalid width accepted')",
+            "example": "segment_cards([1, 2, 3, 4], 3) == [[1, 2, 3], [4]]",
+            "family": "batch",
+            "goal": "Split a one-pass sequence into a list of lists of size elements in order. Include a short last segment. Raise ValueError if size <= 0.",
+            "name": "segment_cards"
+          },
+          {
+            "args": "link",
+            "before": "{}",
+            "checks": "assert f('https://x:89/p?k=1&z=&k=a+b&x=%2B&k=3#k=4') == {'k':['1','a b','3'],'z':[''],'x':['+']}\nassert f('https://test.invalid/#?x=y')=={}\nassert f('https://test.invalid/?q=%C3%B3&x=3%26a%3D&x=')=={'q':['ó'],'x':['3&a=','']}\nassert list(f('https://test.invalid/?b=1&a=1&b=3'))==['b','a']",
+            "example": "facet_lookup('https://test.invalid/items?f=red&f=blue') == {'f': ['red','blue']}",
+            "family": "url",
+            "goal": "Decode the query from a full URL into a dict of lists. Keep blank values and the original order of keys and repeated values. Exclude the fragment.",
+            "name": "facet_lookup"
+          },
+          {
+            "args": "lines, limit",
+            "before": "list(lines)",
+            "checks": "assert f((x for x in [None,0,False,4,5,6,7]),3)==[[None,0,False],[4,5,6],[7]]\nassert f(iter([]),4)==[]\nassert f(iter('abcd'),2)==[['a','b'],['c','d']]\nassert f(iter([9,8]),1)==[[9],[8]]\nfor invalid in (0,-2):\n    try: f(iter([]),invalid)\n    except ValueError: pass\n    else: raise AssertionError('invalid width accepted')",
+            "example": "bundle_lines(['a','b','c'],2) == [['a','b'],['c']]",
+            "family": "batch",
+            "goal": "Consume lines once and return successive lists in a list. Each group holds limit lines except for a possible shorter last group. Raise ValueError for a limit below one.",
+            "name": "bundle_lines"
+          },
+          {
+            "args": "address",
+            "before": "dict(x.split('=') for x in address.split('&'))",
+            "checks": "assert f('https://x:89/p?k=1&z=&k=a+b&x=%2B&k=3#k=4') == {'k':['1','a b','3'],'z':[''],'x':['+']}\nassert f('https://test.invalid/#?x=y')=={}\nassert f('https://test.invalid/?q=%C3%B3&x=3%26a%3D&x=')=={'q':['ó'],'x':['3&a=','']}\nassert list(f('https://test.invalid/?b=1&a=1&b=3'))==['b','a']",
+            "example": "filter_index('http://store.invalid/?n=1&n=') == {'n':['1','']}",
+            "family": "url",
+            "goal": "Decode URL query parameters to an insertion ordered dictionary of lists and preserve blank values. Ignore the fragment. Keep duplicate values in order.",
+            "name": "filter_index"
+          },
+          {
+            "args": "stream, capacity",
+            "before": "[stream]",
+            "checks": "assert f((x for x in [None,0,False,4,5,6,7]),3)==[[None,0,False],[4,5,6],[7]]\nassert f(iter([]),4)==[]\nassert f(iter('abcd'),2)==[['a','b'],['c','d']]\nassert f(iter([9,8]),1)==[[9],[8]]\nfor invalid in (0,-2):\n    try: f(iter([]),invalid)\n    except ValueError: pass\n    else: raise AssertionError('invalid width accepted')",
+            "example": "packet_groups([6,7],1) == [[6],[7]]",
+            "family": "batch",
+            "goal": "Make a list of lists from an iterable in input order without re-reading it. Take capacity items per group and keep any remainder. Nonpositive capacity raises ValueError.",
+            "name": "packet_groups"
+          },
+          {
+            "args": "href",
+            "before": "href.split(\"?\")[-1]",
+            "checks": "assert f('https://x:89/p?k=1&z=&k=a+b&x=%2B&k=3#k=4') == {'k':['1','a b','3'],'z':[''],'x':['+']}\nassert f('https://test.invalid/#?x=y')=={}\nassert f('https://test.invalid/?q=%C3%B3&x=3%26a%3D&x=')=={'q':['ó'],'x':['3&a=','']}\nassert list(f('https://test.invalid/?b=1&a=1&b=3'))==['b','a']",
+            "example": "option_values('https://a.invalid/search?c=red+blue') == {'c':['red blue']}",
+            "family": "url",
+            "goal": "Read the query of an absolute URL into a dictionary of decoded lists, retain blank values and keep the order of appearance. Skip the fragment.",
+            "name": "option_values"
+          }
+        ]
+      },
+      "arms": {
+        "baseline": {
+          "guidance_sha256": "72f1302ff33e094446bf98f8a2a7f22dba3d885033a43f99d7763c901546ec5f",
+          "plan_pin": "f3b48af100c91f5bed48a00655a703aae86e260d9a54e371006126b0eb62ce04"
+        },
+        "candidate": {
+          "guidance_sha256": "fda18247988ad11946594043aa500db5eb095c019a552f188ee56a6bd7e140bc",
+          "plan_pin": "cff185e24c464d6f3b1c96361586f0394a215061fad3371892048982db96adb4"
+        }
+      },
+      "runs": [
+        {
+          "name": "segment_cards",
+          "arm": "baseline",
+          "result": "passed",
+          "answer_sha256": "e3cb26d84537e6a96282483e069a9f782574281f9379fcb8d6ce1f2cec182e56",
+          "messages_sha256": "d4fcb0b066200e2cb6b57594c8e93c5237fdd9a39f4e45692f1cad09e45d38c8",
+          "stop": "stop",
+          "ms": 15992,
+          "input": 243,
+          "output": 79
+        },
+        {
+          "name": "facet_lookup",
+          "arm": "baseline",
+          "result": "rejected",
+          "answer_sha256": "2bbe0b5c2f4a6f44839c54dfefbe729c9d1fe5e21514a9811b7f875f34fde394",
+          "messages_sha256": "3aebb0e6631c3f911522f7102c8f076e7cd7ecccfa8aacf91bb32f7b52cfd381",
+          "stop": "stop",
+          "ms": 1228,
+          "input": 157,
+          "output": 49
+        },
+        {
+          "name": "bundle_lines",
+          "arm": "baseline",
+          "result": "failed",
+          "answer_sha256": "3613e364a7cc4126a6c901f992b1c0ca80a981e429152889866cb5c626f808af",
+          "messages_sha256": "47f0fc2e4c94d619a52422d85ef11120496aa98f39fb964adace2e90cfb27639",
+          "stop": "stop",
+          "ms": 1409,
+          "input": 239,
+          "output": 52
+        },
+        {
+          "name": "filter_index",
+          "arm": "baseline",
+          "result": "failed",
+          "answer_sha256": "2c0184e6f83b0f57ea01a710109f67c6bafc21badf7b8cbd76c15ad4b8c576e7",
+          "messages_sha256": "ce973fc92e448c81eab8caece01076f9e4d84e3445ffa91891f9a39d2fe2d40e",
+          "stop": "stop",
+          "ms": 2826,
+          "input": 219,
+          "output": 45
+        },
+        {
+          "name": "packet_groups",
+          "arm": "baseline",
+          "result": "passed",
+          "answer_sha256": "a4d3e3beead7cda9997bc2b2b33cef414acfc97251e38a837c18cd25c38f1038",
+          "messages_sha256": "782c2a4da005ff8e1bb6d58f2df8f5e3000fb8a97bc0da0becbc22eb3735962c",
+          "stop": "stop",
+          "ms": 2412,
+          "input": 233,
+          "output": 79
+        },
+        {
+          "name": "option_values",
+          "arm": "baseline",
+          "result": "rejected",
+          "answer_sha256": "39c4fee8511f4691ed9945e89d7afd4fdf1b3203a93c141c9071dd78a0a0bbc1",
+          "messages_sha256": "caeffdde00825db1f3085e17e613f334f04334949a390c3c59809056bad7be7d",
+          "stop": "stop",
+          "ms": 1950,
+          "input": 158,
+          "output": 89
+        },
+        {
+          "name": "segment_cards",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "679ad80548dc23bc50f8a13c5420f898b7678a93a7d6fe5e7e853c9cdc8d2b9d",
+          "messages_sha256": "049f0f20a96651a0e29002ffa6f345332a4ba5ee4636229b54539d7ccad9c2b0",
+          "stop": "stop",
+          "ms": 2031,
+          "input": 265,
+          "output": 79
+        },
+        {
+          "name": "facet_lookup",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "c5785f2d6126586d59cda8c647f902258b10e2f7a579eaca063b8950f414f18c",
+          "messages_sha256": "9bca30fd0bbcc9a7c464218d725ce01940a78d909adedabb2f3ee77894e95c13",
+          "stop": "stop",
+          "ms": 1121,
+          "input": 231,
+          "output": 32
+        },
+        {
+          "name": "bundle_lines",
+          "arm": "candidate",
+          "result": "failed",
+          "answer_sha256": "0be904fb824baa22617be7a348fe7e52cb43679f4212e5d5261e315540bf1a5c",
+          "messages_sha256": "b1a24f4c1f72276bed4814e71ba2cef32d7b8da911bf80246d7954ed5a9ce013",
+          "stop": "stop",
+          "ms": 1832,
+          "input": 261,
+          "output": 77
+        },
+        {
+          "name": "filter_index",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "524676f685e3993c2f849d9643f5513be415c449cc657f50872a16878695ba17",
+          "messages_sha256": "8747e84ed244661bc22e57de5017daa97b179ef3da633309af765c46083ab747",
+          "stop": "stop",
+          "ms": 1112,
+          "input": 236,
+          "output": 40
+        },
+        {
+          "name": "packet_groups",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "143cce01ae40d28b297fd07d180536d9231cff69049c49bc5c5e2c1f5bfdee86",
+          "messages_sha256": "43d287438b13371b22754c253040bba1797e12c80562ab6d7a033339d779fcbc",
+          "stop": "stop",
+          "ms": 2057,
+          "input": 255,
+          "output": 79
+        },
+        {
+          "name": "option_values",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "573997fbd06e6c3f1ac70b030fb6e9ebf219581352823ee38c81d17f111f366e",
+          "messages_sha256": "da7c2e0f1c46582aa1ebfae15fbc9514e746975b63b3faf12bd722549be1cd3d",
+          "stop": "stop",
+          "ms": 1356,
+          "input": 232,
+          "output": 32
+        }
+      ],
+      "diagnostics": [
+        {
+          "role": "test_retry",
+          "name": "bundle_lines",
+          "result": "failed",
+          "answer_sha256": "0be904fb824baa22617be7a348fe7e52cb43679f4212e5d5261e315540bf1a5c",
+          "messages_sha256": "3a213a6a67f7e0af26d2bbf92f84e0cf5ca29927ec9df79d3b4043cb8e88f849",
+          "stop": "stop",
+          "ms": 14904,
+          "input": 276,
+          "output": 77
+        },
+        {
+          "role": "known_case",
+          "name": "page_rows",
+          "result": "failed",
+          "answer_sha256": "61cb41c4e89ae0b2df0270f05c9daea865b9195f49e6554396f38ad6d707744e",
+          "messages_sha256": "d47dd8f24a411f89ad7df65199c8e9113087e59d80f626551547250b4bdfb0d2",
+          "stop": "stop",
+          "ms": 1595,
+          "input": 257,
+          "output": 75
+        },
+        {
+          "role": "known_case",
+          "name": "tag_map",
+          "result": "passed",
+          "answer_sha256": "7c9b77d8afcc38b3dba8a59bceb10fdb1ca5d28b98bb0d9bf47f65af652f035a",
+          "messages_sha256": "b6c8f16970848e2465cb08d5a0bfcf41b274e71d751015390a937b2a913e7ce8",
+          "stop": "stop",
+          "ms": 932,
+          "input": 237,
+          "output": 32
+        }
+      ],
+      "integration": {
+        "mode": "agent_assisted",
+        "only_edit": "Add local import itertools to bundle_lines",
+        "passed": 6,
+        "combined_sha256": "dc55212ebc0b1747127a618bb5f2d16c1f983131d526d944e22425d9a08b545a"
+      }
+    },
+    {
+      "id": "import",
+      "frozen_sha256": "ba10096d4fa1098cdb321069333b39986c6ead61d5bc887af81409928aeefdde",
+      "frozen": {
+        "arms": [
+          "baseline",
+          "candidate"
+        ],
+        "intervention": "Compare batch guidance with the same guidance plus an explicit local import requirement",
+        "model_sha256": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "options": {
+          "model": "qwen3.5:4b",
+          "options": {
+            "num_ctx": 4096,
+            "num_predict": 320,
+            "seed": 42,
+            "temperature": 0
+          },
+          "stream": false,
+          "think": false
+        },
+        "order": "alternate by task, baseline first for task zero",
+        "reference": "from itertools import islice\n\ndef segment_source(rows, k):\n    source = iter(rows)\n    while block := tuple(islice(source, k)):\n        yield block\n\ndef bundle_rows(xs, count):\n    seq = iter(xs)\n    while values := list(islice(seq, count)):\n        yield values\n\ndef packet_source(numbers, width):\n    stream = iter(numbers)\n    while group := tuple(islice(stream, width)):\n        yield group\n\n",
+        "success": "first complete reply passes scope, visible and hidden checks",
+        "tasks": [
+          {
+            "args": "records, count",
+            "before": "[records]",
+            "checks": "assert f((x for x in [None,0,False,4,5,6,7]),3)==[[None,0,False],[4,5,6],[7]]\nassert f(iter([]),4)==[]\nassert f(iter('abcd'),2)==[['a','b'],['c','d']]\nassert f(iter([9,8]),1)==[[9],[8]]\nfor invalid in (0,-2):\n    try: f(iter([]),invalid)\n    except ValueError: pass\n    else: raise AssertionError('invalid width accepted')",
+            "example": "bundle_records([10,20,30],2) == [[10,20],[30]]",
+            "family": "batch",
+            "goal": "Consume the iterator in order and return lists of count records in a list. Include the final partial list. Raise ValueError if count is not positive.",
+            "name": "bundle_records"
+          },
+          {
+            "args": "feed, step",
+            "before": "list(feed)",
+            "checks": "assert f((x for x in [None,0,False,4,5,6,7]),3)==[[None,0,False],[4,5,6],[7]]\nassert f(iter([]),4)==[]\nassert f(iter('abcd'),2)==[['a','b'],['c','d']]\nassert f(iter([9,8]),1)==[[9],[8]]\nfor invalid in (0,-2):\n    try: f(iter([]),invalid)\n    except ValueError: pass\n    else: raise AssertionError('invalid width accepted')",
+            "example": "segment_feed(['x','y'],3) == [['x','y']]",
+            "family": "batch",
+            "goal": "Split a stream in one pass into a list of consecutive lists of length step. Keep the final incomplete list. Reject a step below 1 with ValueError.",
+            "name": "segment_feed"
+          },
+          {
+            "args": "events, n",
+            "before": "[list(events)]",
+            "checks": "assert f((x for x in [None,0,False,4,5,6,7]),3)==[[None,0,False],[4,5,6],[7]]\nassert f(iter([]),4)==[]\nassert f(iter('abcd'),2)==[['a','b'],['c','d']]\nassert f(iter([9,8]),1)==[[9],[8]]\nfor invalid in (0,-2):\n    try: f(iter([]),invalid)\n    except ValueError: pass\n    else: raise AssertionError('invalid width accepted')",
+            "example": "packet_batches([0,1,2],1) == [[0],[1],[2]]",
+            "family": "batch",
+            "goal": "Batch the iterable into a list of lists of n events, in order, preserving any short last group. Raise ValueError when n <= 0.",
+            "name": "packet_batches"
+          },
+          {
+            "args": "buffer, width",
+            "before": "list(buffer)",
+            "checks": "assert f((x for x in [None,0,False,4,5,6,7]),3)==[[None,0,False],[4,5,6],[7]]\nassert f(iter([]),4)==[]\nassert f(iter('abcd'),2)==[['a','b'],['c','d']]\nassert f(iter([9,8]),1)==[[9],[8]]\nfor invalid in (0,-2):\n    try: f(iter([]),invalid)\n    except ValueError: pass\n    else: raise AssertionError('invalid width accepted')",
+            "example": "bundle_buffer('abc',2) == [['a','b'],['c']]",
+            "family": "batch",
+            "goal": "Return a list of consecutive lists, each of width elements except the last, from this one-pass iterable. Keep the tail. For width <= 0 raise ValueError.",
+            "name": "bundle_buffer"
+          }
+        ]
+      },
+      "arms": {
+        "baseline": {
+          "guidance_sha256": "fda18247988ad11946594043aa500db5eb095c019a552f188ee56a6bd7e140bc",
+          "plan_pin": "a84a9f7b5c4e7201d2a24e30e58223b3daa0979cfec056a1776517a5b3c7e51e"
+        },
+        "candidate": {
+          "guidance_sha256": "a7e3fc6dcf1463c55c673e4bb3c4609a66140629d3e44fd2bb7a83d19c832269",
+          "plan_pin": "949f4ffbdbd37200cae34d2e3e3fd2e7c0682e2b684776e43e2ae184950b0b87"
+        }
+      },
+      "runs": [
+        {
+          "name": "bundle_records",
+          "arm": "baseline",
+          "result": "passed",
+          "answer_sha256": "56e9abedf552d41b8c564d50857748aebaaf358d988800e4fee97d77c426db11",
+          "messages_sha256": "a619001eeeaa93e631ba6ac6dff38b7315c63a9c4c78ecbc73be6032e35ffa56",
+          "stop": "stop",
+          "ms": 2645,
+          "input": 264,
+          "output": 88
+        },
+        {
+          "name": "segment_feed",
+          "arm": "baseline",
+          "result": "failed",
+          "answer_sha256": "c5f0dcf4c12c6254b08bf82121a4ed4d18839f9af90cf096ac7424e7bfd32c5d",
+          "messages_sha256": "71e64ab2c4292e04d17a6242b8fa9e057f0c51143cb5ec81b8c526e1b18d4b80",
+          "stop": "stop",
+          "ms": 1895,
+          "input": 253,
+          "output": 78
+        },
+        {
+          "name": "packet_batches",
+          "arm": "baseline",
+          "result": "passed",
+          "answer_sha256": "f9f081fd82412af4a1fe5d0c47530c3c6572ad92e4c991ce37cf092840539fd2",
+          "messages_sha256": "7be9c112cd5e920e06abb9e73c9e1a74f359ca4297d3e487ef45d0897f76b663",
+          "stop": "stop",
+          "ms": 3906,
+          "input": 258,
+          "output": 79
+        },
+        {
+          "name": "bundle_buffer",
+          "arm": "baseline",
+          "result": "failed",
+          "answer_sha256": "c75c9b2d33fd8aa33253cb0272feafce759bc3085ef098b65850ccedca15fc9a",
+          "messages_sha256": "0f229c4b31ddff351da8507556e3b2219c5d22f1b1537304d9604c294f4a134b",
+          "stop": "stop",
+          "ms": 4087,
+          "input": 255,
+          "output": 75
+        },
+        {
+          "name": "bundle_records",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "56e9abedf552d41b8c564d50857748aebaaf358d988800e4fee97d77c426db11",
+          "messages_sha256": "80425b17b1e2e0ff156c82ed4861f13ddba03f6417f7a3f6d4e0303981f1a234",
+          "stop": "stop",
+          "ms": 2070,
+          "input": 272,
+          "output": 88
+        },
+        {
+          "name": "segment_feed",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "0b7bb3f90767e51dbcbc7443df022d5511c1882dd87cded0ef4e6c0ef8ec2509",
+          "messages_sha256": "96feeba7aec62f5efe31e1ea88f3dd528f3fde741ef7265f05ecc4db9221fcfd",
+          "stop": "stop",
+          "ms": 2261,
+          "input": 261,
+          "output": 82
+        },
+        {
+          "name": "packet_batches",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "f9f081fd82412af4a1fe5d0c47530c3c6572ad92e4c991ce37cf092840539fd2",
+          "messages_sha256": "5cd4bb89c33d74337e2fb5cc38917c4569ecccdfc711e406421e392503ebe32f",
+          "stop": "stop",
+          "ms": 1959,
+          "input": 266,
+          "output": 79
+        },
+        {
+          "name": "bundle_buffer",
+          "arm": "candidate",
+          "result": "passed",
+          "answer_sha256": "cba9b4d8c6bf1d1cde0afeb3021a017b59164f61c096eef566829d8c1a2c4671",
+          "messages_sha256": "d2c5571380d157cb9f5e8422862a671d2e3ac81fe06ea717f20018c66c30b658",
+          "stop": "stop",
+          "ms": 1950,
+          "input": 263,
+          "output": 79
+        }
+      ],
+      "integration": {
+        "mode": "unmodified_candidates",
+        "passed": 4,
+        "combined_sha256": "d41f4c27362577a6cf7c8b4ea68aafe04e85afdb35cc612a370048657dc24310"
+      }
+    }
+  ]
+}
