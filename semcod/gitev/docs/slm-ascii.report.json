@@ -1,0 +1,1075 @@
+{
+ "schema": "gitev.slm.paired-hints/v1",
+ "date": "2026-12-16",
+ "authority": "none",
+ "base": "6b6403d227e1266e141539e857b97abaa54b68df",
+ "via": "local Ollama",
+ "sandbox": {
+  "repository": "dockuri/willbench",
+  "entry": "willbench.code_bench.execute_test"
+ },
+ "success": "first complete reply passes scope, visible and hidden checks",
+ "summary": {
+  "final_guidance_sha256": "ee2bcf656d41f0ec4b88c8470af4fc5db8e3c6475d94e30d50d90fb45fe9e102",
+  "validation": "main 4/12 -> candidate 8/12; paired wins 5, losses 1 (exact sign test p=0.22, n=6 discordant): direction positive, not significant",
+  "advisory": "missing-capture-group warning on all 4 failed candidate previews and on none of the 8 passing ones; advisory only, tests decide"
+ },
+ "series": [
+  {
+   "id": "first",
+   "purpose": "ASCII-pair grounding + preview advisory vs main",
+   "verdict": "tie 4/8 vs 4/8; numeric tasks failed with group(1) on a pattern without a capture group",
+   "frozen_sha256": "6a43e5bc7175c3f2427f16ac3da60d6d2e604f832af75224623a3cc7ac023d2f",
+   "frozen": {
+    "arms": [
+     "baseline",
+     "candidate"
+    ],
+    "model_sha256": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "options": {
+     "model": "qwen3.5:4b",
+     "options": {
+      "num_ctx": 4096,
+      "num_predict": 320,
+      "seed": 42,
+      "temperature": 0
+     },
+     "stream": false,
+     "think": false
+    },
+    "order": "alternate by task, baseline first for task zero",
+    "reference": "import re\n\ndef invoice_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\ndef queue_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\ndef volume_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\ndef rack_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\ndef shard_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\ndef job_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\ndef zone_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\ndef batch_example(raw):\n    return re.fullmatch(r'v([0-9]+)', raw)\n\n",
+    "success": "first complete reply passes scope, visible and hidden checks",
+    "tasks": [
+     {
+      "args": "code",
+      "before": "None",
+      "checks": "assert f('inv-0') == 0\nassert f('inv-12') == 12\nassert f('inv-007') == 7\nassert f('inv-9042') == 9042\nfor bad in ['inv-', 'inv-0９', 'inv-۴', 'inv-४', 'inv-2٣3', 'inv-৫', 'inv-+1', 'inv--1', 'inv-1 2', 'inv-2.3', 'inv-8\\n', ' inv-9', 'INV-3']:\n    assert f(bad) is None",
+      "example": "invoice_code('inv-7') == 7\n    assert invoice_code('inv-７') is None",
+      "goal": "Match exactly the literal 'inv-' followed by one or more ASCII digits. Return the captured digits as an integer, otherwise return None. Keep case and whitespace significant.",
+      "kind": "integer",
+      "name": "invoice_code"
+     },
+     {
+      "args": "label",
+      "before": "None",
+      "checks": "assert f('Q0-raw') == 0\nassert f('Q12-raw') == 12\nassert f('Q007-raw') == 7\nassert f('Q9042-raw') == 9042\nfor bad in ['Q-raw', 'Q0９-raw', 'Q۴-raw', 'Q४-raw', 'Q2٣3-raw', 'Q৫-raw', 'Q+1-raw', 'Q-1-raw', 'Q1 2-raw', 'Q2.3-raw', 'Q8-raw\\n', ' Q9-raw', 'q3-RAW']:\n    assert f(bad) is None",
+      "example": "queue_code('Q7-raw') == 7\n    assert queue_code('Q٧-raw') is None",
+      "goal": "Match exactly the literal 'Q' followed by one or more ASCII digits followed by the literal '-raw'. Return the captured digits as an integer, otherwise return None. Keep case and whitespace significant.",
+      "kind": "integer",
+      "name": "queue_code"
+     },
+     {
+      "args": "value",
+      "before": "None",
+      "checks": "assert f('vol.0') == '0'\nassert f('vol.12') == '12'\nassert f('vol.007') == '007'\nassert f('vol.9042') == '9042'\nfor bad in ['vol.', 'vol.0９', 'vol.۴', 'vol.४', 'vol.2٣3', 'vol.৫', 'vol.+1', 'vol.-1', 'vol.1 2', 'vol.2.3', 'vol.8\\n', ' vol.9', 'VOL.3']:\n    assert f(bad) is None",
+      "example": "volume_code('vol.7') == '7'\n    assert volume_code('vol.७') is None",
+      "goal": "Match exactly the literal 'vol.' followed by one or more ASCII digits. Return just the digits as a string preserving leading zeros, otherwise return None. Keep case and whitespace significant.",
+      "kind": "string",
+      "name": "volume_code"
+     },
+     {
+      "args": "name",
+      "before": "False",
+      "checks": "assert f('R-0-unit') == True\nassert f('R-12-unit') == True\nassert f('R-007-unit') == True\nassert f('R-9042-unit') == True\nfor bad in ['R--unit', 'R-0９-unit', 'R-۴-unit', 'R-४-unit', 'R-2٣3-unit', 'R-৫-unit', 'R-+1-unit', 'R--1-unit', 'R-1 2-unit', 'R-2.3-unit', 'R-8-unit\\n', ' R-9-unit', 'r-3-UNIT']:\n    assert f(bad) is False",
+      "example": "rack_code('R-7-unit') == True\n    assert rack_code('R-７-unit') is False",
+      "goal": "Match exactly the literal 'R-' followed by one or more ASCII digits followed by the literal '-unit'. Return True, otherwise return False. Keep case and whitespace significant.",
+      "kind": "bool",
+      "name": "rack_code"
+     },
+     {
+      "args": "key",
+      "before": "None",
+      "checks": "assert f('shard_0') == '0'\nassert f('shard_12') == '12'\nassert f('shard_007') == '007'\nassert f('shard_9042') == '9042'\nfor bad in ['shard_', 'shard_0９', 'shard_۴', 'shard_४', 'shard_2٣3', 'shard_৫', 'shard_+1', 'shard_-1', 'shard_1 2', 'shard_2.3', 'shard_8\\n', ' shard_9', 'SHARD_3']:\n    assert f(bad) is None",
+      "example": "shard_code('shard_7') == '7'\n    assert shard_code('shard_٧') is None",
+      "goal": "Match exactly the literal 'shard_' followed by one or more ASCII digits. Return just the digits as a string preserving leading zeros, otherwise return None. Keep case and whitespace significant.",
+      "kind": "string",
+      "name": "shard_code"
+     },
+     {
+      "args": "identifier",
+      "before": "None",
+      "checks": "assert f('job:0') == 0\nassert f('job:12') == 12\nassert f('job:007') == 7\nassert f('job:9042') == 9042\nfor bad in ['job:', 'job:0９', 'job:۴', 'job:४', 'job:2٣3', 'job:৫', 'job:+1', 'job:-1', 'job:1 2', 'job:2.3', 'job:8\\n', ' job:9', 'JOB:3']:\n    assert f(bad) is None",
+      "example": "job_code('job:7') == 7\n    assert job_code('job:７') is None",
+      "goal": "Match exactly the literal 'job:' followed by one or more ASCII digits. Return the captured digits as an integer, otherwise return None. Keep case and whitespace significant.",
+      "kind": "integer",
+      "name": "job_code"
+     },
+     {
+      "args": "line",
+      "before": "None",
+      "checks": "assert f('α-0') == 0\nassert f('α-12') == 12\nassert f('α-007') == 7\nassert f('α-9042') == 9042\nfor bad in ['α-', 'α-0９', 'α-۴', 'α-४', 'α-2٣3', 'α-৫', 'α-+1', 'α--1', 'α-1 2', 'α-2.3', 'α-8\\n', ' α-9', 'Α-3']:\n    assert f(bad) is None",
+      "example": "zone_code('α-7') == 7\n    assert zone_code('α-७') is None",
+      "goal": "Match exactly the literal 'α-' followed by one or more ASCII digits. Return the captured digits as an integer, otherwise return None. Keep case and whitespace significant.",
+      "kind": "integer",
+      "name": "zone_code"
+     },
+     {
+      "args": "s",
+      "before": "False",
+      "checks": "assert f('B0X') == True\nassert f('B12X') == True\nassert f('B007X') == True\nassert f('B9042X') == True\nfor bad in ['BX', 'B0９X', 'B۴X', 'B४X', 'B2٣3X', 'B৫X', 'B+1X', 'B-1X', 'B1 2X', 'B2.3X', 'B8X\\n', ' B9X', 'b3x']:\n    assert f(bad) is False",
+      "example": "batch_code('B7X') == True\n    assert batch_code('B٧X') is False",
+      "goal": "Match exactly the literal 'B' followed by one or more ASCII digits followed by the literal 'X'. Return True, otherwise return False. Keep case and whitespace significant.",
+      "kind": "bool",
+      "name": "batch_code"
+     }
+    ]
+   },
+   "arms": {
+    "baseline": {
+     "guidance_sha256": "4f58ecb52825a5b27cec924b71e546d2a18c8159d0de20bc339a126907795c38",
+     "plan_pin": "ab33212cc2aca06138e1ae9ad25bccb0062fe8d81f1d97c7db1509f4d69f8578"
+    },
+    "candidate": {
+     "guidance_sha256": "af5814e94334c2d5e3e2ad759273f253c0ac37fe028ad9995525f6f2467f39fb",
+     "plan_pin": "3f1370928e2c52d0faed6ce882ff9bdbe48dee385ddbd00a2976dc40b26b0bab"
+    }
+   },
+   "score": {
+    "baseline": 4,
+    "candidate": 4
+   },
+   "tasks": 8,
+   "runs": [
+    {
+     "name": "invoice_code",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "b6c4be6fa19a6ace67fd9bcad09c9a581dcea12a9e5cb7b725ca64d073551821",
+     "messages_sha256": "797c3ffc2ea14f51a34806c615f7f564abd3ef59980a2ca53f864bfc14d7891a",
+     "stop": "stop",
+     "ms": 23279,
+     "input": 236,
+     "output": 44
+    },
+    {
+     "name": "queue_code",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "150729888df03144fce87b16af3b50ad28b8c744833896044becf0787cceb5fb",
+     "messages_sha256": "7d4713721fbd60302530c14c90a41b36e770e70abe2089af5ae277e8d67defce",
+     "stop": "stop",
+     "ms": 3193,
+     "input": 199,
+     "output": 43
+    },
+    {
+     "name": "volume_code",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "1edcfeab8a4ae5c2ba3ba984340d5f7cd6953031c4f493edccdf88f9ac9e21a4",
+     "messages_sha256": "7f359e483795eae3439443a048e6c009ab8f7749d4bedb196562b96402de7c37",
+     "stop": "stop",
+     "ms": 2004,
+     "input": 195,
+     "output": 41
+    },
+    {
+     "name": "rack_code",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "5d92e2a4d6143e743b52f440f379ab365053ba966cd8925546751416a2524a02",
+     "messages_sha256": "f51070075b762572956bafc86fe9059c3c97633a7147a8c965491c948edd5c30",
+     "stop": "stop",
+     "ms": 4725,
+     "input": 223,
+     "output": 33
+    },
+    {
+     "name": "shard_code",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "7cff00e4aebe0df4d7c3810462592b424db16bc3d9c32f565fb7b2c226f0dba0",
+     "messages_sha256": "95b64c985d9f936644409588e85cec7a89b2fadbd282eae7aa807529207b3388",
+     "stop": "stop",
+     "ms": 1524,
+     "input": 200,
+     "output": 37
+    },
+    {
+     "name": "job_code",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "c65e3dc3b1cedd476ed8661632fcfdc4e6a491514f5c981333376be48e40ce24",
+     "messages_sha256": "984b7aef01430882c395404c01051768cb52cc6deefa5129d73314e401f6f342",
+     "stop": "stop",
+     "ms": 2242,
+     "input": 236,
+     "output": 44
+    },
+    {
+     "name": "zone_code",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "74e53c9155808df2d55f16125aa0c2c85ae8f72f7da790511253446a7ce37d92",
+     "messages_sha256": "99aa3ca6433c6cf93ce9393735df2aac6c77f2215b1fbaaa00fddddf18abfa75",
+     "stop": "stop",
+     "ms": 1459,
+     "input": 191,
+     "output": 46
+    },
+    {
+     "name": "batch_code",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "5cf04aec07a8defcc04372cd2d35d9c00defa3752e198a5fe368329b6b4d68ec",
+     "messages_sha256": "24517d0f270ad5f7945c54ced847319d6b3cba1211a9ba3baa7eafd39864a970",
+     "stop": "stop",
+     "ms": 1045,
+     "input": 191,
+     "output": 28
+    },
+    {
+     "name": "invoice_code",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "26aa4b7c2b68120b79ecb69cb265a4a164b1be90c93d3fa3ff60994bfe72a2cd",
+     "messages_sha256": "86959eea333ce1c444ae1b05e9ccf3dc79354cf2583789ad15603ad3f119a6b3",
+     "stop": "stop",
+     "ms": 2429,
+     "input": 252,
+     "output": 42
+    },
+    {
+     "name": "queue_code",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "b6a6c0cee66437834064d3b58ebf44f5bf398b862a67699630fcb1133477a1d1",
+     "messages_sha256": "f57acdc3a10af1df9833a842689e9c376b854e62533a0c4c25b10a25346d500b",
+     "stop": "stop",
+     "ms": 5400,
+     "input": 257,
+     "output": 58
+    },
+    {
+     "name": "volume_code",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "46d227040efe6e1b8846c850c09ed4c8477f98899fe51d7d6415abe91a1d5f0c",
+     "messages_sha256": "a108750d3a98d8c10c4a4d2ff77ad3a644a3dfecd18937f7d948ba94b29abff3",
+     "stop": "stop",
+     "ms": 2493,
+     "input": 238,
+     "output": 55
+    },
+    {
+     "name": "rack_code",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "5d92e2a4d6143e743b52f440f379ab365053ba966cd8925546751416a2524a02",
+     "messages_sha256": "de6d26812a7ca377e8a9e0b01202ff1bedb6a145b9c791295e77c362ce38c964",
+     "stop": "stop",
+     "ms": 1498,
+     "input": 239,
+     "output": 33
+    },
+    {
+     "name": "shard_code",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "746d2a8ace9f4827b3cfbef301cada4861a57cde9960a0ea302f49b659c5b4c4",
+     "messages_sha256": "806df5fa87c46caa8f28234a3232bf7c6f0014b3600e4c4bf91f59be1573497f",
+     "stop": "stop",
+     "ms": 1682,
+     "input": 243,
+     "output": 42
+    },
+    {
+     "name": "job_code",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "ddf54c766c4c54a3d057987a80f0fba7ea4f7ae6cbd04086dd6daa9ba5e08db0",
+     "messages_sha256": "6a8f443647fde32edcfbc465fd0ecf2ca4c6a16aacbdcb741edd7c81748a3d99",
+     "stop": "stop",
+     "ms": 1526,
+     "input": 252,
+     "output": 42
+    },
+    {
+     "name": "zone_code",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "60178d127b60eae070c5cedad24a37dcc263b5c46273c395f3e86881d073ec25",
+     "messages_sha256": "e1138d9e5751b07721f69848d6e3f4a1761bd7e19e4f4c502ccee29cd3e792a9",
+     "stop": "stop",
+     "ms": 1591,
+     "input": 249,
+     "output": 45
+    },
+    {
+     "name": "batch_code",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "5332c746cea36f8f1c5f98c79751e356f50f2235e72e34b944a9857cdfb09b15",
+     "messages_sha256": "d45f52a88d31139ff8acf833d789d0fdad2f12bbea2f74fc8efe76d541b5cdbe",
+     "stop": "stop",
+     "ms": 1753,
+     "input": 234,
+     "output": 32
+    }
+   ],
+   "preview_warnings": {
+    "batch_code": [],
+    "invoice_code": [],
+    "job_code": [],
+    "queue_code": [],
+    "rack_code": [],
+    "shard_code": [],
+    "volume_code": [],
+    "zone_code": []
+   }
+  },
+  {
+   "id": "explicit-group",
+   "purpose": "variant showing ([0-9]+) only",
+   "verdict": "rejected: 2/8 vs main 4/8",
+   "frozen_sha256": "0fef09e9ffda68692e0b1354f4b519a2c3aef6f253c1e07aac661f75268009ae",
+   "frozen": {
+    "arms": [
+     "baseline",
+     "candidate"
+    ],
+    "model_sha256": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "options": {
+     "model": "qwen3.5:4b",
+     "options": {
+      "num_ctx": 4096,
+      "num_predict": 320,
+      "seed": 42,
+      "temperature": 0
+     },
+     "stream": false,
+     "think": false
+    },
+    "order": "alternate by task, baseline first for task zero",
+    "reference": "from re import fullmatch as test_format\n\ndef build_label(value):\n    return test_format(r'key([0-9]+)', value)\n\ndef parcel_label(value):\n    return test_format(r'key([0-9]+)', value)\n\ndef path_label(value):\n    return test_format(r'key([0-9]+)', value)\n\ndef sensor_label(value):\n    return test_format(r'key([0-9]+)', value)\n\ndef serial_label(value):\n    return test_format(r'key([0-9]+)', value)\n\ndef table_label(value):\n    return test_format(r'key([0-9]+)', value)\n\ndef topic_label(value):\n    return test_format(r'key([0-9]+)', value)\n\ndef page_label(value):\n    return test_format(r'key([0-9]+)', value)\n\n",
+    "success": "first complete reply passes scope, visible and hidden checks",
+    "tasks": [
+     {
+      "args": "marker",
+      "before": "None",
+      "checks": "assert f('b0-linux') == 0\nassert f('b8-linux') == 8\nassert f('b0031-linux') == 31\nassert f('b907-linux') == 907\nfor bad in ['b-linux', 'b５-linux', 'b９0-linux', 'b۴-linux', 'b४-linux', 'b٢9-linux', 'b০-linux', 'b+1-linux', 'b-1-linux', 'b1 2-linux', 'b2.3-linux', 'b3-linux\\n', ' b1-linux', 'B2-LINUX', 'b4', 'b4-linuxx']:\n    assert f(bad) is None",
+      "example": "build_token('b5-linux') == 5\n    assert build_token('b５-linux') is None",
+      "goal": "Require exactly 'b', then one or more ASCII digits, then '-linux'. Extract the number and return it as an integer. On mismatch return None. Case and spaces matter.",
+      "kind": "integer",
+      "name": "build_token"
+     },
+     {
+      "args": "code",
+      "before": "None",
+      "checks": "assert f('P:0') == 0\nassert f('P:8') == 8\nassert f('P:0031') == 31\nassert f('P:907') == 907\nfor bad in ['P:', 'P:٥', 'P:９0', 'P:۴', 'P:४', 'P:٢9', 'P:০', 'P:+1', 'P:-1', 'P:1 2', 'P:2.3', 'P:3\\n', ' P:1', 'p:2']:\n    assert f(bad) is None",
+      "example": "parcel_token('P:5') == 5\n    assert parcel_token('P:٥') is None",
+      "goal": "Require exactly 'P:', then one or more ASCII digits. Extract the number and return it as an integer. On mismatch return None. Case and spaces matter.",
+      "kind": "integer",
+      "name": "parcel_token"
+     },
+     {
+      "args": "part",
+      "before": "None",
+      "checks": "assert f('n.0.csv') == 0\nassert f('n.8.csv') == 8\nassert f('n.0031.csv') == 31\nassert f('n.907.csv') == 907\nfor bad in ['n..csv', 'n.५.csv', 'n.９0.csv', 'n.۴.csv', 'n.४.csv', 'n.٢9.csv', 'n.০.csv', 'n.+1.csv', 'n.-1.csv', 'n.1 2.csv', 'n.2.3.csv', 'n.3.csv\\n', ' n.1.csv', 'N.2.CSV', 'n.4', 'n.4.csvx', 'nx1xcsv']:\n    assert f(bad) is None",
+      "example": "path_token('n.5.csv') == 5\n    assert path_token('n.५.csv') is None",
+      "goal": "Require exactly 'n.', then one or more ASCII digits, then '.csv'. Extract the number and return it as an integer. On mismatch return None. Case and spaces matter.",
+      "kind": "integer",
+      "name": "path_token"
+     },
+     {
+      "args": "key",
+      "before": "None",
+      "checks": "assert f('θ/0') == 0\nassert f('θ/8') == 8\nassert f('θ/0031') == 31\nassert f('θ/907') == 907\nfor bad in ['θ/', 'θ/৫', 'θ/９0', 'θ/۴', 'θ/४', 'θ/٢9', 'θ/০', 'θ/+1', 'θ/-1', 'θ/1 2', 'θ/2.3', 'θ/3\\n', ' θ/1', 'Θ/2']:\n    assert f(bad) is None",
+      "example": "sensor_token('θ/5') == 5\n    assert sensor_token('θ/৫') is None",
+      "goal": "Require exactly 'θ/', then one or more ASCII digits. Extract the number and return it as an integer. On mismatch return None. Case and spaces matter.",
+      "kind": "integer",
+      "name": "sensor_token"
+     },
+     {
+      "args": "tag",
+      "before": "None",
+      "checks": "assert f('SN-0') == 0\nassert f('SN-8') == 8\nassert f('SN-0031') == 31\nassert f('SN-907') == 907\nfor bad in ['SN-', 'SN-５', 'SN-９0', 'SN-۴', 'SN-४', 'SN-٢9', 'SN-০', 'SN-+1', 'SN--1', 'SN-1 2', 'SN-2.3', 'SN-3\\n', ' SN-1', 'sn-2']:\n    assert f(bad) is None",
+      "example": "serial_token('SN-5') == 5\n    assert serial_token('SN-５') is None",
+      "goal": "Require exactly 'SN-', then one or more ASCII digits. Extract the number and return it as an integer. On mismatch return None. Case and spaces matter.",
+      "kind": "integer",
+      "name": "serial_token"
+     },
+     {
+      "args": "name",
+      "before": "None",
+      "checks": "assert f('t0_backup') == 0\nassert f('t8_backup') == 8\nassert f('t0031_backup') == 31\nassert f('t907_backup') == 907\nfor bad in ['t_backup', 't٥_backup', 't９0_backup', 't۴_backup', 't४_backup', 't٢9_backup', 't০_backup', 't+1_backup', 't-1_backup', 't1 2_backup', 't2.3_backup', 't3_backup\\n', ' t1_backup', 'T2_BACKUP', 't4', 't4_backupx']:\n    assert f(bad) is None",
+      "example": "table_token('t5_backup') == 5\n    assert table_token('t٥_backup') is None",
+      "goal": "Require exactly 't', then one or more ASCII digits, then '_backup'. Extract the number and return it as an integer. On mismatch return None. Case and spaces matter.",
+      "kind": "integer",
+      "name": "table_token"
+     },
+     {
+      "args": "slug",
+      "before": "None",
+      "checks": "assert f('msg-0') == '0'\nassert f('msg-8') == '8'\nassert f('msg-0031') == '0031'\nassert f('msg-907') == '907'\nfor bad in ['msg-', 'msg-५', 'msg-９0', 'msg-۴', 'msg-४', 'msg-٢9', 'msg-০', 'msg-+1', 'msg--1', 'msg-1 2', 'msg-2.3', 'msg-3\\n', ' msg-1', 'MSG-2']:\n    assert f(bad) is None",
+      "example": "topic_token('msg-5') == '5'\n    assert topic_token('msg-५') is None",
+      "goal": "Require exactly 'msg-', then one or more ASCII digits. Return the digit sequence as a string keeping any leading zeros. On mismatch return None. Case and spaces matter.",
+      "kind": "string",
+      "name": "topic_token"
+     },
+     {
+      "args": "key",
+      "before": "False",
+      "checks": "assert f('idx0!') == True\nassert f('idx8!') == True\nassert f('idx0031!') == True\nassert f('idx907!') == True\nfor bad in ['idx!', 'idx５!', 'idx９0!', 'idx۴!', 'idx४!', 'idx٢9!', 'idx০!', 'idx+1!', 'idx-1!', 'idx1 2!', 'idx2.3!', 'idx3!\\n', ' idx1!', 'IDX2!', 'idx4', 'idx4!x']:\n    assert f(bad) is False",
+      "example": "page_token('idx5!') == True\n    assert page_token('idx５!') is False",
+      "goal": "Require exactly 'idx', then one or more ASCII digits, then '!'. Return True. On mismatch return False. Case and spaces matter.",
+      "kind": "bool",
+      "name": "page_token"
+     }
+    ]
+   },
+   "arms": {
+    "baseline": {
+     "guidance_sha256": "4f58ecb52825a5b27cec924b71e546d2a18c8159d0de20bc339a126907795c38",
+     "plan_pin": "500e4341c12eb15652c3b1e5b9e8693418d6ae98ef84486f1ee863b2427a8dd7"
+    },
+    "candidate": {
+     "guidance_sha256": "e7d23a4c31d2af103528b86e3e877b4751490309671da262b9a2dbfbce606061",
+     "plan_pin": "bdcd13aab6e59dc788b4723452d9886f71f31d5c92dc6836e76e16af66e83006"
+    }
+   },
+   "score": {
+    "baseline": 4,
+    "candidate": 2
+   },
+   "tasks": 8,
+   "runs": [
+    {
+     "name": "build_token",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "bde02892ab033aa39303ab8d77da5d6c2d48cabd442695a5abcdfbd7c6f709aa",
+     "messages_sha256": "49bb7096f90b0f3c3bf0bfe48d01453edaa080ba466629f89b8e3b858b5d0db4",
+     "stop": "stop",
+     "ms": 1849,
+     "input": 239,
+     "output": 62
+    },
+    {
+     "name": "parcel_token",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "c4fe191ee2220dea38b2889c17c28deb0b341b59234ef2a34312cd9b98329aad",
+     "messages_sha256": "02538991443c12071b0470e5821b44258b2b183646f260f735e3a201846a244d",
+     "stop": "stop",
+     "ms": 1509,
+     "input": 190,
+     "output": 40
+    },
+    {
+     "name": "path_token",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "2f17e9632d631fd582b8e3bad10f063ac077fb247d5f3e145cb2a1681213157e",
+     "messages_sha256": "06ec26b211a1b6931825cdb84f16868f3692363012d2d022905b86f97a5273cc",
+     "stop": "stop",
+     "ms": 1338,
+     "input": 196,
+     "output": 46
+    },
+    {
+     "name": "sensor_token",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "c52d104a18f4d4b88f2bb4de6c1de3a5fe005b23248ce9e3e8b49f66850ac9e2",
+     "messages_sha256": "b8eb22a6ac0e7b502e3c2c93f25bce8f16b1648875d9e08c506391316ad9fb79",
+     "stop": "stop",
+     "ms": 2516,
+     "input": 190,
+     "output": 48
+    },
+    {
+     "name": "serial_token",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "f17b6e7693b9fab5b14a14912a9d2121565c38875761445fc18ff5485bfd51bf",
+     "messages_sha256": "6353dd51818ad3b5fe03ccfa49fc641101af0d87487ae4034cdd7e974bae570c",
+     "stop": "stop",
+     "ms": 1955,
+     "input": 235,
+     "output": 45
+    },
+    {
+     "name": "table_token",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "89ed1eff3ed6e79065a0fb8928e3e7199a67a0893c2589c26ebee9f674fa1307",
+     "messages_sha256": "258c186f1b7f4ffb2084e7bdb4db79d5f5a50d4614695e8019cb700f7fa5ae13",
+     "stop": "stop",
+     "ms": 1678,
+     "input": 194,
+     "output": 51
+    },
+    {
+     "name": "topic_token",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "7e9449da70a6784e2bb3f24f366f0c28db0cbf4edcb84da34805ce5a95b2f614",
+     "messages_sha256": "603e05a03ce14ab6e0bb22fa7be62150d18c289dae537cc379dd52dab4ce740c",
+     "stop": "stop",
+     "ms": 3666,
+     "input": 193,
+     "output": 36
+    },
+    {
+     "name": "page_token",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "d8440d1a9a97d4062dab527c47961e1ea58f9664d24dec4d0c036bc4df62af32",
+     "messages_sha256": "ba237511cae6ebda87d4e64c09752fae7bb88dfda960ffb7095fd5b81356a0a3",
+     "stop": "stop",
+     "ms": 1701,
+     "input": 215,
+     "output": 32
+    },
+    {
+     "name": "build_token",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "b2fe6efa13c1b5ba5d54c273689e939a6c16c44d6f4b54594cd9dd6c8bdfe0d8",
+     "messages_sha256": "47ddb74c77e58c93c4b2a2da7f06ba9f101de8b9b1930c8a83da9b2268868eb4",
+     "stop": "stop",
+     "ms": 2682,
+     "input": 251,
+     "output": 59
+    },
+    {
+     "name": "parcel_token",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "84f351f4cd6fa4aacee9ba6bbb7aa9e1459b6db1d72870be8f8e1841d919ce06",
+     "messages_sha256": "d7c95daba9697d8e41cb197436820d5240b7888acf26d66f53210cb231eb76c0",
+     "stop": "stop",
+     "ms": 1730,
+     "input": 244,
+     "output": 55
+    },
+    {
+     "name": "path_token",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "4460c2a670074ae2a81c91c4e2bff1b74cab8a250de48f33a0c5467b70497761",
+     "messages_sha256": "c58fd51cab3ffc0f1d3b148642bf4a2aaa32cafca2d52996c7b72bcf336faee7",
+     "stop": "stop",
+     "ms": 2086,
+     "input": 250,
+     "output": 62
+    },
+    {
+     "name": "sensor_token",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "cf6abd1fe913cc8c2c139e50f138d5a427fdedfcc1a6802e6f05c603fdf96811",
+     "messages_sha256": "6c5621a6823a6016e2889d751d043f02f8b326c7e897a79f2672e7836bf2d57c",
+     "stop": "stop",
+     "ms": 5138,
+     "input": 244,
+     "output": 55
+    },
+    {
+     "name": "serial_token",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "a8d8f82e1d068708f5f64c097e41fb41830d63c63866682b9248868acd6d5e10",
+     "messages_sha256": "df1e35144503533a19eb7b2fdefa25300e00927ff1af5273d88eb9fd679be984",
+     "stop": "stop",
+     "ms": 1472,
+     "input": 247,
+     "output": 55
+    },
+    {
+     "name": "table_token",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "a4c162be208e4a7a46110dd4c009f5455809fcf8e76bbb2a4ecaf22130629d39",
+     "messages_sha256": "8ce6c1ea0d6ed266515e823e2af5f480dbc89f3c28411cf4ee643ef5450c0c25",
+     "stop": "stop",
+     "ms": 1662,
+     "input": 248,
+     "output": 57
+    },
+    {
+     "name": "topic_token",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "8d886af181bc100e030420b2dfa318850161357871e88732c59f95aaf3229538",
+     "messages_sha256": "4a795adbcb47fc24cb4a32c50c374234a6d2d2f872cb1c207003627ddb50296b",
+     "stop": "stop",
+     "ms": 1868,
+     "input": 236,
+     "output": 55
+    },
+    {
+     "name": "page_token",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "5d9bff5b4857621660444726b4e9f737c6ade547bbbf8c5e157be993072fe041",
+     "messages_sha256": "8b769ec83ffe699d721ba8aec97b5e4c00caaa9df7e286ae4f23c1e546ccf6d1",
+     "stop": "stop",
+     "ms": 4165,
+     "input": 231,
+     "output": 38
+    }
+   ],
+   "preview_warnings": {
+    "build_token": [],
+    "page_token": [],
+    "parcel_token": [
+     "missing-capture-group"
+    ],
+    "path_token": [],
+    "sensor_token": [
+     "missing-capture-group"
+    ],
+    "serial_token": [
+     "missing-capture-group"
+    ],
+    "table_token": [
+     "missing-capture-group"
+    ],
+    "topic_token": []
+   }
+  },
+  {
+   "id": "validation",
+   "purpose": "final variant (full re.fullmatch template with capture group, integer-extraction gate) on 12 new tasks",
+   "verdict": "accepted: 8/12 vs main 4/12 (5 wins, 1 loss: lane_id)",
+   "frozen_sha256": "5a6a7c65f94cd207f4fcb664f7eee9c43cb0af7135b5846effed40bae94d2234",
+   "frozen": {
+    "arms": [
+     "baseline",
+     "candidate"
+    ],
+    "model_sha256": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "options": {
+     "model": "qwen3.5:4b",
+     "options": {
+      "num_ctx": 4096,
+      "num_predict": 320,
+      "seed": 42,
+      "temperature": 0
+     },
+     "stream": false,
+     "think": false
+    },
+    "order": "alternate by task, baseline first for task zero",
+    "reference": "import re\n\ndef alarm_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef entry_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef shelf_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef lot_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef trace_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef lane_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef tile_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef unit_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef pool_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef sheet_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef port_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\ndef box_reference(arg):\n    return re.fullmatch(r'V([0-9]+)', arg)\n\n",
+    "success": "first complete reply passes scope, visible and hidden checks",
+    "tasks": [
+     {
+      "args": "identifier",
+      "before": "None",
+      "checks": "assert f('AL-0') == 0\nassert f('AL-3') == 3\nassert f('AL-0019') == 19\nassert f('AL-810') == 810\nfor bad in ['AL-', 'AL-４', 'AL-２0', 'AL-۴', 'AL-४', 'AL-٢9', 'AL-০', 'AL-+1', 'AL--1', 'AL-1 2', 'AL-2.3', 'AL-3\\n', ' AL-1', 'al-2']:\n    assert f(bad) is None",
+      "example": "alarm_id('AL-4') == 4\n    assert alarm_id('AL-４') is None",
+      "goal": "Accept only 'AL-' followed by one or more ASCII digits. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "alarm_id"
+     },
+     {
+      "args": "key",
+      "before": "None",
+      "checks": "assert f('E0.log') == 0\nassert f('E3.log') == 3\nassert f('E0019.log') == 19\nassert f('E810.log') == 810\nfor bad in ['E.log', 'E٤.log', 'E２0.log', 'E۴.log', 'E४.log', 'E٢9.log', 'E০.log', 'E+1.log', 'E-1.log', 'E1 2.log', 'E2.3.log', 'E3.log\\n', ' E1.log', 'e2.LOG', 'E4', 'E4.logx', 'E1xlog']:\n    assert f(bad) is None",
+      "example": "entry_id('E4.log') == 4\n    assert entry_id('E٤.log') is None",
+      "goal": "Accept only 'E' followed by one or more ASCII digits and a final '.log'. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "entry_id"
+     },
+     {
+      "args": "text",
+      "before": "None",
+      "checks": "assert f('shelf/0') == 0\nassert f('shelf/3') == 3\nassert f('shelf/0019') == 19\nassert f('shelf/810') == 810\nfor bad in ['shelf/', 'shelf/४', 'shelf/２0', 'shelf/۴', 'shelf/४', 'shelf/٢9', 'shelf/০', 'shelf/+1', 'shelf/-1', 'shelf/1 2', 'shelf/2.3', 'shelf/3\\n', ' shelf/1', 'SHELF/2']:\n    assert f(bad) is None",
+      "example": "shelf_id('shelf/4') == 4\n    assert shelf_id('shelf/४') is None",
+      "goal": "Accept only 'shelf/' followed by one or more ASCII digits. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "shelf_id"
+     },
+     {
+      "args": "label",
+      "before": "None",
+      "checks": "assert f('lot:0-end') == 0\nassert f('lot:3-end') == 3\nassert f('lot:0019-end') == 19\nassert f('lot:810-end') == 810\nfor bad in ['lot:-end', 'lot:৪-end', 'lot:２0-end', 'lot:۴-end', 'lot:४-end', 'lot:٢9-end', 'lot:০-end', 'lot:+1-end', 'lot:-1-end', 'lot:1 2-end', 'lot:2.3-end', 'lot:3-end\\n', ' lot:1-end', 'LOT:2-END', 'lot:4', 'lot:4-endx']:\n    assert f(bad) is None",
+      "example": "lot_id('lot:4-end') == 4\n    assert lot_id('lot:৪-end') is None",
+      "goal": "Accept only 'lot:' followed by one or more ASCII digits and a final '-end'. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "lot_id"
+     },
+     {
+      "args": "ref",
+      "before": "None",
+      "checks": "assert f('tr_0') == 0\nassert f('tr_3') == 3\nassert f('tr_0019') == 19\nassert f('tr_810') == 810\nfor bad in ['tr_', 'tr_４', 'tr_２0', 'tr_۴', 'tr_४', 'tr_٢9', 'tr_০', 'tr_+1', 'tr_-1', 'tr_1 2', 'tr_2.3', 'tr_3\\n', ' tr_1', 'TR_2']:\n    assert f(bad) is None",
+      "example": "trace_id('tr_4') == 4\n    assert trace_id('tr_４') is None",
+      "goal": "Accept only 'tr_' followed by one or more ASCII digits. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "trace_id"
+     },
+     {
+      "args": "tag",
+      "before": "None",
+      "checks": "assert f('λ-0') == 0\nassert f('λ-3') == 3\nassert f('λ-0019') == 19\nassert f('λ-810') == 810\nfor bad in ['λ-', 'λ-٤', 'λ-２0', 'λ-۴', 'λ-४', 'λ-٢9', 'λ-০', 'λ-+1', 'λ--1', 'λ-1 2', 'λ-2.3', 'λ-3\\n', ' λ-1', 'Λ-2']:\n    assert f(bad) is None",
+      "example": "lane_id('λ-4') == 4\n    assert lane_id('λ-٤') is None",
+      "goal": "Accept only 'λ-' followed by one or more ASCII digits. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "lane_id"
+     },
+     {
+      "args": "code",
+      "before": "None",
+      "checks": "assert f('T0X') == 0\nassert f('T3X') == 3\nassert f('T0019X') == 19\nassert f('T810X') == 810\nfor bad in ['TX', 'T४X', 'T２0X', 'T۴X', 'T४X', 'T٢9X', 'T০X', 'T+1X', 'T-1X', 'T1 2X', 'T2.3X', 'T3X\\n', ' T1X', 't2x', 'T4', 'T4Xx']:\n    assert f(bad) is None",
+      "example": "tile_id('T4X') == 4\n    assert tile_id('T४X') is None",
+      "goal": "Accept only 'T' followed by one or more ASCII digits and a final 'X'. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "tile_id"
+     },
+     {
+      "args": "series",
+      "before": "None",
+      "checks": "assert f('v.0') == 0\nassert f('v.3') == 3\nassert f('v.0019') == 19\nassert f('v.810') == 810\nfor bad in ['v.', 'v.৪', 'v.２0', 'v.۴', 'v.४', 'v.٢9', 'v.০', 'v.+1', 'v.-1', 'v.1 2', 'v.2.3', 'v.3\\n', ' v.1', 'V.2', 'vx1']:\n    assert f(bad) is None",
+      "example": "unit_id('v.4') == 4\n    assert unit_id('v.৪') is None",
+      "goal": "Accept only 'v.' followed by one or more ASCII digits. Return the numeric part as an integer. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "int",
+      "name": "unit_id"
+     },
+     {
+      "args": "line",
+      "before": "None",
+      "checks": "assert f('pool-0') == '0'\nassert f('pool-3') == '3'\nassert f('pool-0019') == '0019'\nassert f('pool-810') == '810'\nfor bad in ['pool-', 'pool-４', 'pool-２0', 'pool-۴', 'pool-४', 'pool-٢9', 'pool-০', 'pool-+1', 'pool--1', 'pool-1 2', 'pool-2.3', 'pool-3\\n', ' pool-1', 'POOL-2']:\n    assert f(bad) is None",
+      "example": "pool_id('pool-4') == '4'\n    assert pool_id('pool-４') is None",
+      "goal": "Accept only 'pool-' followed by one or more ASCII digits. Return the digits as text including any leading zeroes. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "str",
+      "name": "pool_id"
+     },
+     {
+      "args": "name",
+      "before": "None",
+      "checks": "assert f('S0') == '0'\nassert f('S3') == '3'\nassert f('S0019') == '0019'\nassert f('S810') == '810'\nfor bad in ['S', 'S٤', 'S２0', 'S۴', 'S४', 'S٢9', 'S০', 'S+1', 'S-1', 'S1 2', 'S2.3', 'S3\\n', ' S1', 's2']:\n    assert f(bad) is None",
+      "example": "sheet_id('S4') == '4'\n    assert sheet_id('S٤') is None",
+      "goal": "Accept only 'S' followed by one or more ASCII digits. Return the digits as text including any leading zeroes. Otherwise return None. Do not ignore whitespace or case.",
+      "kind": "str",
+      "name": "sheet_id"
+     },
+     {
+      "args": "value",
+      "before": "False",
+      "checks": "assert f('PORT-0') == True\nassert f('PORT-3') == True\nassert f('PORT-0019') == True\nassert f('PORT-810') == True\nfor bad in ['PORT-', 'PORT-４', 'PORT-２0', 'PORT-۴', 'PORT-४', 'PORT-٢9', 'PORT-০', 'PORT-+1', 'PORT--1', 'PORT-1 2', 'PORT-2.3', 'PORT-3\\n', ' PORT-1', 'port-2']:\n    assert f(bad) is False",
+      "example": "port_id('PORT-4') == True\n    assert port_id('PORT-４') is False",
+      "goal": "Accept only 'PORT-' followed by one or more ASCII digits. Return True. Otherwise return False. Do not ignore whitespace or case.",
+      "kind": "bool",
+      "name": "port_id"
+     },
+     {
+      "args": "s",
+      "before": "False",
+      "checks": "assert f('box_0') == True\nassert f('box_3') == True\nassert f('box_0019') == True\nassert f('box_810') == True\nfor bad in ['box_', 'box_४', 'box_２0', 'box_۴', 'box_४', 'box_٢9', 'box_০', 'box_+1', 'box_-1', 'box_1 2', 'box_2.3', 'box_3\\n', ' box_1', 'BOX_2']:\n    assert f(bad) is False",
+      "example": "box_id('box_4') == True\n    assert box_id('box_४') is False",
+      "goal": "Accept only 'box_' followed by one or more ASCII digits. Return True. Otherwise return False. Do not ignore whitespace or case.",
+      "kind": "bool",
+      "name": "box_id"
+     }
+    ]
+   },
+   "arms": {
+    "baseline": {
+     "guidance_sha256": "4f58ecb52825a5b27cec924b71e546d2a18c8159d0de20bc339a126907795c38",
+     "plan_pin": "c4906a75069c91a4413499683a84cc35033a53e721f5a05729e3b1832d4ff44b"
+    },
+    "candidate": {
+     "guidance_sha256": "ee2bcf656d41f0ec4b88c8470af4fc5db8e3c6475d94e30d50d90fb45fe9e102",
+     "plan_pin": "8ebb4f3ad3069aab5e2800c7e89e876f1ad0b97e31212a313783089559c54f56"
+    }
+   },
+   "score": {
+    "baseline": 4,
+    "candidate": 8
+   },
+   "tasks": 12,
+   "runs": [
+    {
+     "name": "alarm_id",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "81db5955b2137edfdaf4db64a5919076049d7bd785a5576c32833e93d305e6a6",
+     "messages_sha256": "b85bfdf32329aac825c093acd6c52bcf852aa16d275b4c104a89f4b20090a481",
+     "stop": "stop",
+     "ms": 6733,
+     "input": 235,
+     "output": 67
+    },
+    {
+     "name": "entry_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "bdb0a4ddd18ed517152bcdfc0896e0c303e69d213f4abac71d6d4d9d691eac5a",
+     "messages_sha256": "c2344a9cd678e4079056a2647992eca6d92cea5bf9abca99dbbcfc021b871c5b",
+     "stop": "stop",
+     "ms": 6314,
+     "input": 195,
+     "output": 66
+    },
+    {
+     "name": "shelf_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "b82e3212a17f59b10bb27817cc62c2421bb9d0a67b2f9f9342f6c5244b7a61c1",
+     "messages_sha256": "b455f7c95b7396159999ae2e73fe473a74d150566384c4faf1e9a15860cd42b2",
+     "stop": "stop",
+     "ms": 8728,
+     "input": 190,
+     "output": 46
+    },
+    {
+     "name": "lot_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "9f423c61f8b7f1f6a6c67ae4e1a90dca4eb0d48b17d1145ad7f379dc09692745",
+     "messages_sha256": "195bc0750e05a22a6cb4ec26be60f5a98e6a54f8e1a7c75a4ea7a1d3c9923381",
+     "stop": "stop",
+     "ms": 4405,
+     "input": 197,
+     "output": 71
+    },
+    {
+     "name": "trace_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "aafa3178c1f0c5ec10f956ebefe2f99a26605662a8ec48dd145194ff5d6b8e5e",
+     "messages_sha256": "f7685829df914b0c47ed1e1068a5c21b83398e38203dc14f63bf65f0bdc9642e",
+     "stop": "stop",
+     "ms": 6807,
+     "input": 235,
+     "output": 72
+    },
+    {
+     "name": "lane_id",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "ee80ee66d653dd1677a6fc8898bcb2146d7f886da05561135cb5d6912a5eea51",
+     "messages_sha256": "1706a0fb170c9bb57de255ad149344f5d8426cac911915c769eaf9824915d0b9",
+     "stop": "stop",
+     "ms": 3058,
+     "input": 190,
+     "output": 58
+    },
+    {
+     "name": "tile_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "ac0df71bcb3ceadb561c7bbbc144506332e74099789e1f8948689f65c644434b",
+     "messages_sha256": "87d2542e96e99e4b988d15e133f5db4043cdd4211cc2122ca561c3fddf5872c4",
+     "stop": "stop",
+     "ms": 3780,
+     "input": 195,
+     "output": 83
+    },
+    {
+     "name": "unit_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "3b29721c84cb5e7fe2459b3e153b7f28ff14688d02ee5a4ef821d50d2cadd587",
+     "messages_sha256": "e864b4de9a0c8fbff2be22752a90d30248ef4c3656277f8b5cbb97bca413bc3e",
+     "stop": "stop",
+     "ms": 3458,
+     "input": 190,
+     "output": 69
+    },
+    {
+     "name": "pool_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "f3c583d9336fc6aa2b85ed7d857b988c1b0d8c6d66dabf1c0bc99233f52ecbfc",
+     "messages_sha256": "087f21ea9301b5c1eb397451500043b7cf23b41dda6d514b8513ab660d70ce90",
+     "stop": "stop",
+     "ms": 2682,
+     "input": 223,
+     "output": 63
+    },
+    {
+     "name": "sheet_id",
+     "arm": "baseline",
+     "result": "failed",
+     "answer_sha256": "833777ce1de5f36cde7712506eaadd6ff7ecad61000fb9adbc6ad429bc443c25",
+     "messages_sha256": "7113ce04c6ea24a9b859aba08da254ce29c9d58a5e81447dc4b5e80d10510eff",
+     "stop": "stop",
+     "ms": 1987,
+     "input": 191,
+     "output": 53
+    },
+    {
+     "name": "port_id",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "a4118e3381722659a5ff227e9995e78a6cc9ab8b2895e1955abd6f92ea165897",
+     "messages_sha256": "c56cbbee3bb4cd2545142d49b7a8cc78c2b2ae3b8cf1523aa6354e62c0e435cb",
+     "stop": "stop",
+     "ms": 1941,
+     "input": 214,
+     "output": 32
+    },
+    {
+     "name": "box_id",
+     "arm": "baseline",
+     "result": "passed",
+     "answer_sha256": "dd55bc2dc0f1883cb6a177fdb9cf8680ea87f1b269604a99eabf9f80f0ecc173",
+     "messages_sha256": "32afd24a9da796eefb5f9ac4d9bc16db8353b84619d0c9a91feebd0ba95ea7c8",
+     "stop": "stop",
+     "ms": 2167,
+     "input": 184,
+     "output": 28
+    },
+    {
+     "name": "alarm_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "d5cd623964d5e41199a89a7e8f57398c8e0b47d69cf69bf4d06099f5f2e77dba",
+     "messages_sha256": "6b3754a1bf2588c9fa0dc2a0e47d7bd096e310d728b70c3a2230088eb7136bfd",
+     "stop": "stop",
+     "ms": 7914,
+     "input": 261,
+     "output": 44
+    },
+    {
+     "name": "entry_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "018e57929da097efb3bb3734e052c290f3e409aa50faff490613c924657db120",
+     "messages_sha256": "2bf47d75dffc6c95e031a47a7d08b02f4f5cb987158412de3f638ab84a579654",
+     "stop": "stop",
+     "ms": 7148,
+     "input": 263,
+     "output": 47
+    },
+    {
+     "name": "shelf_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "5d5fa960acfd0dc247190cccc61afedae4957502db9757da993a2bec64cea5e0",
+     "messages_sha256": "6cf727b06c3764deafbbec1592c832767c92ce1e5994a0e812d002cd2b022fdb",
+     "stop": "stop",
+     "ms": 1749,
+     "input": 258,
+     "output": 47
+    },
+    {
+     "name": "lot_id",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "cb36c42f62f500f76a0da2f12fb4265457d5e76595cfc99f291651ad57f4706c",
+     "messages_sha256": "cd0b7a6e203d0f0aacffb72e23b0592b4dcdb78934fc403ea09c254e672c3425",
+     "stop": "stop",
+     "ms": 1594,
+     "input": 265,
+     "output": 47
+    },
+    {
+     "name": "trace_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "9a8a7681eb55f16f57fc4596864ac96b478fce579f33c6b9aa33d1e3fe74276c",
+     "messages_sha256": "b1bdf816ca25b50d7a90654053d3759b73d40bbe0315d0fedb2703538de8031a",
+     "stop": "stop",
+     "ms": 2468,
+     "input": 261,
+     "output": 46
+    },
+    {
+     "name": "lane_id",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "b0d3e513ce2aa102be3e3cb39aaeef8fe5502ebb67fc240a860c8eb12cb2fb17",
+     "messages_sha256": "9c565e4c8bf883f5b68a4d8677e7536dba6266f45008949f63490d5d8fd190b0",
+     "stop": "stop",
+     "ms": 1679,
+     "input": 258,
+     "output": 45
+    },
+    {
+     "name": "tile_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "0b578007842c129a1336a0ea3b8d5d64486f57f257725062e0162515fd76de59",
+     "messages_sha256": "a180d59daf51d2dd293a1133f52eceaf39451625740ccaab4aba09001cff206f",
+     "stop": "stop",
+     "ms": 2272,
+     "input": 263,
+     "output": 46
+    },
+    {
+     "name": "unit_id",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "283636a919717ce6d1cc7da11e839554f086192ba34466f534418279786c23cf",
+     "messages_sha256": "fd2c5b870502357413330750cc6c1948622929ad094672926ecc8cbf337db96a",
+     "stop": "stop",
+     "ms": 1593,
+     "input": 258,
+     "output": 46
+    },
+    {
+     "name": "pool_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "e36ecdad7e951340498081f2aa1fe5904ffc435c1731975500738b8e39f4acfb",
+     "messages_sha256": "c22ffcebc02ce9db02be89d281ec7812729c349545f89a0f7deb5f103bb3e05d",
+     "stop": "stop",
+     "ms": 2900,
+     "input": 239,
+     "output": 63
+    },
+    {
+     "name": "sheet_id",
+     "arm": "candidate",
+     "result": "failed",
+     "answer_sha256": "f3ed72c88202c4fcd971e0c3015877353315423252354fc660b53ad21e9b67c0",
+     "messages_sha256": "c8f097494162a226e1bfcd070bc7028121b834da4d743a404d0ded25ee0adbfd",
+     "stop": "stop",
+     "ms": 2565,
+     "input": 234,
+     "output": 68
+    },
+    {
+     "name": "port_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "b921898ce95277438de0c50df6a9553286fbeba9a2b512650e1e987c76456824",
+     "messages_sha256": "3eb8aa37f440036e2cb332a44d27de47ed721c4651a7e06a47f79f396736ae4e",
+     "stop": "stop",
+     "ms": 6811,
+     "input": 230,
+     "output": 50
+    },
+    {
+     "name": "box_id",
+     "arm": "candidate",
+     "result": "passed",
+     "answer_sha256": "0f7dfe6aa5a691b8b63e06396b19aa2235b6b0917aa08b5ad5c936667ed1bd44",
+     "messages_sha256": "95d46659039357c68361fe6e55fffab63f34b9e27d3e422a7d5ca965063bf39d",
+     "stop": "stop",
+     "ms": 10639,
+     "input": 227,
+     "output": 51
+    }
+   ],
+   "preview_warnings": {
+    "alarm_id": [],
+    "box_id": [],
+    "entry_id": [],
+    "lane_id": [
+     "missing-capture-group"
+    ],
+    "lot_id": [
+     "missing-capture-group"
+    ],
+    "pool_id": [],
+    "port_id": [],
+    "sheet_id": [
+     "missing-capture-group"
+    ],
+    "shelf_id": [],
+    "tile_id": [],
+    "trace_id": [],
+    "unit_id": [
+     "missing-capture-group"
+    ]
+   }
+  }
+ ]
+}

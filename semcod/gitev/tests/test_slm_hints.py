@@ -288,3 +288,110 @@ def test_url_query_tie_requires_task_and_connected_calls():
     assert match({"query.py": separate, "other.py": CONFLICT}) is None
     different = QUERY.replace(b"sorted(pairs(split(link).query))", b"pairs(split(link).query)")
     assert match(dict(refs, competing=different)) is None
+
+
+DIGIT_REFERENCE = b"import re\ndef order_code(s): return re.fullmatch('[0-9]+', s)\n"
+DIGIT_GOAL = "Return the number for ASCII digits"
+
+
+@pytest.mark.parametrize("non_ascii", ["７", "٧", "७", "৭"])
+def test_ascii_advice_rejects_decimal_variants_not_just_nfkc(non_ascii):
+    g = Guidance({"example.py": DIGIT_REFERENCE})
+    samples = ["order_id('α7') == 0", f"order_id('α{non_ascii}') is None"]
+    hint = g.match("app.py", "order_id", DIGIT_GOAL, samples)
+    assert hint["ascii_digits"] is True
+    assert "re.fullmatch(pattern, text, flags=re.ASCII)" in " ".join(hint["constraints"])
+    assert "α" not in str(hint)
+
+
+@pytest.mark.parametrize(("goal", "samples"), [
+    (DIGIT_GOAL, ["order_id('A7') == 7", "order_id('Ａ7') is None"]),
+    (DIGIT_GOAL, ["order_id('A7') is None", "order_id('A７') == 7"]),
+    (DIGIT_GOAL, ["order_id('7') is False", "order_id('٧') is False"]),
+    (DIGIT_GOAL, ["order_id('7') == 7", "order_id('⑦') is None"]),
+    ("Read non-ASCII digits", ["order_id('7') == 7", "order_id('٧') is None"]),
+    ("Read digits", ["order_id('7') == 7", "order_id('٧') is None"]),
+])
+def test_ascii_advice_requires_supported_contrast(goal, samples):
+    hint = Guidance({"example.py": DIGIT_REFERENCE}).match("app.py", "order_id", goal, samples)
+    assert "ascii_digits" not in hint
+    assert "flags=re.ASCII" not in str(hint)
+
+
+def digit_plan(root, examples=True):
+    prepare(root, "def order_id(text):\n    return None\n", DIGIT_REFERENCE.decode())
+    (root / "test_app.py").write_text(
+        "from app import order_id\n"
+        "def test_code():\n    assert order_id('A7') == 7\n    assert order_id('A٧') is None\n")
+    folder = root / "plan"
+    info = plan(root, folder, [("app.py", DIGIT_GOAL)], tests=["test_app.py"],
+                examples=examples, references=["example.py"])
+    job, = json.loads((folder / "plan.json").read_bytes())["jobs"]
+    replies = root / "replies"
+    replies.mkdir()
+    return folder, info["pin"], job, replies
+
+
+@pytest.mark.parametrize(("imports", "expression", "warning"), [
+    ("import re", r"re.fullmatch(r'A(\d+)', text)", True),
+    ("import re as rx", r"rx.fullmatch(r'\d+', text)", True),
+    ("from re import fullmatch as match", r"match(r'\d+', text)", True),
+    ("import re", r"re.fullmatch(r'A([0-9]+)', text)", False),
+    ("import re", r"re.fullmatch(r'\d+', text, flags=re.ASCII)", False),
+    ("import re", r"re.fullmatch(r'\d+', text, re.A)", False),
+    ("import re", r"re.fullmatch(r'(?a:\d+)', text)", False),
+    ("import re", r"re.fullmatch(r'\\d', text)", False),
+    ("import re", r"re.fullmatch(rb'\d+', text)", False),
+    ("import re", "re.fullmatch(text, text)", False),
+    ("import other as re", r"re.fullmatch(r'\d+', text)", False),
+    ("import re", r"re.fullmatch(r'bad[\d', text)", True),
+])
+def test_preview_warns_about_implicit_unicode_without_running_code(tmp_path, imports, expression, warning):
+    folder, pin, job, replies = digit_plan(tmp_path)
+    out = tmp_path / "out"
+    code = f"def order_id(text):\n    {imports}\n    return {expression}\n"
+    (replies / (job["id"] + ".txt")).write_text(code)
+    result = preview(tmp_path, folder, pin, replies, out)
+    assert json.loads((out / "checks.json").read_bytes()) == result
+    assert (out / "candidate/app.py").read_text() == code
+    if warning:
+        assert result["warnings"] == [{"urn": job["urn"], "code": "unicode-digit-escape"}]
+    else:
+        assert "warnings" not in result
+
+
+def test_preview_no_warning_without_visible_digit_evidence(tmp_path):
+    folder, pin, job, replies = digit_plan(tmp_path, examples=False)
+    code = "def order_id(text):\n    import re\n    return re.fullmatch(r'\\d+', text)\n"
+    (replies / (job["id"] + ".txt")).write_text(code)
+    assert "warnings" not in preview(tmp_path, folder, pin, replies, tmp_path / "out")
+
+
+def test_capture_group_hint_respects_width_and_return_type():
+    guide = Guidance({"example.py": DIGIT_REFERENCE})
+    goal = "Read one or more ASCII digits and return an integer"
+    digits = ["order_id('A7') == 7", "order_id('A٧') is None"]
+    exact = guide.match("app.py", "order_id", "Read exactly two ASCII digits", digits)
+    assert "([0-9]+)" not in str(exact["constraints"])
+    for value, expected in [("True", False), ("'7'", False), ("8", False), ("7", True)]:
+        cases = [f"order_id('A7') == {value}", "order_id('A٧') is None"]
+        advice = guide.match("app.py", "order_id", goal, cases)
+        assert ("([0-9]+)" in str(advice["constraints"])) == expected
+
+
+@pytest.mark.parametrize(("body", "codes"), [
+    ("m = re.fullmatch('A[0-9]+', text)\n    return m.group(1)", ["missing-capture-group"]),
+    ("pat = 'A[0-9]+'\n    m = re.fullmatch(pat, text, flags=re.ASCII)\n    return m.group(1)",
+     ["missing-capture-group"]),
+    ("m = re.fullmatch(r'A\\d+', text)\n    return int(m.group(1)) if m else None",
+     ["missing-capture-group", "unicode-digit-escape"]),
+    ("m = re.fullmatch('A[0-9]+', text)\n    return m.group(0)", []),
+    ("m = re.fullmatch('A([0-9]+)', text)\n    return m.group(1)", []),
+    ("m = re.fullmatch('A[0-9]+', text)\n    m = re.fullmatch('(A)', text)\n    return m.group(1)", []),
+    ("def helper():\n        return re.fullmatch(r'\\d', text)\n    return None", []),
+])
+def test_capture_warnings_follow_local_match_assignments(tmp_path, body, codes):
+    folder, pin, job, replies = digit_plan(tmp_path)
+    (replies / (job["id"] + ".txt")).write_text(f"def order_id(text):\n    import re\n    {body}\n")
+    result = preview(tmp_path, folder, pin, replies, tmp_path / "out")
+    assert result.get("warnings", []) == [{"code": code, "urn": job["urn"]} for code in codes]

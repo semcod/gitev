@@ -154,9 +154,27 @@ Przy włączonych przykładach i wzorcach GitEv uwzględnia typ wyniku.
 Dla listy list proponuje zbieranie porcji w pętli nawet wtedy, gdy wzorzec
 używa generatora. Dla słownika list oraz jawnego wymogu zachowania pustych
 wartości przypomina o `keep_blank_values=True`. Podaje też pełny import
-`urllib.parse`. Dla cyfr ASCII szuka przykładu rozróżniającego znaki Unicode
-i przypomina o grupie przechwytującej przy odczycie liczby. Każdy z tych
-warunków wymaga niezależnego testu poza promptem.
+`urllib.parse`. Każdy z tych warunków wymaga niezależnego testu poza promptem.
+
+### Cyfry ASCII
+
+Wskazówkę o cyfrach ASCII GitEv dodaje tylko wtedy, gdy cel wymaga cyfr ASCII,
+a przykłady zawierają parę różniącą się wyłącznie cyframi, np. `AL-4` przyjęte
+i `AL-４` odrzucone. Sama różnica liter lub wielkości znaków nie wystarcza.
+Gdy wynik jest liczbą całkowitą z jedynego pola cyfr, model dostaje gotowy
+wzorzec `re.fullmatch(r'X([0-9]+)Y', s, flags=re.ASCII)` z `int(m.group(1))`.
+Podgląd analizuje AST bez uruchamiania propozycji i bez kompilowania wzorca.
+Zgłasza `missing-capture-group`, gdy kod wywołuje `group(1)` na dopasowaniu
+bez grupy, oraz `unicode-digit-escape` przy `\d` bez flagi ASCII.
+Ostrzeżenia trafiają do pola `warnings` i niczego nie blokują. O wyniku
+decydują testy.
+
+[Pomiary](slm-ascii.report.json) na zamrożonych zestawach: pierwszy wariant
+dał remis 4/8, wariant pokazujący tylko `([0-9]+)` pogorszył wynik do 2/8
+i został odrzucony. Ostateczny wariant na 12 nowych zadaniach osiągnął 8/12
+wobec 4/12 na main (5 wygranych, 1 przegrana). Kierunek jest dodatni, ale
+próba jest mała (test znaków p=0,22). Ostrzeżenie `missing-capture-group`
+objęło wszystkie 4 nieudane propozycje i żadnej udanej.
 
 ### Kiedy GitEv doprecyzuje operację
 

@@ -1,0 +1,28 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-056",
+  "summary": "Ground ASCII digit hints and flag Unicode regex risks in SLM previews",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-056/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-ascii.report.json",
+    "semcod/gitev/docs/slm-slices.md",
+    "semcod/gitev/gitev/slm/guidance.py",
+    "semcod/gitev/gitev/slm/preview.py",
+    "semcod/gitev/tests/test_slm_hints.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
