@@ -1,0 +1,71 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-085",
+  "summary": "Update GitEv refactoring status after behavioral verification",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-085/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/refactoring/gitev-refactoring-status-2026-12-17.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d4067e97c3a67d113352a591b335c0de7fef275f",
+    "targetBranch": "main",
+    "outcome": "Align the canonical GitEv refactoring status with independently observed evidence.",
+    "nonGoals": [
+      "Routing and deployment changes or mutations in the Planfile Central store."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Update the existing indexed report and validate against the adopted documentation standard.",
+      "components": [
+        {
+          "name": "gitev-documentation",
+          "paths": [
+            "docs/refactoring/gitev-refactoring-status-2026-12-17.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the previous report revision through a reviewed change."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Pinned WellManifest Docs completion passes with no findings, and the original index resolves to the report."
+      }
+    ]
+  }
+}
