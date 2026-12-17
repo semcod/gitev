@@ -371,3 +371,52 @@ def test_parameter_annotations_are_carried_and_untyped_names_reported(tmp_path):
     assert "def _show(extra: dict[str, float], flag, names: tuple[str, ...]) -> None:" in candidate
     assert second["untyped"] == ["flag"]
     assert ns["f"](3, "a", x=1.0) == 3
+
+
+def test_block_inside_with_receives_optional_var_and_returns_outputs(tmp_path):
+    source = '''
+    def count_line(path):
+        total = 0
+        with open(path, encoding="utf-8") as handle:
+            line = handle.readline().strip()
+            total += len(line)
+        return total, line
+    '''
+    data = tmp_path / "data.txt"
+    data.write_text("  hi\n", encoding="utf-8")
+    receipt, candidate, ns = run(tmp_path, source, [(4, 5, "_count_line")])
+    (helper,) = receipt["helpers"]
+    assert helper["inputs"] == ["handle", "total"]
+    assert helper["outputs"] == ["line", "total"]
+    assert "        line, total = _count_line(handle, total)" in candidate
+    assert candidate.index("def _count_line") < candidate.index("def count_line")
+    assert ns["count_line"](str(data)) == (2, "hi")
+
+
+def test_return_inside_with_block_still_exits_the_context(tmp_path):
+    source = '''
+    from contextlib import contextmanager
+
+    @contextmanager
+    def guard(log):
+        try:
+            yield
+        finally:
+            log.append("exit")
+
+    def choose(log, flag):
+        with guard(log):
+            if flag:
+                return 7
+            value = 3
+        return value
+    '''
+    receipt, candidate, ns = run(tmp_path, source, [(12, 14, "_choose")])
+    (helper,) = receipt["helpers"]
+    assert helper["inputs"] == ["flag"] and helper["outputs"] == ["value"]
+    assert "        found, value_2 = _choose(flag)" in candidate
+    assert "            return value_2" in candidate
+    log = []
+    assert ns["choose"](log, True) == 7 and log == ["exit"]
+    log = []
+    assert ns["choose"](log, False) == 3 and log == ["exit"]
