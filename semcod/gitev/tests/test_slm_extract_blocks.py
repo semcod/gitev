@@ -278,6 +278,32 @@ def test_exception_handler_variable_does_not_conflict_with_earlier_try(tmp_path)
     assert ns["f"]("4") == 5 and "invalid literal" in ns["f"]("x")
 
 
+def test_lambda_parameter_reused_in_after_sort_is_not_an_output(tmp_path):
+    source = """
+    def f(values):
+        for item in values:
+            pass
+        return sorted(values, key=lambda item: item)
+    """
+    receipt, _, ns = run(tmp_path, source, [(2, 3, "_scan")])
+    (helper,) = receipt["helpers"]
+    assert "item" not in helper["outputs"]
+    assert ns["f"]([2, 1]) == [1, 2]
+
+
+def test_comprehension_target_reused_in_after_expression_is_not_an_output(tmp_path):
+    source = """
+    def f(values):
+        for item in values:
+            pass
+        return [item for item in values]
+    """
+    receipt, _, ns = run(tmp_path, source, [(2, 3, "_scan")])
+    (helper,) = receipt["helpers"]
+    assert "item" not in helper["outputs"]
+    assert ns["f"]([2, 1]) == [2, 1]
+
+
 def test_try_bound_variable_is_definite_for_a_later_block(tmp_path):
     source = """
     def f(x):
