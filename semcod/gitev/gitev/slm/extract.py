@@ -3,7 +3,7 @@
 No model is involved. A range of statements directly in a function body becomes a new
 module-level private helper placed before the enclosing top-level definition. Inputs are
 the function's local names the block reads, which must be definitely bound before it.
-Outputs are names the block binds that the function uses elsewhere. Every ``return`` in
+Outputs are names the block binds that the function still reads afterwards. Every ``return`` in
 the block becomes ``return True, value`` and the call site returns when the flag is set.
 Anything this analysis cannot prove equivalent is refused. The result is self-checked:
 the helper body must equal the block after the mechanical return rewrite.
@@ -98,6 +98,15 @@ def _loads(nodes):
 
 def _names(nodes):
     return {n.id for node in nodes for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+
+def _used_after(body):
+    """Names loaded by the body before an unconditional rebind can replace the value."""
+    used, rebound = set(), set()
+    for stmt in body:
+        used |= _loads([stmt]) - rebound
+        rebound |= _definite(stmt)
+    return used
 
 
 def _refuse(block, fn, in_class):
@@ -195,8 +204,7 @@ def _analyse(tree, lines, lo, hi, name):
                 raise ValueError(f"{var} is read before any binding")
             # Otherwise bound only inside the block: it stays a local of the helper.
         known |= _definite(stmt)
-    elsewhere = _names(before + after) | _loads([d for d in fn.decorator_list])
-    outputs = sorted(stores & elsewhere)
+    outputs = sorted(stores & _used_after(after))
     in_block = set().union(*(_definite(s) for s in block))
     for var in outputs:
         if var not in in_block and var not in definite:
