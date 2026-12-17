@@ -174,7 +174,10 @@ def _statement_effects(stmt, bound):
         reads = (_loads([stmt.value]) | set().union(*(_loads([t]) for t in stmt.targets))) - bound
         return reads, bound | set().union(*(_bound_names(t) for t in stmt.targets))
     if isinstance(stmt, ast.AugAssign):
-        return ((_loads([stmt.target]) | _loads([stmt.value])) - bound,
+        target_reads = _loads([stmt.target])
+        if isinstance(stmt.target, ast.Name):
+            target_reads.add(stmt.target.id)
+        return ((target_reads | _loads([stmt.value])) - bound,
                 bound | _bound_names(stmt.target))
     if isinstance(stmt, ast.AnnAssign):
         reads = (_loads([stmt.value]) if stmt.value is not None else set()) - bound
@@ -302,23 +305,51 @@ def _offsets(text):
     return starts
 
 
+def _select_block(body, lo, hi):
+    block = [s for s in body if first_line(s) >= lo and s.end_lineno <= hi]
+    if not block or first_line(block[0]) != lo or block[-1].end_lineno != hi:
+        return None
+    return block
+
+
 def _analyse(tree, lines, lo, hi, name):
     owners = [(qual, fn) for qual, fn in functions(tree) if first_line(fn) <= lo and fn.end_lineno >= hi]
     if not owners:
         raise ValueError("range must lie inside a top-level function or method")
     qual, fn = owners[-1]
-    block = [s for s in fn.body if first_line(s) >= lo and s.end_lineno <= hi]
-    if not block or first_line(block[0]) != lo or block[-1].end_lineno != hi:
-        raise ValueError("select complete statements directly in the function body")
-    if any(first_line(s) <= fn.lineno for s in block) or block[0] is fn.body[0] and isinstance(
-            block[0], ast.Expr) and isinstance(getattr(block[0], "value", None), ast.Constant):
-        raise ValueError("the docstring and signature stay in place")
+    container = None
+    block = _select_block(fn.body, lo, hi)
+    if block is None:
+        matches = []
+        for stmt in fn.body:
+            if isinstance(stmt, ast.With):
+                selected = _select_block(stmt.body, lo, hi)
+                if selected is not None:
+                    matches.append((stmt, selected))
+        if len(matches) == 1:
+            container, block = matches[0]
+    if block is None:
+        raise ValueError("select complete statements directly in the function body or a With body")
+    if container is None:
+        if any(first_line(s) <= fn.lineno for s in block) or block[0] is fn.body[0] and isinstance(
+                block[0], ast.Expr) and isinstance(getattr(block[0], "value", None), ast.Constant):
+            raise ValueError("the docstring and signature stay in place")
+        index = fn.body.index(block[0])
+        before, after = fn.body[:index], fn.body[index + len(block):]
+        if (before and before[-1].end_lineno >= lo) or (after and first_line(after[0]) <= hi):
+            raise ValueError("the block shares a line with another statement")
+        outer_before, inner_before, inner_after, outer_after = before, [], [], after
+    else:
+        if first_line(block[0]) <= container.lineno:
+            raise ValueError("the block shares a line with another statement")
+        outer_index = fn.body.index(container)
+        outer_before, outer_after = fn.body[:outer_index], fn.body[outer_index + 1:]
+        index = container.body.index(block[0])
+        inner_before, inner_after = container.body[:index], container.body[index + len(block):]
+        if (inner_before and inner_before[-1].end_lineno >= lo) or (inner_after and first_line(inner_after[0]) <= hi):
+            raise ValueError("the block shares a line with another statement")
     in_class = "." in qual
     _refuse(block, fn, in_class)
-    index = fn.body.index(block[0])
-    before, after = fn.body[:index], fn.body[index + len(block):]
-    if (before and before[-1].end_lineno >= lo) or (after and first_line(after[0]) <= hi):
-        raise ValueError("the block shares a line with another statement")
     args = fn.args
     params = [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs]
     params += [a.arg for a in (args.vararg, args.kwarg) if a]
@@ -335,9 +366,17 @@ def _analyse(tree, lines, lo, hi, name):
     if args.kwarg and args.kwarg.annotation:
         types[args.kwarg.arg] = annotation(args.kwarg.annotation, "dict[str, {}]")
     local = set(params).union(*(_bound_names(s) for s in fn.body))
-    definite = _block_effects(before, set(params))[1]
+    if container is None:
+        definite = _block_effects(outer_before, set(params))[1]
+        earlier = set(params).union(*(_bound_names(s) for s in outer_before))
+        after = outer_after
+    else:
+        header = set().union(*(_bound_names(item.optional_vars) for item in container.items if item.optional_vars))
+        outer_definite = _block_effects(outer_before, set(params))[1]
+        definite = _block_effects(inner_before, outer_definite | header)[1]
+        earlier = set(params).union(header, *(set(_bound_names(s)) for s in outer_before + inner_before))
+        after = inner_after + outer_after
     stores = set().union(*(_bound_names(s) for s in block))
-    earlier = set(params).union(*(_bound_names(s) for s in before))
     needed, known = [], set()
     for stmt in block:
         reads, known = _statement_effects(stmt, known)
