@@ -87,6 +87,17 @@ def _definite(stmt):
         return _bound_names(stmt.target)
     if isinstance(stmt, (ast.With, ast.AsyncWith)):
         return set().union(*(_bound_names(i.optional_vars) for i in stmt.items if i.optional_vars))
+    if isinstance(stmt, ast.Try):
+        normal = []
+        if not _terminates(stmt.body):
+            normal.append(_sequence(stmt.body))
+        for handler in stmt.handlers:
+            if not _terminates(handler.body):
+                normal.append(_sequence(handler.body))
+        result = set.intersection(*normal) if normal else set()
+        if stmt.finalbody:
+            result |= _sequence(stmt.finalbody)
+        return result
     return set()
 
 
@@ -267,23 +278,22 @@ def _analyse(tree, lines, lo, hi, name):
     if args.kwarg and args.kwarg.annotation:
         types[args.kwarg.arg] = annotation(args.kwarg.annotation, "dict[str, {}]")
     local = set(params).union(*(_bound_names(s) for s in fn.body))
-    definite = set(params).union(*(_definite(s) for s in before))
+    definite = _block_effects(before, set(params))[1]
     stores = set().union(*(_bound_names(s) for s in block))
     earlier = set(params).union(*(_bound_names(s) for s in before))
     needed, known = [], set()
     for stmt in block:
-        for var in sorted(_loads([stmt]) & local - known):
+        reads, known = _statement_effects(stmt, known)
+        for var in sorted(reads & local):
             if var in definite:
                 if var not in needed:
                     needed.append(var)
             elif var in earlier:
                 raise ValueError(f"{var} may be unbound before the block")
-            elif var not in stores:
+            else:
                 raise ValueError(f"{var} is read before any binding")
-            # Otherwise bound only inside the block: it stays a local of the helper.
-        known |= _definite(stmt)
     outputs = sorted(stores & _used_after(after))
-    in_block = set().union(*(_definite(s) for s in block))
+    in_block = _block_effects(block, set())[1]
     for var in outputs:
         if var not in in_block and var not in definite:
             raise ValueError(f"{var} is bound only on some paths through the block")
