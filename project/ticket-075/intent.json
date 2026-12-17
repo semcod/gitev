@@ -1,0 +1,38 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-075",
+  "summary": "Route GitEv model calls through api.oqllm.com",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/TICKETS.md",
+    "project/ticket-075/**",
+    "TODO.md",
+    "scripts/ollama_qualify.py",
+    "scripts/test_ollama_qualify.py",
+    "semcod/gitev/gitev/__init__.py",
+    "semcod/gitev/gitev/architecture_decision.py",
+    "semcod/gitev/gitev/decision.py",
+    "semcod/gitev/gitev/ollama_runtime.py",
+    "semcod/gitev/gitev/oqllm.py",
+    "semcod/gitev/gitev/slm/run.py",
+    "semcod/gitev/gitev/stream.py",
+    "semcod/gitev/tests/test_architecture_decision.py",
+    "semcod/gitev/tests/test_bounded_repair.py",
+    "semcod/gitev/tests/test_decision.py",
+    "semcod/gitev/tests/test_ollama_runtime.py",
+    "semcod/gitev/tests/test_slm_run.py",
+    "semcod/gitev/tests/test_stream.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

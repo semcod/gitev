@@ -21,6 +21,8 @@ def test_conflict():
 
 def test_architecture_selection_over_oqllm(tmp_path, monkeypatch):
     from io import BytesIO
+    monkeypatch.setenv('OQLLM_API_KEY', 'test-key')
+    monkeypatch.delenv('OQLLM_URL', raising=False)
     from gitev.architecture_decision import decide
     from uriops import epoch
     registry = tmp_path / 'registry.json'
@@ -30,11 +32,13 @@ def test_architecture_selection_over_oqllm(tmp_path, monkeypatch):
 
     class Native:
         def open(self, req, timeout):
-            assert req.full_url == 'http://127.0.0.1:11434/v1/systemone'
+            assert req.full_url == 'https://api.oqllm.com/v1/decide'
             payload = json.loads(req.data)
             assert payload['model'] == 'd1:2b' and payload['state']
-            assert set(payload['questions']['choice']['criteria']) == {'0', 'MORE_EVIDENCE', 'STOP'}
-            return BytesIO(b'{"model":"d1:2b","answers":{"choice":{"type":"choice","choice":"0"}}}')
+            question = payload['questions'][0]
+            assert question['id'] == 'choice'
+            assert set(question['options']) == {'0', 'MORE_EVIDENCE', 'STOP'}
+            return BytesIO(b'{"model":"d1:2b","answers":{"choice":"0"}}')
 
     result = decide(REPORT, registry, tmp_path, ['scope://github.com/semcod/a'], budget=1, opener=Native())
     assert result['status'] == 'advisory' and not result['execution_authorized']

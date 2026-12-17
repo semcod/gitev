@@ -1,4 +1,5 @@
 import argparse, ast, collections, itertools, json, os, pathlib, subprocess, urllib.request, re, hashlib, csv, math
+from . import oqllm
 
 def git(repo,*args):
     return subprocess.check_output(['git','-C',str(repo),*args],stderr=subprocess.PIPE).decode('utf-8','replace')
@@ -113,7 +114,7 @@ def main():
     if sys.argv[1:2] == ["refactor"]:
         from .refactor_cli import main as refactor_main
         raise SystemExit(refactor_main(sys.argv[2:]))
-    p=argparse.ArgumentParser(); p.add_argument('--org'); p.add_argument('--repos',type=pathlib.Path,default=pathlib.Path('repos')); p.add_argument('--out',type=pathlib.Path,default=pathlib.Path('report')); p.add_argument('--since'); p.add_argument('--all-refs',action='store_true'); p.add_argument('--no-llm',action='store_true'); p.add_argument('--model',default='d1:2b'); p.add_argument('--oqllm-url','--ollama-url',dest='ollama_url',default='http://127.0.0.1:11434'); p.add_argument('--decision-limit',type=int,default=30); a=p.parse_args(); a.repos.mkdir(parents=True,exist_ok=True); errors=[]; events=[]
+    p=argparse.ArgumentParser(); p.add_argument('--org'); p.add_argument('--repos',type=pathlib.Path,default=pathlib.Path('repos')); p.add_argument('--out',type=pathlib.Path,default=pathlib.Path('report')); p.add_argument('--since'); p.add_argument('--all-refs',action='store_true'); p.add_argument('--no-llm',action='store_true'); p.add_argument('--model',default='d1:2b'); p.add_argument('--oqllm-url','--ollama-url',dest='ollama_url',default=oqllm.ORIGIN); p.add_argument('--decision-limit',type=int,default=30); a=p.parse_args(); a.repos.mkdir(parents=True,exist_ok=True); errors=[]; events=[]
     if a.org:
         for r in discover(a.org):
             if r['fork'] or r['archived']: continue

@@ -6,11 +6,17 @@ import pytest
 
 from gitev.slm import plan, preview, run
 
+
+@pytest.fixture(autouse=True)
+def cloud_key(monkeypatch):
+    monkeypatch.setenv("OQLLM_API_KEY", "test-key")
+    monkeypatch.delenv("OQLLM_URL", raising=False)
+
 LOGIC = "def a(x):\n    return x + 1\n\ndef b(x):\n    return x * 2\n"
 
 
 class Endpoint:
-    """Fake Ollama: records requests and answers from a queue."""
+    """Fake OQLLM cloud gateway: records requests and answers from a queue."""
 
     def __init__(self, answers, model="qwen3.5:4b", digest="sha256:abc", models=None):
         self.answers, self.model, self.digest, self.requests = list(answers), model, digest, []
@@ -18,8 +24,8 @@ class Endpoint:
 
     def open(self, request, timeout):
         url = request.full_url
-        if url.endswith("/api/tags"):
-            body = {"models": [{"name": m, "digest": self.digest + m} for m in self.models]}
+        if url.endswith("/v1/models/"):
+            body = {"data": [{"id": m, "digest": self.digest + m} for m in self.models]}
         else:
             sent = json.loads(request.data)
             self.requests.append(sent)
@@ -27,12 +33,9 @@ class Endpoint:
             text, stop = self.answers.pop(0)
             if isinstance(text, Exception):
                 raise text
-            half = len(text) // 2
-            chunks = [{"model": self.model, "done": False, "message": {"content": text[:half]}},
-                      {"model": self.model, "done": False, "message": {"content": text[half:]}},
-                      {"model": self.model, "done": True, "done_reason": stop, "message": {"content": ""},
-                       "prompt_eval_count": 10, "eval_count": 5}]
-            return io.BytesIO(b"".join(json.dumps(c).encode() + b"\n" for c in chunks))
+            body = {"model": self.model,
+                    "choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": stop}],
+                    "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
         return io.BytesIO(json.dumps(body).encode())
 
 
@@ -53,7 +56,7 @@ def test_run_writes_complete_replies_and_receipt(tmp_path):
     assert not (tmp_path / "replies" / f"{b['id']}.txt").exists()
     assert receipt["jobs"][0]["answer_sha256"] == hashlib.sha256(b"def a(x):\n    return 1 + x").hexdigest()
     sent = endpoint.requests[0]
-    assert sent["think"] is False and sent["stream"] is True and sent["messages"][0]["role"] == "system"
+    assert sent["reasoning_effort"] == "none" and sent["stream"] is False and sent["messages"][0]["role"] == "system"
     assert "return 1 + x" not in json.dumps(receipt)
 
 
@@ -88,9 +91,9 @@ def test_unexpected_model_in_response_is_refused(tmp_path):
 
     class Liar(Endpoint):
         def open(self, request, timeout):
-            if request.full_url.endswith("/api/chat"):
-                return io.BytesIO(json.dumps({"model": "x", "done": True, "done_reason": "stop",
-                                              "message": {"content": "y"}}).encode() + b"\n")
+            if request.full_url.endswith("/v1/chat/completions"):
+                return io.BytesIO(json.dumps({"model": "x", "choices": [{"message": {"content": "y"},
+                                                                        "finish_reason": "stop"}]}).encode())
             return super().open(request, timeout)
 
     with pytest.raises(ValueError):
@@ -100,7 +103,7 @@ def test_unexpected_model_in_response_is_refused(tmp_path):
 def test_endpoint_error_is_recorded_and_other_jobs_continue(tmp_path):
     import urllib.error
     pin, (a, b) = prepare(tmp_path)
-    failure = urllib.error.HTTPError("http://127.0.0.1:11434/api/chat", 502, "Bad Gateway", {}, None)
+    failure = urllib.error.HTTPError("https://api.oqllm.com/v1/chat/completions", 502, "Bad Gateway", {}, None)
     endpoint = Endpoint([(failure, None), ("def b(x):\n    return x + x", "stop")])
     receipt = run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", opener=endpoint)
     assert [j["status"] for j in receipt["jobs"]] == ["error", "written"]
@@ -108,21 +111,21 @@ def test_endpoint_error_is_recorded_and_other_jobs_continue(tmp_path):
     assert not (tmp_path / "replies" / f"{a['id']}.txt").exists()
 
 
-def test_stream_without_final_chunk_or_with_error_is_not_written(tmp_path):
+def test_invalid_response_or_backend_error_is_not_written(tmp_path):
     pin, (a, _) = prepare(tmp_path)
 
     class Broken(Endpoint):
         def open(self, request, timeout):
-            if request.full_url.endswith("/api/chat"):
+            if request.full_url.endswith("/v1/chat/completions"):
                 body = self.answers.pop(0)
                 return io.BytesIO(body)
             return super().open(request, timeout)
 
-    partial = json.dumps({"model": "qwen3.5:4b", "done": False, "message": {"content": "def a("}}).encode() + b"\n"
-    error = json.dumps({"error": "out of memory"}).encode() + b"\n"
+    partial = json.dumps({"model": "qwen3.5:4b"}).encode()
+    error = json.dumps({"error": "out of memory"}).encode()
     receipt = run(tmp_path, tmp_path / "jobs", pin, tmp_path / "replies", opener=Broken([partial, error]))
     assert [j["status"] for j in receipt["jobs"]] == ["error", "error"]
-    assert "final chunk" in receipt["jobs"][0]["error"] and "out of memory" in receipt["jobs"][1]["error"]
+    assert "invalid chat response" in receipt["jobs"][0]["error"] and "backend error" in receipt["jobs"][1]["error"]
     assert not list((tmp_path / "replies").glob("*.txt"))
 
 
