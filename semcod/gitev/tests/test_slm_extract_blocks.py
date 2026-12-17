@@ -261,6 +261,38 @@ def test_nonlocal_with_target_outside_block_is_still_refused(tmp_path):
         extract(tmp_path, tmp_path / "out", [("mod.py#L3-L8", "_branch")])
 
 
+def test_exception_handler_variable_does_not_conflict_with_earlier_try(tmp_path):
+    source = """
+    def f(x):
+        try:
+            value = int(x)
+        except ValueError as error:
+            return str(error)
+        try:
+            other = value + 1
+        except ValueError as error:
+            return str(error)
+        return other
+    """
+    receipt, _, ns = run(tmp_path, source, [(6, 10, "_second")])
+    assert ns["f"]("4") == 5 and "invalid literal" in ns["f"]("x")
+
+
+def test_try_bound_variable_is_definite_for_a_later_block(tmp_path):
+    source = """
+    def f(x):
+        try:
+            value = int(x)
+        except ValueError:
+            return 0
+        return value + 1
+    """
+    receipt, _, ns = run(tmp_path, source, [(6, 6, "_result")])
+    (helper,) = receipt["helpers"]
+    assert helper["inputs"] == ["value"]
+    assert ns["f"]("4") == 5 and ns["f"]("x") == 0
+
+
 def test_name_rebound_in_a_later_sibling_branch_is_not_an_output(tmp_path):
     source = """
     def f(flag):
