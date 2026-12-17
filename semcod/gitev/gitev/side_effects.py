@@ -3,6 +3,7 @@ import argparse
 import contextlib
 import hashlib
 import importlib
+import inspect
 import io
 import json
 import os
@@ -29,16 +30,23 @@ def snapshot(root):
     return result
 
 
-def observe(ref, case, root):
+def observe(ref, case, root, *, source_root=None):
     before = snapshot(root); env = dict(os.environ)
     out, err = io.StringIO(), io.StringIO()
     start = time.monotonic()
+    source = {}
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         module, name = ref.split(':', 1)
-        result = probe(getattr(importlib.import_module(module), name), case)
+        function = getattr(importlib.import_module(module), name)
+        if source_root is not None:
+            path = Path(inspect.getfile(function)).resolve(strict=True)
+            if not path.is_relative_to(source_root):
+                raise ValueError('function must come from the mounted source tree')
+            source['source_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+        result = probe(function, case)
     after = snapshot(root)
     effects = dict(files={k: after.get(k) for k in sorted(before.keys() | after.keys()) if before.get(k) != after.get(k)}, environment={k: os.environ.get(k) for k in sorted(env.keys() | os.environ.keys()) if env.get(k) != os.environ.get(k)}, stdout=out.getvalue(), stderr=err.getvalue())
-    return dict(result_sha256=result, effects_sha256=digest(effects), elapsed_ms=round((time.monotonic()-start)*1000, 3))
+    return dict(result_sha256=result, effects_sha256=digest(effects), elapsed_ms=round((time.monotonic()-start)*1000, 3), **source)
 
 
 def run(ref, case, timeout):
@@ -70,9 +78,10 @@ def compare(left, right, cases, timeout=10):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--child'); p.add_argument('--left'); p.add_argument('--right'); p.add_argument('--cases'); p.add_argument('--timeout', type=float, default=10); p.add_argument('--trusted-local', action='store_true')
+    p.add_argument('--source-root', type=Path, help=argparse.SUPPRESS)
     a = p.parse_args(argv)
     if a.child:
-        print(json.dumps(observe(a.child, json.load(sys.stdin), Path.cwd())))
+        print(json.dumps(observe(a.child, json.load(sys.stdin), Path.cwd(), source_root=a.source_root)))
         return
     if not all((a.trusted_local,a.left,a.right,a.cases)):
         p.error('explicit --trusted-local, --left, --right and --cases required')
