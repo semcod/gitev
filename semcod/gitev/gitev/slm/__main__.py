@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+from ..container_effects import compare
 from . import plan, preview, run, stage
 from .extract import extract
 from .planfile import observed_run
@@ -41,6 +42,13 @@ def main(argv=None):
     split.add_argument("--target", nargs=2, metavar=("FILE#Lx-Ly", "_HELPER"), action="append", required=True)
     split.add_argument("--out", type=Path, required=True, help="new private directory")
     split.add_argument("--width", type=int, default=99, help="wrap longer signatures and calls")
+    check = sub.add_parser("compare", help="compare one function before and after refactoring")
+    check.add_argument("--baseline", type=Path, required=True, help="baseline Python import root")
+    check.add_argument("--candidate", type=Path, required=True, help="candidate Python import root")
+    check.add_argument("--function", required=True, help="module:function present in both roots")
+    check.add_argument("--cases", type=Path, required=True, help="independent JSON cases with id, args and optional kwargs")
+    check.add_argument("--image", required=True, help="locally available Python image pinned by digest")
+    check.add_argument("--timeout", type=float, default=30, help="seconds per case and variant")
     for command in (create, assemble):
         command.add_argument("--root", type=Path, default=Path.cwd())
         command.add_argument("--out", type=Path, required=True, help="new private directory")
@@ -81,6 +89,17 @@ def main(argv=None):
                 raise ValueError("give --bundle, --pin and --preview, or only --extraction")
         elif args.action == "extract":
             result = extract(args.root, args.out, args.target, width=args.width)
+        elif args.action == "compare":
+            module, _, name = args.function.partition(":")
+            if not name.isidentifier() or not all(part.isidentifier() for part in module.split(".")):
+                raise ValueError("function must be a module:function reference")
+            try:
+                result = compare(args.function, args.function, json.loads(args.cases.read_bytes()),
+                                 left_root=args.baseline, right_root=args.candidate, image=args.image,
+                                 timeout=args.timeout, require_local_source=True)
+            except RuntimeError as exc:
+                cli.error(str(exc))
+            result["function"] = args.function
         elif args.action == "run":
             options = dict(model=args.model, url=args.url, num_predict=args.num_predict,
                            timeout=args.timeout, only=args.only, escalate=args.escalate)
@@ -96,7 +115,9 @@ def main(argv=None):
     except (OSError, ValueError, SyntaxError) as exc:
         cli.error(str(exc))
     print(json.dumps(result, ensure_ascii=False))
+    if args.action == "compare":
+        return 0 if result["observed_match"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
