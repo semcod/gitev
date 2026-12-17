@@ -68,6 +68,11 @@ pełne zestawy testów przeszły bez zmian. Ścisły `mypy` w `diagit` wymagał 
 otypowania pomocników. Od ticket-070 pomocniki dziedziczą adnotacje parametrów,
 a paragon wymienia pozostałe nazwy bez typu.
 
+Fala C rozpoczęła się od `diagit` `_parser`: deterministyczne `extract`
+skróciło funkcję z 325 do 29 wierszy przez 15 pomocników po jednym na grupę
+poleceń. Ścisły `mypy --strict` wymagał ręcznego otypowania argumentu
+`subparsers` w każdym pomocniku. Pilot wykrył też, że `extract` zwracał nazwę
+przypisaną wcześniej i ponownie po bloku; ticket-072 poprawił analizę wyjść.
 Pilotaż na `semcod/swop` naprawił 6 nieudanych testów do 192 z 192. `qwen3.5:4b`
 rozwiązał dwa z trzech wycinków w pierwszej próbie. Trzeci wymagał eskalacji do
 `qwen3:8b`. Cztery z sześciu odpowiedzi ścisły podgląd odrzucił z powodu formatu.
@@ -154,8 +159,10 @@ repozytorium docelowego.
    G6 pozostaje warunkiem kolejnych celów bez pełnego pokrycia testami.
 5. Dostarcz G4 i wykonaj falę C, zaczynając od `diagit` `_parser`, który ma mało rozgałęzień.
    Ticket-065 dodał przyjmowanie nowych funkcji pomocniczych od modelu. Deterministyczne
-   wydzielanie bloków (G4) jest dostępne od ticket-068. W repozytoriach z `mypy --strict`
-   wynik `extract` jest szkicem: sygnatury i kształt wyniku uzupełnia człowiek.
+   wydzielanie bloków (G4) jest dostępne od ticket-068. Pierwszy cel fali C jest gotowy
+   w ticket-123 (`diagit`): 15 pomocników, 325 -> 29 wierszy, pełny zestaw 293 testów
+   i ścisły `mypy` przechodzą po ręcznym otypowaniu `subparsers`. W repozytoriach z
+   `mypy --strict` wynik `extract` pozostaje szkicem: sygnatury i kształt wyniku uzupełnia człowiek.
 6. Fala D po decyzji właścicieli `llx` i `prellm` o adopcji governance.
 
 Każdy cel przechodzi ten sam cykl: ticket w repozytorium docelowym, plan z zamrożonego
