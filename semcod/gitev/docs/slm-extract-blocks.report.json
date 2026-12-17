@@ -177,10 +177,210 @@
     "reason": "ticket may be unbound before the block",
     "fix": "an if branch ending in return or raise no longer breaks definite binding"
    }
+  },
+  {
+   "repository": "semcod/diagit",
+   "base_commit": "050f594",
+   "path": "src/diagit/cli.py",
+   "function": "_parser",
+   "lines_before": 325,
+   "lines_after": 29,
+   "candidate_sha256": "2d8a28467a82ef22563ded7d3450729f0e39c06992985a4bf859afe493af7306",
+   "helpers": [
+    {
+     "name": "_add_audit_parser",
+     "lines": [
+      204,
+      290
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_watch_parser",
+     "lines": [
+      291,
+      324
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_worktrees_parser",
+     "lines": [
+      325,
+      342
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_ask_parser",
+     "lines": [
+      344,
+      351
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_query_parsers",
+     "lines": [
+      352,
+      380
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_uri_parsers",
+     "lines": [
+      381,
+      383
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_diagnostics_parsers",
+     "lines": [
+      384,
+      392
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_remote_parsers",
+     "lines": [
+      393,
+      405
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_plan_parsers",
+     "lines": [
+      406,
+      444
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_apply_parser",
+     "lines": [
+      445,
+      455
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_onedev_parser",
+     "lines": [
+      456,
+      464
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_forge_parsers",
+     "lines": [
+      465,
+      473
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_dsl_parsers",
+     "lines": [
+      474,
+      478
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_serve_parser",
+     "lines": [
+      479,
+      481
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    },
+    {
+     "name": "_add_fleet_parsers",
+     "lines": [
+      482,
+      514
+     ],
+     "inputs": [
+      "subparsers"
+     ],
+     "outputs": [],
+     "returns": false
+    }
+   ],
+   "suite_baseline": "293 passed",
+   "suite_candidate": "293 passed",
+   "manual_typing": "subparsers: argparse._SubParsersAction[argparse.ArgumentParser] in 15 helpers",
+   "refused_before_fix": {
+    "ticket": "ticket-072",
+    "reason": "outputs included a shadowed local assigned before the block and rebound after it",
+    "fix": "only names loaded after the block before an unconditional rebind are returned"
+   }
   }
  ],
  "notes": [
   "Suites ran outside Git with -p no:wellmanifest_governance; failures that also occur on the unchanged baseline copy come from the missing checkout, not from the extraction.",
-  "The first planfile candidate run copied no dot-files (.github/, .dockerignore) and failed 6 tests and 8 errors in workflow tests; ticket-068 fixed stage, and the rerun matches the baseline."
+  "The first planfile candidate run copied no dot-files (.github/, .dockerignore) and failed 6 tests and 8 errors in workflow tests; ticket-068 fixed stage, and the rerun matches the baseline.",
+  "Wave C diagit _parser pilot: strict mypy required annotating each helper argument; the first extractor run returned worktrees from _add_plan_parsers and _add_worktrees_parser because the name is reused later in _parser. ticket-072 fixed the output analysis and the rerun reported no outputs for all 15 helpers."
  ]
 }
