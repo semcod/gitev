@@ -1,8 +1,10 @@
 """Advisory strategy selection using the native URTLog typed decision API."""
 import json
 import math
+import urllib.request
 from .experience import rank
-from .decision import MODEL
+from . import oqllm
+from .decision import MODEL, _NoRedirect
 
 STRATEGIES = ('deterministic', 'compatibility_shim', 'qwen3.5:4b', 'qwen3:4b', 'qwen3:8b')
 ABSTAIN = ('NO_MATCH', 'CLARIFY', 'PLAN_REQUIRED')
@@ -36,9 +38,25 @@ def advise(records, problem, environment, advisor, context, *, strategies=STRATE
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return {**result,'reason':'invalid_or_unavailable_advisor'}
 
+def _cloud_post_json(origin, path, payload, timeout):
+    cloud = oqllm.resolve_origin()
+    request = urllib.request.Request(cloud + path, data=json.dumps(payload).encode(),
+                                     headers=oqllm.headers(cloud))
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    with opener.open(request, timeout=timeout) as response:
+        raw = response.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        raise ValueError('decision response exceeds 1 MiB')
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise ValueError('decision response must be a JSON object')
+    return data
+
+
 def native_advisor(store, registry):
     from urtlog.decision import UrtDecisionAdvisor
-    return UrtDecisionAdvisor(store, registry, model=MODEL, transport='oqllm', base_url='http://127.0.0.1:11437')
+    return UrtDecisionAdvisor(store, registry, model=MODEL, transport='oqllm',
+                              base_url='http://127.0.0.1:11437', post_json=_cloud_post_json)
 
 def repair_order(proposal):
     """Return advisory escalation order, never run a model or apply a patch."""
