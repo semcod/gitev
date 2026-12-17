@@ -5,8 +5,9 @@ from pathlib import Path
 
 from . import plan, preview, run, stage
 from .extract import extract
-from .stage import stage_extraction
+from .planfile import observed_run
 from .run import DEFAULT_MODEL, DEFAULT_URL
+from .stage import stage_extraction
 
 
 def main(argv=None):
@@ -26,6 +27,8 @@ def main(argv=None):
     ask.add_argument("--num-predict", type=int, default=1024)
     ask.add_argument("--timeout", type=int, default=300)
     ask.add_argument("--only", help="ask for a single slice URN")
+    ask.add_argument("--planfile-binding", type=Path, help="worker-provided binding for one Planfile slice")
+    ask.add_argument("--planfile-events", type=Path, help="new private JSONL file for Planfile evidence")
     overlay = sub.add_parser("stage", help="copy tracked files and overlay a verified preview")
     overlay.add_argument("--root", type=Path, default=Path.cwd())
     overlay.add_argument("--bundle", type=Path)
@@ -79,9 +82,15 @@ def main(argv=None):
         elif args.action == "extract":
             result = extract(args.root, args.out, args.target, width=args.width)
         elif args.action == "run":
-            result = run(args.root, args.bundle, args.pin, args.replies, model=args.model, url=args.url,
-                         num_predict=args.num_predict, timeout=args.timeout, only=args.only,
-                         escalate=args.escalate)
+            options = dict(model=args.model, url=args.url, num_predict=args.num_predict,
+                           timeout=args.timeout, only=args.only, escalate=args.escalate)
+            if args.planfile_binding and args.planfile_events:
+                result = observed_run(args.root, args.bundle, args.pin, args.replies,
+                                      binding_path=args.planfile_binding, events_path=args.planfile_events, **options)
+            elif args.planfile_binding or args.planfile_events:
+                raise ValueError("give both --planfile-binding and --planfile-events")
+            else:
+                result = run(args.root, args.bundle, args.pin, args.replies, **options)
         else:
             result = preview(args.root, args.bundle, args.pin, args.replies, args.out, only=args.only)
     except (OSError, ValueError, SyntaxError) as exc:
