@@ -102,9 +102,66 @@ def _definite(stmt):
 
 
 def _loads(nodes):
-    """Every loaded name, nested scopes included (closures read the enclosing scope)."""
-    return {n.id for node in nodes for n in ast.walk(node)
-            if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Load, ast.Del))}
+    """Names read from the enclosing scope; lambda, comprehension and function locals are skipped."""
+    found = set()
+
+    def params_of(args):
+        names = {a.arg for a in args.posonlyargs + args.args + args.kwonlyargs}
+        if args.vararg:
+            names.add(args.vararg.arg)
+        if args.kwarg:
+            names.add(args.kwarg.arg)
+        return names
+
+    def visit(node, bound):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Load, ast.Del)):
+            if node.id not in bound:
+                found.add(node.id)
+            return
+        if isinstance(node, ast.Lambda):
+            for default in (*node.args.defaults, *node.args.kw_defaults):
+                if default is not None:
+                    visit(default, bound)
+            visit(node.body, bound | params_of(node.args))
+            return
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+            local = set(bound)
+            for index, generator in enumerate(node.generators):
+                visit(generator.iter, bound if index == 0 else local)
+                local |= _bound_names(generator.target)
+                for condition in generator.ifs:
+                    visit(condition, local)
+            if isinstance(node, ast.DictComp):
+                visit(node.key, local)
+                visit(node.value, local)
+            else:
+                visit(node.elt, local)
+            return
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for value in (*node.decorator_list, *node.args.defaults, *node.args.kw_defaults):
+                if value is not None:
+                    visit(value, bound)
+            local = set(bound) | params_of(node.args)
+            for stmt in node.body:
+                local |= _bound_names(stmt)
+            for stmt in node.body:
+                visit(stmt, local)
+            return
+        if isinstance(node, ast.ClassDef):
+            for value in (*node.decorator_list, *node.bases, *(k.value for k in node.keywords)):
+                visit(value, bound)
+            local = set(bound)
+            for stmt in node.body:
+                local |= _bound_names(stmt)
+            for stmt in node.body:
+                visit(stmt, local)
+            return
+        for child in ast.iter_child_nodes(node):
+            visit(child, bound)
+
+    for node in nodes:
+        visit(node, set())
+    return found
 
 
 def _names(nodes):
