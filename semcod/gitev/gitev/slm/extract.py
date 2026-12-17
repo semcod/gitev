@@ -100,21 +100,99 @@ def _names(nodes):
     return {n.id for node in nodes for n in ast.walk(node) if isinstance(n, ast.Name)}
 
 
-def _used_after(body):
-    """Names loaded by the body before an unconditional rebind can replace the value."""
-    used, rebound = set(), set()
+def _statement_effects(stmt, bound):
+    """Reads before local rebinding plus names certainly bound after normal completion."""
+    if isinstance(stmt, ast.Assign):
+        reads = (_loads([stmt.value]) | set().union(*(_loads([t]) for t in stmt.targets))) - bound
+        return reads, bound | set().union(*(_bound_names(t) for t in stmt.targets))
+    if isinstance(stmt, ast.AugAssign):
+        return ((_loads([stmt.target]) | _loads([stmt.value])) - bound,
+                bound | _bound_names(stmt.target))
+    if isinstance(stmt, ast.AnnAssign):
+        reads = (_loads([stmt.value]) if stmt.value is not None else set()) - bound
+        new = bound | _bound_names(stmt.target) if stmt.value is not None else bound
+        return reads | (_loads([stmt.annotation]) - bound), new
+    if isinstance(stmt, ast.If):
+        reads = _loads([stmt.test]) - bound
+        rb, wb = _block_effects(stmt.body, set(bound))
+        ro, wo = _block_effects(stmt.orelse, set(bound))
+        normal = [w for body, w in ((stmt.body, wb), (stmt.orelse, wo)) if not _terminates(body)]
+        return reads | rb | ro, (set.intersection(*normal) if normal else set(bound))
+    if isinstance(stmt, ast.Try):
+        reads, body_bound = _block_effects(stmt.body, set(bound))
+        handlers = []
+        for handler in stmt.handlers:
+            if handler.type is not None:
+                reads |= _loads([handler.type]) - bound
+            handler_bound = bound | ({handler.name} if handler.name else set())
+            rh, wh = _block_effects(handler.body, set(handler_bound))
+            reads |= rh
+            if not _terminates(handler.body):
+                handlers.append(wh)
+        if stmt.orelse:
+            ro, wo = _block_effects(stmt.orelse, set(body_bound))
+            reads |= ro
+            body_bound = wo
+        normal = [body_bound] + handlers if stmt.handlers else [body_bound]
+        new = set.intersection(*normal) if normal else set(bound)
+        if stmt.finalbody:
+            rf, wf = _block_effects(stmt.finalbody, set(new))
+            reads |= rf
+            new = wf
+        return reads, new
+    if isinstance(stmt, (ast.For, ast.AsyncFor)):
+        reads = _loads([stmt.iter]) - bound
+        loop_bound = bound | _bound_names(stmt.target)
+        rb, wb = _block_effects(stmt.body, set(loop_bound))
+        ro, wo = _block_effects(stmt.orelse, set(bound))
+        new = set.intersection(wb, wo) if stmt.orelse else bound
+        return reads | rb | ro, new
+    if isinstance(stmt, ast.While):
+        reads = _loads([stmt.test]) - bound
+        rb, _ = _block_effects(stmt.body, set(bound))
+        ro, _ = _block_effects(stmt.orelse, set(bound))
+        return reads | rb | ro, bound
+    if isinstance(stmt, (ast.With, ast.AsyncWith)):
+        reads = _loads([stmt]) - bound
+        inner = set(bound)
+        for item in stmt.items:
+            if item.optional_vars is not None:
+                inner |= _bound_names(item.optional_vars)
+        rb, wb = _block_effects(stmt.body, inner)
+        return reads | rb, wb
+    if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        reads = _loads([stmt]) - bound
+        return reads - {stmt.name}, bound | {stmt.name}
+    if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+        return set(), bound | _bound_names(stmt)
+    return _loads([stmt]) - bound, bound
+
+
+def _block_effects(body, bound):
+    reads, current = set(), set(bound)
     for stmt in body:
-        used |= _loads([stmt]) - rebound
-        rebound |= _definite(stmt)
-    return used
+        stmt_reads, current = _statement_effects(stmt, current)
+        reads |= stmt_reads
+    return reads, current
+
+
+def _used_after(body):
+    """Names loaded after the block before an unconditional rebind can replace the value."""
+    return _block_effects(body, set())[0]
 
 
 def _refuse(block, fn, in_class):
+    bindings = set().union(*(_bound_names(stmt) for stmt in block))
+    block_nodes = {id(node) for stmt in block for node in ast.walk(stmt)}
     for node in block:
         for child in ast.walk(node):
             if isinstance(child, (ast.Yield, ast.YieldFrom, ast.Await, ast.AsyncFor, ast.AsyncWith)):
                 raise ValueError("generators and await cannot be extracted")
-            if isinstance(child, (ast.Global, ast.Nonlocal, ast.NamedExpr, ast.Delete)):
+            if isinstance(child, ast.Nonlocal):
+                if not set(child.names) <= bindings:
+                    raise ValueError("nonlocal in the block cannot be extracted")
+                continue
+            if isinstance(child, (ast.Global, ast.NamedExpr, ast.Delete)):
                 raise ValueError(f"{type(child).__name__} in the block cannot be extracted")
             if (isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
                     and child.func.id in FORBIDDEN_CALLS):
@@ -124,7 +202,7 @@ def _refuse(block, fn, in_class):
                                        and not name.endswith("__")):
                 raise ValueError("class-private names cannot leave the class")
     for child in ast.walk(fn):
-        if isinstance(child, (ast.Global, ast.Nonlocal)):
+        if isinstance(child, ast.Global):
             raise ValueError("functions with global or nonlocal declarations are not supported")
         if isinstance(child, (ast.Yield, ast.YieldFrom)) and not any(
                 child in ast.walk(n) for n in ast.walk(fn) if n is not fn and isinstance(n, SCOPES)):
