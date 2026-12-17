@@ -226,6 +226,63 @@ def test_long_signatures_and_calls_are_wrapped(tmp_path):
     assert namespace["f"](1, 2, 3, 4, 5) == 15 and namespace["f"](0, 1, 1, 1, 1) == 0
 
 
+def test_nested_nonlocal_bound_in_block_is_extracted(tmp_path):
+    source = """
+    def f(x):
+        if x:
+            total = x
+            def bump():
+                nonlocal total
+                total += 1
+            bump()
+            return total
+        return 0
+    """
+    receipt, candidate, ns = run(tmp_path, source, [(2, 8, "_branch")])
+    (helper,) = receipt["helpers"]
+    assert helper["inputs"] == ["x"]
+    assert ns["f"](2) == 3 and ns["f"](0) == 0
+
+
+def test_nonlocal_with_target_outside_block_is_still_refused(tmp_path):
+    source = """
+    def f(x):
+        total = 0
+        if x:
+            def bump():
+                nonlocal total
+                total += 1
+            bump()
+            return total
+        return 0
+    """
+    (tmp_path / "mod.py").write_text(textwrap.dedent(source).lstrip())
+    with pytest.raises(ValueError, match="nonlocal"):
+        extract(tmp_path, tmp_path / "out", [("mod.py#L3-L8", "_branch")])
+
+
+def test_name_rebound_in_a_later_sibling_branch_is_not_an_output(tmp_path):
+    source = """
+    def f(flag):
+        if flag:
+            try:
+                value = 1
+            except ValueError:
+                return 0
+            return value
+        if not flag:
+            try:
+                value = 2
+            except ValueError:
+                return 0
+            return value
+    """
+    receipt, _, ns = run(tmp_path, source, [(2, 7, "_first")])
+    (helper,) = receipt["helpers"]
+    assert "value" not in helper["outputs"]
+    assert ns["f"](True) == 1 and ns["f"](False) == 2
+
+
 def test_shadowed_name_rebound_later_is_not_an_output(tmp_path):
     source = """
     def f():
