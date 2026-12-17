@@ -3,15 +3,15 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "gitev-refactoring-programme",
   "kind": "refactoring-plan",
-  "version": 2,
+  "version": 3,
   "title": "Program refaktoryzacji bibliotek semcod z GitEv",
   "status": "draft",
   "owner": "semcod/gitev",
   "scope": "repository",
   "created": "2026-12-16",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "review_after": "2027-01-16",
-  "source_revision": "3eef38c60cf12afd8251ab584b92d07902b299c5",
+  "source_revision": "68fccf15a6f191998fd15cf3fedbaf12beffec16",
   "affected_repositories": [
     "semcod/gitev"
   ],
@@ -22,7 +22,13 @@
     "repo://semcod/gitev/semcod/gitev/docs/slm-slices.md",
     "repo://semcod/gitev/semcod/gitev/docs/slm-pilot-swop.report.json",
     "repo://semcod/gitev/semcod/gitev/docs/slm-pilot-diagit.report.json",
-    "github://semcod/gitev/pull/65"
+    "github://semcod/gitev/pull/65",
+    "github://semcod/gitev/pull/67",
+    "github://semcod/gitev/pull/68",
+    "github://semcod/gitev/pull/70",
+    "github://semcod/diagit/pull/120",
+    "github://semcod/planfile/pull/603",
+    "repo://semcod/gitev/semcod/gitev/docs/slm-extract-blocks.report.json"
   ]
 }
 ---
@@ -48,9 +54,19 @@ oraz mocniejszy `qwen3:8b`.
 | Stan | Element |
 | --- | --- |
 | scalone | dobór testów dla prywatnych funkcji przez publicznych wywołujących (ticket-058, #56) |
-| gotowe, czeka na ticket-056 | wskazówki dla cyfr ASCII: 4/12 na `main`, 8/12 po zmianie |
-| przygotowane, czeka na ticket-056 | normalizacja bloków Markdown i metod od kolumny zero, URN w błędach (ticket-057) |
-| brak | wbudowany runner inferencji, automatyczna eskalacja, tryb ekstrakcji długich funkcji |
+| scalone | wskazówki dla cyfr ASCII (ticket-056) i normalizacja odpowiedzi z URN w błędach (ticket-064) |
+| scalone | G1: runner `run` ze strumieniem (ticket-060, ticket-063) i `stage` (ticket-062) |
+| scalone | G3: `run --escalate`, do czterech modeli, odrzucone odpowiedzi zachowane (ticket-067) |
+| scalone | G4: deterministyczne `extract` z kontrolą AST, zawijaniem i typami parametrów (ticket-068 do ticket-070) |
+| scalone | G5: macierz zależności opcjonalnych (ticket-061) |
+| brak | G6: porównanie zachowania przed i po zmianie |
+
+Fala B dostarczyła dwie zmiany przez `extract` i ręczne typowanie:
+`diagit` `parse_process_uri` z 82 do 23 wierszy (semcod/diagit#120) i `planfile`
+`_update_local_ticket` z 96 do 27 wierszy (semcod/planfile#603). W obu repozytoriach
+pełne zestawy testów przeszły bez zmian. Ścisły `mypy` w `diagit` wymagał ręcznego
+otypowania pomocników. Od ticket-070 pomocniki dziedziczą adnotacje parametrów,
+a paragon wymienia pozostałe nazwy bez typu.
 
 Pilotaż na `semcod/swop` naprawił 6 nieudanych testów do 192 z 192. `qwen3.5:4b`
 rozwiązał dwa z trzech wycinków w pierwszej próbie. Trzeci wymagał eskalacji do
@@ -127,15 +143,19 @@ repozytorium docelowego.
 1. Scal ticket-056, potem normalizację G2. Wykonane: ticket-056 i ticket-064.
 2. Dostarcz G1 i G3, aby kolejne pilotaże były powtarzalne bez skryptów.
    G1 wykonane w ticket-060, ticket-062 (`stage`) i ticket-063 (strumień).
-   G3 pozostaje: `run` uzupełnia już tylko brakujące odpowiedzi silniejszym modelem.
+   G3 wykonane w ticket-067. Próba na `diagit`: `qwen3.5:4b` odrzucony po 48 s,
+   `qwen3:8b` przyjęty po 402 s.
 3. Fala A w `koru` po odblokowaniu kolejki Heyasa, aby uniknąć konfliktu z aktywnymi
-   agentami. Przed każdym celem sprawdź tablicę autonomii i dzierżawy repozytorium.
+   agentami. Stan 2026-12-17: Heyasa raportuje `autonomous=false`, fala A czeka. Przed każdym celem sprawdź tablicę autonomii i dzierżawy repozytorium.
 4. Dostarcz G5 i G6, potem falę B w `diagit` i `planfile`. G5 wykonane w ticket-061.
    Pierwszy cel fali B, `diagit` `parse_process_uri`, zakończył się eskalacją
    do człowieka. Oba modele zmieniły zachowanie, a pełny zestaw testów to wykrył.
+   Fala B została dostarczona przez deterministyczne `extract` (diagit#120, planfile#603).
+   G6 pozostaje warunkiem kolejnych celów bez pełnego pokrycia testami.
 5. Dostarcz G4 i wykonaj falę C, zaczynając od `diagit` `_parser`, który ma mało rozgałęzień.
    Ticket-065 dodał przyjmowanie nowych funkcji pomocniczych od modelu. Deterministyczne
-   wydzielanie bloków pozostaje warunkiem fal B i C powyżej około 60 wierszy.
+   wydzielanie bloków (G4) jest dostępne od ticket-068. W repozytoriach z `mypy --strict`
+   wynik `extract` jest szkicem: sygnatury i kształt wyniku uzupełnia człowiek.
 6. Fala D po decyzji właścicieli `llx` i `prellm` o adopcji governance.
 
 Każdy cel przechodzi ten sam cykl: ticket w repozytorium docelowym, plan z zamrożonego
