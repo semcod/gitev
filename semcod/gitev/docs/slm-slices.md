@@ -267,8 +267,8 @@ pomocników w kolejności bloków.
 
 Argumentami pomocnika są lokalne nazwy funkcji, które blok czyta i które są
 na pewno przypisane przed blokiem. Wynikami są nazwy przypisane w bloku
-i używane poza nim. Nazwa przypisana tylko w bloku zostaje zmienną lokalną
-pomocnika. `return` w bloku zmienia się w `return True, wartość`. Wywołanie
+i używane po nim, zanim zostaną ponownie przypisane. Nazwa przypisana tylko
+w bloku zostaje zmienną lokalną pomocnika. `return` w bloku zmienia się w `return True, wartość`. Wywołanie
 zwraca wartość, gdy flaga jest ustawiona. Gałąź `if`, która kończy się `return`
 lub `raise`, nie przerywa pewnego przypisania w pozostałych gałęziach.
 

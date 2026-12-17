@@ -226,6 +226,23 @@ def test_long_signatures_and_calls_are_wrapped(tmp_path):
     assert namespace["f"](1, 2, 3, 4, 5) == 15 and namespace["f"](0, 1, 1, 1, 1) == 0
 
 
+def test_shadowed_name_rebound_later_is_not_an_output(tmp_path):
+    source = """
+    def f():
+        value = "one"
+        print(value)
+        value = "two"
+        size = len(value)
+        value = "three"
+        return size, value
+    """
+    receipt, candidate, ns = run(tmp_path, source, [(4, 5, "_middle")])
+    (helper,) = receipt["helpers"]
+    assert helper["outputs"] == ["size"]
+    assert "    size = _middle()" in candidate and "value = _middle()" not in candidate
+    assert ns["f"]() == (3, "three")
+
+
 def test_parameter_annotations_are_carried_and_untyped_names_reported(tmp_path):
     source = '''
     def f(count: int, *names: str, flag=False, **extra: float) -> int:
