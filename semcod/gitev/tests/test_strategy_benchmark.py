@@ -22,12 +22,14 @@ def test_injected():
 
 def test_native_strategy_uses_system_one(monkeypatch):
     from io import BytesIO
+    monkeypatch.setenv('OQLLM_API_KEY', 'test-key')
+    monkeypatch.delenv('OQLLM_URL', raising=False)
     from gitev.strategy_benchmark import chat
 
     def send(self, req, timeout):
-        assert req.full_url == 'http://127.0.0.1:11434/v1/systemone'
-        assert json.loads(req.data)['questions']['strategy']['type'] == 'choice'
-        return BytesIO(b'{"model":"d1:2b","answers":{"strategy":{"type":"choice","choice":"STOP"}},"usage":{"input_tokens":11,"output_tokens":0}}')
+        assert req.full_url == 'https://api.oqllm.com/v1/decide'
+        assert json.loads(req.data)['questions'][0]['type'] == 'choice'
+        return BytesIO(b'{"model":"d1:2b","answers":{"strategy":"STOP"},"usage":{"input_tokens":11,"output_tokens":0}}')
 
     monkeypatch.setattr('urllib.request.OpenerDirector.open', send)
     result = chat('d1:2b', 'unknown task', {}, 11434)
