@@ -33,18 +33,21 @@ def report(regression=True):
     return {"source": changes(regression), "target": changes(False)}
 
 
-def test_native_schema_and_limited_evidence(session):
+def test_native_schema_and_limited_evidence(session, monkeypatch):
+    monkeypatch.setenv("OQLLM_API_KEY", "test-key")
+    monkeypatch.delenv("OQLLM_URL", raising=False)
     out, candidate = session
-    frame = {"done": True, "done_reason": "stop", "model": "qwen3.5:4b",
-             "message": {"content": json.dumps(PATCH)}}
+    frame = {"model": "qwen3.5:4b", "choices": [{"message": {"content": json.dumps(PATCH)},
+                                              "finish_reason": "stop"}]}
     with patch("gitev.stream.urllib.request.build_opener") as build:
         opener = build.return_value
         opener.open.return_value = io.BytesIO(json.dumps(frame).encode())
         result = typed_patch.run(out, "source", "a.py", "mock", word_only=True,
                                  probe=lambda *_: report())
     request = json.loads(opener.open.call_args.args[0].data)
-    assert request["format"]["additionalProperties"] is False
-    assert request["format"]["properties"]["before_sha256"]["enum"] == [PATCH["before_sha256"]]
+    schema = request["response_format"]["json_schema"]["schema"]
+    assert schema["additionalProperties"] is False
+    assert schema["properties"]["before_sha256"]["enum"] == [PATCH["before_sha256"]]
     assert "enum" not in stream.PATCH_SCHEMA["properties"]["before_sha256"]
     prompt = request["messages"][0]["content"]
     assert "FAIL" in prompt and "private control" not in prompt and "x" * 1601 not in prompt
@@ -73,13 +76,18 @@ def test_bad_proposals_never_write_or_reprobe(session, reply, reason):
 
 
 @pytest.mark.parametrize("ending", ["length", "unknown", "eof", "partial"])
-def test_stream_must_finish_even_if_patch_parses(session, ending):
+def test_stream_must_finish_even_if_patch_parses(session, ending, monkeypatch):
+    monkeypatch.setenv("OQLLM_API_KEY", "test-key")
+    monkeypatch.delenv("OQLLM_URL", raising=False)
     out, candidate = session
-    frame = {"model": "qwen3.5:4b", "message": {"content": json.dumps(PATCH)},
-             "done": ending not in ("eof", "partial"), "done_reason": ending}
-    data = json.dumps(frame).encode() + b"\n"
-    if ending == "partial":
-        data += b'{"private"'
+    if ending in ("eof", "partial"):
+        data = json.dumps({"model": "qwen3.5:4b", "choices": [{"message": {"content": json.dumps(PATCH)}}]}).encode()
+        if ending == "partial":
+            data += b'{"private"'
+    else:
+        frame = {"model": "qwen3.5:4b", "choices": [{"message": {"content": json.dumps(PATCH)},
+                                                  "finish_reason": ending}]}
+        data = json.dumps(frame).encode()
     with patch("gitev.stream.urllib.request.build_opener") as build:
         build.return_value.open.return_value = io.BytesIO(data)
         result = typed_patch.run(out, "source", "a.py", "mock", apply=True,
@@ -131,11 +139,12 @@ def test_rejected_cli_exits_nonzero(module, capsys):
         assert json.loads(capsys.readouterr().out)["status"] == "proposal_rejected"
 
 
-def test_partial_stream_timeout_is_a_rejection(session):
+def test_partial_stream_timeout_is_a_rejection(session, monkeypatch):
+    monkeypatch.setenv("OQLLM_API_KEY", "test-key")
+    monkeypatch.delenv("OQLLM_URL", raising=False)
     out, candidate = session
     response = Mock()
-    response.readline.side_effect = [b'{"model":"qwen3.5:4b","message":{"content":"{"}}\n',
-                                     TimeoutError("private detail")]
+    response.read.side_effect = TimeoutError("private detail")
     with patch("gitev.stream.urllib.request.build_opener") as build:
         build.return_value.open.return_value.__enter__.return_value = response
         result = typed_patch.run(out, "source", "a.py", "mock", apply=True,

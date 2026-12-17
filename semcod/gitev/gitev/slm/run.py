@@ -15,26 +15,23 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from .. import oqllm
 from ..fingerprints import digest_json_strict
 from .plan import read
 from .preview import _messages, _verified_inputs, replace
 
-DEFAULT_URL = "http://127.0.0.1:11434"
+DEFAULT_URL = oqllm.ORIGIN
 DEFAULT_MODEL = "qwen3.5:4b"
 OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 4096}
 
 
 def _endpoint(url):
-    parts = urllib.parse.urlsplit(url)
-    if (parts.scheme not in ("http", "https") or not parts.hostname or parts.username
-            or parts.password or parts.query or parts.fragment or parts.path not in ("", "/")):
-        raise ValueError("expected a plain http(s) Ollama base URL")
-    return f"{parts.scheme}://{parts.netloc}"
+    return oqllm.normalize_origin(url)
 
 
-def _json(opener, url, payload=None, timeout=30):
+def _json(opener, url, payload=None, timeout=30, headers=None):
     data = None if payload is None else json.dumps(payload).encode()
-    request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    request = urllib.request.Request(url, data=data, headers=headers or {"Content-Type": "application/json"})
     with opener.open(request, timeout=timeout) as response:
         return json.load(response)
 
@@ -43,10 +40,18 @@ MAX_ANSWER = 256 * 1024
 
 
 def _chat(opener, url, payload, timeout):
-    """Stream NDJSON chunks. The timeout bounds each read, so a gateway that limits whole
-    responses cannot cut a slow but progressing answer. Returns the final chunk with the
-    assembled message text."""
-    request = urllib.request.Request(url, data=json.dumps({**payload, "stream": True}).encode(),
+    """Ask a local Ollama stream or the api.oqllm.com chat gateway and return one final chunk."""
+    if oqllm.is_cloud(url):
+        options = payload.get("options") or {}
+        reply = oqllm.chat_json(
+            url, payload["model"], payload["messages"], timeout=timeout, opener=opener,
+            max_tokens=options.get("num_predict", 1024), temperature=options.get("temperature", 0),
+            seed=options.get("seed"), reasoning_effort="none",
+        )
+        return {"model": reply["model"], "done": True, "done_reason": reply["stop"],
+                "message": {"role": "assistant", "content": reply["content"]},
+                "prompt_eval_count": reply.get("input"), "eval_count": reply.get("output")}
+    request = urllib.request.Request(url + "/api/chat", data=json.dumps({**payload, "stream": True}).encode(),
                                      headers={"Content-Type": "application/json"})
     parts, size, final = [], 0, None
     with opener.open(request, timeout=timeout) as response:
@@ -70,6 +75,12 @@ def _chat(opener, url, payload, timeout):
 
 
 def _digest(opener, base, model):
+    if oqllm.is_cloud(base):
+        data = _json(opener, base + "/v1/models/", timeout=10, headers=oqllm.headers(base))
+        for entry in data.get("data", []):
+            if entry.get("id") == model:
+                return entry.get("digest")
+        raise ValueError(f"model {model} is not available at {base}")
     for entry in _json(opener, base + "/api/tags", timeout=10).get("models", []):
         if model in (entry.get("name"), entry.get("model")):
             return entry.get("digest")
@@ -127,8 +138,10 @@ def run(root, bundle, pin, replies, *, model=DEFAULT_MODEL, url=DEFAULT_URL, num
             payload = {"model": name, "messages": messages, "stream": True, "think": False, "options": options}
             started = time.monotonic()
             try:
-                answer = _chat(opener, base + "/api/chat", payload, timeout)
+                answer = _chat(opener, base, payload, timeout)
             except (OSError, ValueError) as err:
+                if isinstance(err, oqllm.ModelMismatchError):
+                    raise
                 # One failed request must not discard the receipt for the others.
                 attempt.update(status="error", error=f"{type(err).__name__}: {err}"[:300],
                                ms=round((time.monotonic() - started) * 1000))

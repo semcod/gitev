@@ -9,6 +9,12 @@ from uriops.discovery import digest
 from uriops.epoch import inventory
 
 
+@pytest.fixture(autouse=True)
+def cloud_key(monkeypatch):
+    monkeypatch.setenv('OQLLM_API_KEY', 'test-key')
+    monkeypatch.delenv('OQLLM_URL', raising=False)
+
+
 @pytest.fixture
 def scenario(tmp_path):
     root = tmp_path / 'workspace'
@@ -35,8 +41,7 @@ def scenario(tmp_path):
                     source.write_text('x=2')
                 if reply is not None:
                     return io.BytesIO(reply)
-                answer = {'type': 'choice', 'choice': choice}
-                return io.BytesIO(json.dumps({'model': 'd1:2b', 'answers': {'strategy': answer}}).encode())
+                return io.BytesIO(json.dumps({'model': 'd1:2b', 'answers': {'strategy': choice}}).encode())
 
         result = select({'before': snap('pass'), 'after': snap(after)}, registry, root,
                         events, strategies, budget=budget, opener=Backend(), **kwargs)
@@ -53,15 +58,15 @@ def test_native_decision(scenario):
     assert result['strategy'] == 'qwen3.5:4b'
     assert result['decision_event_id'] is None
     (url, body, timeout), = calls
-    assert url == 'http://127.0.0.1:11434/v1/systemone' and timeout == 90
+    assert url == 'https://api.oqllm.com/v1/decide' and timeout == 90
     assert body['model'] == 'd1:2b' and body['offline'] is True
-    assert 'context' not in body and 'private test output' not in body['state']
-    state = json.loads(body['state'])
+    assert 'context' not in body and 'private test output' not in json.dumps(body['state'])
+    state = body['state']
     assert state['regression_detected'] and state['evidence_complete']
     assert state['evidence'][1] == dict(sensor='unit', classification='regression', before='pass', after='fail')
-    question = body['questions']['strategy']
-    assert question['type'] == 'choice'
-    assert set(question['criteria']) == {'qwen3.5:4b', 'STOP'}
+    question = body['questions'][0]
+    assert question['id'] == 'strategy' and question['type'] == 'choice'
+    assert set(question['options']) == {'qwen3.5:4b', 'STOP'}
 
 
 def test_default_and_abstention(scenario):
@@ -84,9 +89,9 @@ def test_preconditions_do_not_call_backend(scenario, kwargs):
 
 @pytest.mark.parametrize('kwargs', [
     {'choice': 'qwen3:8b'}, {'drift': True}, {'reply': b'{'}, {'reply': b' ' * 65537},
-    {'reply': b'{"model":"d1:3b","answers":{"strategy":{"type":"choice","choice":"qwen3.5:4b"}}}'},
-    {'reply': b'{"model":"d1:2b","answers":{"strategy":{"choice":"qwen3.5:4b"}}}'},
-    {'reply': b'{"model":"d1:2b","answers":{"strategy":{"type":"choice","choice":[]}}}'},
+    {'reply': b'{"model":"d1:3b","answers":{"strategy":"qwen3.5:4b"}}'},
+    {'reply': b'{"model":"d1:2b","answers":{"strategy":[]}}'},
+    {'reply': b'{"model":"d1:2b","answers":{"strategy":"other"}}'},
 ])
 def test_invalid_or_stale_response_no_retry(scenario, kwargs):
     run, calls = scenario

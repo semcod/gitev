@@ -11,6 +11,12 @@ QWEN = 'qwen3.5:4b'
 CATALOG = {D1: None, QWEN: 'a' * 64}
 
 
+@pytest.fixture(autouse=True)
+def cloud_key(monkeypatch):
+    monkeypatch.setenv('OQLLM_API_KEY', 'test-key')
+    monkeypatch.delenv('OQLLM_URL', raising=False)
+
+
 def select(*args, **kwargs):
     assert args[4] == [QWEN]
     assert kwargs['model'] == D1 and kwargs['budget'] == 1
@@ -24,9 +30,10 @@ def generate(*args, **kwargs):
 
 
 def test_catalog_entry_without_digest():
-    data = json.dumps({'models': [{'name': D1}, {'name': QWEN, 'digest': 'a' * 64}]}).encode()
+    data = json.dumps({'data': [{'id': D1, 'owned_by': 'upstream', 'created': 1},
+                                {'id': QWEN, 'digest': 'a' * 64}]}).encode()
     with patch('urllib.request.OpenerDirector.open', return_value=io.BytesIO(data)):
-        assert discover(11434) == CATALOG
+        assert discover(11434) == {D1: 'cloud:upstream:1', QWEN: 'a' * 64}
 
 
 def test_current_pair():
@@ -65,26 +72,30 @@ def test_default_pair_over_http():
 
     def respond(request, timeout):
         url = request if isinstance(request, str) else request.full_url
-        paths.append(url.removeprefix('http://127.0.0.1:11434'))
-        if paths[-1] == '/api/tags':
-            reply = {'models': [{'name': D1}, {'name': QWEN, 'digest': 'a' * 64}]}
-        elif paths[-1] == '/v1/systemone':
+        paths.append(url.removeprefix('https://api.oqllm.com'))
+        if paths[-1] == '/v1/models/':
+            reply = {'data': [{'id': D1, 'owned_by': 'upstream', 'created': 1},
+                              {'id': QWEN, 'digest': 'a' * 64}]}
+        elif paths[-1] == '/v1/decide':
             body = json.loads(request.data)
-            assert body['model'] == D1 and json.loads(body['state'])['regression_detected']
-            reply = {'model': D1, 'answers': {'strategy': {'type': 'choice', 'choice': QWEN}}}
+            assert body['model'] == D1 and body['state']['regression_detected']
+            reply = {'model': D1, 'answers': {'strategy': QWEN}}
         else:
             body = json.loads(request.data)
-            assert body['model'] == QWEN and body['stream'] and body['think'] is False
-            assert set(body['format']['required']) == set(proposal)
-            reply = {'model': QWEN, 'message': {'content': json.dumps(proposal)}, 'done': True}
+            assert body['model'] == QWEN and body['stream'] is False
+            assert body['reasoning_effort'] == 'none'
+            assert set(body['response_format']['json_schema']['schema']['required']) == set(proposal)
+            reply = {'model': QWEN, 'choices': [{'message': {'role': 'assistant', 'content': json.dumps(proposal)},
+                                                  'finish_reason': 'stop'}],
+                     'usage': {'prompt_tokens': 12, 'completion_tokens': 10}}
         return io.BytesIO(json.dumps(reply).encode())
 
     with patch('urllib.request.OpenerDirector.open', side_effect=respond):
         assert qualify()['status'] == 'review_only'
-    assert paths == ['/api/tags', '/v1/systemone', '/api/chat', '/api/tags']
+    assert paths == ['/v1/models/', '/v1/decide', '/v1/chat/completions', '/v1/models/']
 
 
 def test_ambiguous_decision_model():
-    data = json.dumps({'models': [{'name': D1}, {'name': D1, 'digest': 'other'}]}).encode()
+    data = json.dumps({'data': [{'id': D1, 'digest': 'one'}, {'id': D1, 'digest': 'other'}]}).encode()
     with patch('urllib.request.OpenerDirector.open', return_value=io.BytesIO(data)):
         assert qualify()['status'] == 'blocked'

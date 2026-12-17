@@ -6,6 +6,7 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
+from gitev import oqllm
 from gitev.decision import _NoRedirect
 from gitev.live import Events
 from gitev.model_authorization import DEFAULT_PROFILE
@@ -15,11 +16,28 @@ from gitev.typed_patch import validate, digest
 from uriops.refresh import refresh
 
 
-def discover(port):
+def discover(port=11434, opener=None, endpoint=None):
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError('invalid port')
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
-    with opener.open(f'http://127.0.0.1:{port}/api/tags', timeout=5) as response:
+    origin = oqllm.resolve_origin(endpoint, port=port)
+    opener = opener or urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    if oqllm.is_cloud(origin):
+        req = urllib.request.Request(origin + '/v1/models/', headers=oqllm.headers(origin))
+        with opener.open(req, timeout=10) as response:
+            raw = response.read(1048577)
+        if len(raw) > 1048576:
+            raise ValueError('oversized response')
+        catalog = {}
+        for entry in json.loads(raw).get('data', []):
+            name = entry.get('id')
+            if not isinstance(name, str) or not name or name in catalog:
+                raise ValueError('invalid or ambiguous model name')
+            identity = entry.get('digest') or f"cloud:{entry.get('owned_by', '')}:{entry.get('created', '')}"
+            if not isinstance(identity, str) or not identity.strip():
+                raise ValueError('invalid model digest')
+            catalog[name] = identity
+        return catalog
+    with opener.open(origin + '/api/tags', timeout=5) as response:
         raw = response.read(1048577)
     if len(raw) > 1048576:
         raise ValueError('oversized response')
