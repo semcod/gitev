@@ -27,6 +27,7 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 ## Refactoring Plans
 
 - [Program refaktoryzacji bibliotek semcod z GitEv](refactoring/gitev-refactoring-programme.md) — fale A–D według skanu hotspotów 14 repozytoriów i funkcje GitEv G1–G6 wynikające z pilotaży.
+- [Status po fali C i przełączeniu api.oqllm.com](refactoring/gitev-refactoring-status-2026-12-17.md) — wykonane PR-y, poprawki ekstraktora i otwarte tickety Planfile (PLF-26080–26089).
 
 ## Architecture Decisions
 
