@@ -7,15 +7,19 @@ from pathlib import Path
 
 from ..fingerprints import digest_bytes, digest_json_strict
 from ..slm.focus import _cases, focus, index_tests
-from ..slm.plan import MAX_JOBS, inputs
+from ..slm.plan import inputs
 from ..slm.slices import requests
+from ._providers import MAX_FILES
 
 GOAL = "Simplify this function. Preserve behavior, return types, public signatures and side effects."
 BYTE_LIMIT, LINE_LIMIT = 4096, 60
+# Advisory matching uses the same inventory ceiling as Projan. The smaller
+# selection limit remains in place for a single verified proposal.
+MAX_TEST_FILES = MAX_FILES
 
 
-def check_tests(tests):
-    if (not isinstance(tests, (list, tuple)) or not 1 <= len(tests) <= 100
+def check_tests(tests, *, limit=100):
+    if (not isinstance(tests, (list, tuple)) or not 1 <= len(tests) <= limit
             or not all(isinstance(t, str) and t.endswith(".py")
                        and (Path(t).name.startswith("test_") or Path(t).name.endswith("_test.py"))
                        for t in tests)):
@@ -84,9 +88,9 @@ def _match(row, data, index, calls):
 
 
 def triage(root, candidates, tests):
-    check_tests(tests)
-    if len(candidates) > MAX_JOBS:
-        raise ValueError("too many candidates for test matching")
+    check_tests(tests, limit=MAX_TEST_FILES)
+    # One global index deduplicates test nodes across the whole observation.
+    # inputs() still enforces the shared 32 MB bound and per-file constraints.
     data = inputs(root, set(tests) | {c["file"] for c in candidates})
     hashes = {path: digest_bytes(content) for path, content in data.items()}
     test_data = {t: data[t] for t in tests}

@@ -81,12 +81,15 @@ a `fewer_signals` opisuje jedynie zmianę metryk.
   reDUP i Prefact dostarczają kontekstu. Współdzielone zapisy liczymy
   dla pięciu lub więcej rozpoznanych funkcji w pliku.
 - Zakres wejściowy obejmuje do 4096 plików, 4 MB na plik i 64 MB łącznie.
-  Dopasowanie obejmuje do 100 jawnie wskazanych plików testowych,
-  512 funkcji i 32 MB wejścia. Rozpoznaje bezpośrednie wywołania przez
+  Pomiar dopasowuje do 4096 jawnie wskazanych plików testowych w ramach
+  32 MB łącznego wejścia, bez limitu 512 kandydatów przeznaczonego dla planów.
+  Każdy kandydat ma jeden wynik z globalnego indeksu testów. Przy tworzeniu
+  propozycji nadal wybieramy do 100 plików testowych.
+  Dopasowanie rozpoznaje bezpośrednie wywołania przez
   importy. Pośrednie testy wymagają osobnej oceny.
 - Każdy plan wymaga przeglądu, pełnych testów oraz kontroli skutków
   ubocznych. Moduł nie zmienia projektu ani kolejki. Wynik `clarify`
-  wstrzymuje zależne kroki w Willmanie. W badanych wersjach kolejka
-  oznacza zadania jako `failed`. Trzymaj obserwacje poza kolejką wykonawczą
-  i osobno obsłuż decyzję człowieka. Po zastosowaniu zatwierdzonej zmiany
-  wyślij kolejne `refresh`.
+  wstrzymuje zależne kroki w Willmanie. Starsze wersje kolejki oznaczają
+  takie zadania jako `failed`. Lokalna integracja z zadaniami Willmana
+  668 i 669 zachowuje stan `needs_input` i obsługuje pomiar na jawne
+  wywołanie. Po zastosowaniu zatwierdzonej zmiany wyślij kolejne `refresh`.

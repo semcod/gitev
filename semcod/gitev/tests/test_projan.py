@@ -145,6 +145,37 @@ def test_refuse_split_across_prompt_windows(project, monkeypatch):
     assert not (state / "proposals").exists()
 
 
+def test_advisory_matching_can_exceed_single_plan_limits(tmp_path):
+    from gitev.fingerprints import digest_bytes
+    from gitev.projan.triage import check_tests, triage
+
+    candidates, tests = [], []
+    body = b"def choose(x):\n    return x\n"
+    for i in range(513):
+        name = f"module_{i}.py"
+        (tmp_path / name).write_bytes(body)
+        candidates.append({"id": digest_bytes(name.encode()), "symbol": "choose",
+                           "file": name, "line": 1, "last": 2, "file_sha256": digest_bytes(body)})
+    for i in range(101):
+        name = f"test_module_{i}.py"
+        (tmp_path / name).write_text(
+            f"from module_{i % 100} import choose\ndef test_choose(): assert choose(1) == 1\n"
+        )
+        tests.append(name)
+
+    result = triage(tmp_path, candidates, tests)
+    assert result["counts"] == {"test_match": 100, "missing_test": 413}
+    assert result["rows"][0]["test_count"] == 2
+    assert result["rows"][0]["test_examples"] == ["test_module_0.py::test_choose", "test_module_100.py::test_choose"]
+    assert triage(tmp_path, candidates, list(reversed(tests))) == result
+    with pytest.raises(ValueError):
+        check_tests(tests)
+
+    (tmp_path / "module_512.py").write_bytes(body + b"# changed\n")
+    with pytest.raises(ValueError, match="source changed"):
+        triage(tmp_path, candidates, tests)
+
+
 def test_triage_rechecks_tests_on_each_cache_hit_without_writing_a_plan(project, setup):
     state, first, opts = setup
     one = refresh(project, state, tests=opts["tests"])

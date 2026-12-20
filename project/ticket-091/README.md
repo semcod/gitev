@@ -36,6 +36,15 @@ from 15 to 10 in update. All three still have mutation findings.
 The private evidence is bound to receipt:sha256:28f6e76cebe544dbe85c3484df37bbfafad50d7a057ebbcb5bfdcfd255ab7d3b.
 The shared documentation index remains reserved by ticket-086.
 
+The continued integration uses one global advisory test index for the
+source inventory. The original 100 test-file limit still applies to
+single-target proposals. A measured Koru scope with 855 candidates and
+445 test files and a Willman scope with 392 candidates and 248 test files
+gave the same per-candidate results as the independently grouped
+measurements, including test counts and examples. Cached refreshes
+preserved the test and source digests. The complete GitEv pytest run
+reported 673 passed, 2 skipped and 10 subtests passed.
+
 ## Tracking boundary
 
 This directory contains the minimal reviewed intent. Optional participant prose
