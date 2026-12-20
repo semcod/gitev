@@ -36,8 +36,9 @@ def _inventory_fixture(root, pa):
     return {"choose.py": "choose"}, {"choose.py": (root / "choose.py").read_bytes()}
 
 
-def _measure_fixture(root, selected, pa, focus=None):
+def _measure_fixture(root, selected, pa, hashes, focus=None):
     data = (root / "choose.py").read_bytes()
+    assert hashes["choose.py"] == _providers._hash(data)
     functions = [node for node in ast.parse(data).body if isinstance(node, ast.FunctionDef)]
     rows = [{"symbol": fn.name, "line": fn.lineno, "cc": 1 + sum(isinstance(n, ast.If) for n in ast.walk(fn))}
             for fn in functions]
@@ -109,6 +110,23 @@ def test_recompute_from_library_on_real_source_edit(repo, interpreter):
     assert restored["snapshot"] == first["snapshot"] and restored["candidates"] == [only]
     assert not (state / "proposals").exists()
     assert sorted(p.name for p in root.iterdir()) == ["choose.py", "project", "tests"]
+
+
+def test_stale_plan_does_not_consume_the_next_refresh_delta(repo, interpreter):
+    root, state = repo
+    first = refresh(root, state, python=interpreter)
+    only, = first["candidates"]
+    saved = (state / "current.json").read_bytes()
+    (root / "choose.py").write_text("def select_item(x):\n    return x + 1\n")
+
+    with pytest.raises(ValueError, match="stale snapshot"):
+        prepare(root, state, target=only["id"], snapshot=first["snapshot"],
+                tests=["tests/test_choose.py"], python=interpreter)
+    assert (state / "current.json").read_bytes() == saved
+    fresh = refresh(root, state, python=interpreter)
+    assert not fresh["cached"] and fresh["status"] == "no_work"
+    assert fresh["delta"]["retired"] == [only["id"]]
+    assert not any(refresh(root, state, python=interpreter)["delta"].values())
 
 
 def test_incomplete_or_empty_selection_cannot_retire_a_live_finding(repo, interpreter):
@@ -211,3 +229,32 @@ def test_god_module_is_not_an_individual_function():
     target = types.SimpleNamespace(type="god_function", context={"function": "sample.one"})
     result = types.SimpleNamespace(functions={"sample.one": object()}, smells=[flag, target])
     assert _providers._function_smells(result) == {"sample.one": target.context}
+
+
+def test_inventory_uses_one_budget_for_configuration_and_selected_sources(tmp_path, monkeypatch):
+    path = tmp_path / "module.py"
+    path.write_bytes(b"x = 1")
+    (tmp_path / ".gitignore").write_bytes(b"docs")
+    monkeypatch.setattr(_providers, "_project_files", lambda *_: [(str(path), "module")])
+    monkeypatch.setattr(_providers, "MAX_BYTES", 9)
+    files, sources = _providers._inventory(tmp_path, None)
+    assert files == {"module.py": "module"} and sum(map(len, sources.values())) == 9
+    monkeypatch.setattr(_providers, "MAX_BYTES", 8)
+    with pytest.raises(ValueError, match="input limits"):
+        _providers._inventory(tmp_path, None)
+    monkeypatch.setattr(_providers, "MAX_BYTES", 9)
+    monkeypatch.setattr(_providers, "MAX_FILE", 4)
+    with pytest.raises(ValueError, match="input limits"):
+        _providers._inventory(tmp_path, None)
+
+
+def test_source_reader_rejects_external_links_and_hard_link_aliases(tmp_path):
+    source = tmp_path / "a.py"
+    source.write_text("x = 0")
+    symlink = tmp_path / "alias.py"
+    symlink.symlink_to(source)
+    with pytest.raises(ValueError, match="unlinked"):
+        _providers._source_bytes(symlink, 64)
+    (tmp_path / "linked.py").hardlink_to(source)
+    with pytest.raises(ValueError, match="unlinked"):
+        _providers._source_bytes(source, 64)

@@ -45,6 +45,8 @@ GitEv sprawdza zawartość plików, konfigurację i biblioteki. Zmiana
 wymaga pełnego skanu wybranego zakresu. Przy `cached=true` dopasowanie
 testów nadal jest aktualizowane. `delta` opisuje dodane, wycofane,
 zmienione i przesunięte funkcje względem ostatniego zapisanego pomiaru.
+Plan i podgląd odczytują stan. Tylko odświeżenie zapisuje nowy pomiar,
+więc odrzucony plan nie ukryje zmian przy następnym odświeżeniu.
 Usunięcie z listy nie dowodzi naprawy. Błąd zwraca `blocked`, zachowuje
 ostatni poprawny pomiar i ustawia kod końcowy 2 również po kolejnych
 udanych zdarzeniach. Konsument powinien sprawdzać każdy wynik.
@@ -84,5 +86,7 @@ a `fewer_signals` opisuje jedynie zmianę metryk.
   importy. Pośrednie testy wymagają osobnej oceny.
 - Każdy plan wymaga przeglądu, pełnych testów oraz kontroli skutków
   ubocznych. Moduł nie zmienia projektu ani kolejki. Wynik `clarify`
-  wstrzymuje zależne kroki w Willmanie. Po zatwierdzonej osobno zmianie
+  wstrzymuje zależne kroki w Willmanie. W badanych wersjach kolejka
+  oznacza zadania jako `failed`. Trzymaj obserwacje poza kolejką wykonawczą
+  i osobno obsłuż decyzję człowieka. Po zastosowaniu zatwierdzonej zmiany
   wyślij kolejne `refresh`.

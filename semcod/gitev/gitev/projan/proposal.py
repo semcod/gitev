@@ -80,7 +80,8 @@ def prepare(project, state, *, target, snapshot, tests, extraction=None, python=
     check_tests(tests)
     with locked(project, state) as (root, directory):
         # Never construct a proposal from a cached or caller-provided row.
-        current = update(root, directory, python, ruff, True)
+        # Only a refresh should consume changes since the last observation.
+        current = update(root, directory, python, ruff, force=True, persist=False)
         if current["snapshot"] != snapshot:
             raise ValueError("stale snapshot. Review the current candidates")
         item = next((row for row in current["candidates"] if row["id"] == target), None)

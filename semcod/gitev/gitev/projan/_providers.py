@@ -18,6 +18,7 @@ from unittest.mock import patch
 
 MAX_FILES = 4096
 MAX_BYTES = 64_000_000
+MAX_FILE = 4_000_000
 CONFIGS = ("pyproject.toml", "redup.toml", "prefact.yaml", ".gitignore", ".ruff.toml", "ruff.toml")
 
 
@@ -51,14 +52,13 @@ def _tools(pa):
     return versions
 
 
-def _inventory(root, pa):
+def _project_files(root, pa):
     from code2llm.core.analyzer import ProjectAnalyzer
 
     ignore = root / ".gitignore"
-    if ignore.is_symlink() or (ignore.exists() and (not ignore.is_file() or ignore.stat().st_size > 4_000_000)):
+    if ignore.is_symlink() or (ignore.exists() and (not ignore.is_file() or ignore.stat().st_size > MAX_FILE)):
         raise ValueError("invalid gitignore")
     analyzer = ProjectAnalyzer(pa.build_config(), root)
-    selected = {}
     # code2llm 0.5.183 also applies exclude patterns to absolute paths.
     # An ancestor .worktrees/ or .subactor/ would exclude the entire project.
     # Keep gitignore and pruning, but evaluate exclusions from this root.
@@ -68,32 +68,40 @@ def _inventory(root, pa):
     def relative_excludes(full, basename, relative):
         if relative is None:
             raise ValueError("outside project")
-        return accepts("/" + relative, basename, relative)
+        return accepts(f"/{relative}", basename, relative)
 
     with patch.object(filters, "_passes_excludes", relative_excludes):
-        entries = analyzer._collect_files(root)
-    if not entries:
-        raise ValueError("empty Projan inventory")
-    for filename, module in entries:
+        return analyzer._collect_files(root)
+
+
+def _source_bytes(path, remaining):
+    if not path.is_file() or path.resolve(strict=True) != path or path.stat().st_nlink != 1:
+        raise ValueError("expected unlinked regular files")
+    limit = min(MAX_FILE, remaining)
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("project exceeds input limits")
+    return data
+
+
+def _inventory(root, pa):
+    selected = {}
+    for filename, module in _project_files(root, pa):
         name = Path(filename).relative_to(root).as_posix()
         if name in selected or Path(name).name == ".env" or Path(name).name.startswith(".env."):
             raise ValueError("unexpected source inventory")
         selected[name] = module
+    if not selected:
+        raise ValueError("empty Projan inventory")
     names = set(selected) | {k for k in CONFIGS if (root / k).exists() or (root / k).is_symlink()}
     if len(names) > MAX_FILES:
         raise ValueError("too many files")
     sources = {}
-    total = 0
+    remaining = MAX_BYTES
     for name in sorted(names):
-        path = root / name
-        if not path.is_file() or path.resolve(strict=True) != path or path.stat().st_nlink != 1:
-            raise ValueError("expected unlinked regular files")
-        with path.open("rb") as stream:
-            data = stream.read(4_000_001)
-        total += len(data)
-        if len(data) > 4_000_000 or total > MAX_BYTES:
-            raise ValueError("project exceeds input limits")
-        sources[name] = data
+        sources[name] = _source_bytes(root / name, remaining)
+        remaining -= len(sources[name])
     return selected, sources
 
 
@@ -190,7 +198,7 @@ def _function_smells(result):
             if s.type == "god_function" and s.context.get("function") in result.functions}
 
 
-def _measure(root, selected, pa, focus=None):
+def _measure(root, selected, pa, hashes, focus=None):
     from code2llm.core.analyzer import ProjectAnalyzer
     from code2llm.exporters.planfile_tickets import collect_planfile_tickets
 
@@ -226,7 +234,7 @@ def _measure(root, selected, pa, focus=None):
         if not signals or not name.endswith(".py") or func.is_method:
             continue
         targets.append({"file": name, "symbol": func.name, "line": func.line, "cc": cc, "signals": signals,
-                        "file_sha256": _hash((root / name).read_bytes()),
+                        "file_sha256": hashes[name],
                         "fan_out": int(result.metrics.get(key, {}).get("fan_out", 0)),
                         "mutations": smells.get(key, {}).get("mutations")})
     touched = {t["file"] for t in targets}
@@ -234,8 +242,7 @@ def _measure(root, selected, pa, focus=None):
             "issues": {k: v for k, v in issues.items() if k in touched}}
 
 
-def _snapshot(root, versions, selected, sources):
-    hashes = {k: _hash(v) for k, v in sources.items()}
+def _snapshot(root, versions, selected, hashes):
     return _hash(json.dumps([str(root), versions, selected, hashes], sort_keys=True).encode())
 
 
@@ -244,13 +251,15 @@ def inspect(root, previous, focus=None, expected=None):
 
     versions = _tools(pa)
     selected, sources = _inventory(root, pa)
-    snapshot = _snapshot(root, versions, selected, sources)
+    hashes = {k: _hash(v) for k, v in sources.items()}
+    snapshot = _snapshot(root, versions, selected, hashes)
     inputs = sources
     if focus is not None:
         if expected != snapshot or focus not in selected:
             raise ValueError("stale preview")
         inputs = {**sources, focus: Path("candidate.py").read_bytes()}
-        snapshot = _snapshot(root, versions, selected, inputs)
+        hashes[focus] = _hash(inputs[focus])
+        snapshot = _snapshot(root, versions, selected, hashes)
     if previous == snapshot:
         report = {"snapshot": snapshot, "unchanged": True}
     else:
@@ -262,7 +271,7 @@ def inspect(root, previous, focus=None, expected=None):
             dest.write_bytes(data)
             if name.endswith(".py"):
                 compile(data, name, "exec", dont_inherit=True)
-        report = _measure(stage, selected, pa, focus)
+        report = _measure(stage, selected, pa, hashes, focus)
         report.update(snapshot=snapshot, providers=versions)
     if (selected, sources) != _inventory(root, pa) or versions != _tools(pa):
         raise ValueError("analysis inputs changed")

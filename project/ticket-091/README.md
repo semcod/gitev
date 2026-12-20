@@ -24,12 +24,16 @@ scheduling, approval, publication or target promotion.
 
 ## Local validation
 
-[Operator guide](../../semcod/gitev/PROJAN.md). GitEv passed 674 tests and
-10 subtests, including 51 adapter checks. Four isolated fixop changes passed
+[Operator guide](../../semcod/gitev/PROJAN.md). GitEv passed 678 tests and
+10 subtests, including 55 adapter checks. Four isolated fixop changes passed
 the same 102 tests per revision plus 2,741 paired scenarios in total.
 Only the deploy example removed a finding without adding new ones.
 The project and its 20 report artifacts remained unchanged.
-The private evidence is bound to receipt:sha256:c1c2082ebad7a0b4b45b2b7e3c0a49b847c90945d80b0a7bc38b01c129f6dbb4.
+A stale plan no longer consumes the next refresh delta. The CLI reports
+the retirement once. On 276 GitEv inputs, two full scans and a cache hit
+agreed. CC fell from 20 to 11 and 9 in the two initial hotspots, and
+from 15 to 10 in update. All three still have mutation findings.
+The private evidence is bound to receipt:sha256:28f6e76cebe544dbe85c3484df37bbfafad50d7a057ebbcb5bfdcfd255ab7d3b.
 The shared documentation index remains reserved by ticket-086.
 
 ## Tracking boundary

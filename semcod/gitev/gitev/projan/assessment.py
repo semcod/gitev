@@ -11,30 +11,35 @@ def _changes(before, after):
             if before.get(k, 0) != after.get(k, 0)}
 
 
-def _summarize(before, after, item, helper):
-    old, new = before["metrics"], after["metrics"]
+def _check_scope(old, new):
     for field in ("files", "modules"):
         if old[field] != new[field]:
             raise ValueError("preview changed analysis scope")
     for tool in ("prefact", "redup"):
         if old[tool]["files"] != new[tool]["files"]:
             raise ValueError("preview changed analysis coverage")
+
+
+def _concerns(item, delta, signals, rules, groups):
+    conditions = [
+        (item["id"] not in delta["retired"], "target_still_flagged"),
+        (delta["added"], "new_flagged_function"),
+        (any(n > 0 for n in signals.values()), "more_code2llm_findings"),
+        (any(n > 0 for n in rules.values()), "more_prefact_findings"),
+        (groups > 0, "more_duplicate_groups"),
+    ]
+    return [reason for present, reason in conditions if present]
+
+
+def _summarize(before, after, item, helper):
+    old, new = before["metrics"], after["metrics"]
+    _check_scope(old, new)
     delta = _delta(before["candidates"], after["candidates"])
     added = [row for row in after["candidates"] if row["id"] in delta["added"]]
     signals = _changes(old["suggestions"], new["suggestions"])
     rules = _changes(old["prefact"]["rules"], new["prefact"]["rules"])
     groups = len(new["redup"]["groups"]) - len(old["redup"]["groups"])
-    concerns = []
-    if item["id"] not in delta["retired"]:
-        concerns.append("target_still_flagged")
-    if added:
-        concerns.append("new_flagged_function")
-    if any(n > 0 for n in signals.values()):
-        concerns.append("more_code2llm_findings")
-    if any(n > 0 for n in rules.values()):
-        concerns.append("more_prefact_findings")
-    if groups > 0:
-        concerns.append("more_duplicate_groups")
+    concerns = _concerns(item, delta, signals, rules, groups)
     focus = [f for f in after["details"] if f["symbol"] in (item["symbol"], helper)]
     if sorted(f["symbol"] for f in focus) != sorted((item["symbol"], helper)):
         raise ValueError("could not measure both functions")

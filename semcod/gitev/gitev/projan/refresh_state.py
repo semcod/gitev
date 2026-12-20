@@ -153,16 +153,21 @@ def _save(path, record):
         os.replace(pending, path)
 
 
-def update(root, state, python, ruff, force, tests=None):
+def _previous(path: Path, project_id: str) -> dict:
+    if not path.exists() and not path.is_symlink():
+        return {}
+    saved = _load(path)
+    old = saved.get("data")
+    if (not isinstance(old, dict) or old.get("project") != project_id
+            or digest_json_strict(old) != saved.get("sha256")):
+        raise ValueError("corrupt state or wrong project")
+    return old
+
+
+def update(root, state, python, ruff, force, tests=None, *, persist=True):
     path = state / "current.json"
-    old = {}
     project_id = digest_bytes(os.fsencode(root))
-    if path.exists() or path.is_symlink():
-        saved = _load(path)
-        old = saved.get("data")
-        if (not isinstance(old, dict) or old.get("project") != project_id
-                or digest_json_strict(old) != saved.get("sha256")):
-            raise ValueError("corrupt state or wrong project")
+    old = _previous(path, project_id)
     cached = "" if force else old.get("snapshot", "")
     sample = analyze(root, state=state, python=python, ruff=ruff, cached=cached)
     hit = sample.get("unchanged") is True
@@ -177,7 +182,7 @@ def update(root, state, python, ruff, force, tests=None):
     # Re-read tests on every event, including source cache hits. The plan
     # will bind its own explicit test set independently of this advisory view.
     matches = triage(root, latest["candidates"], tests) if tests is not None else None
-    if latest != old:
+    if persist and latest != old:
         _save(path, latest)
     # Willman versions predating GitEv-specific handling look at status.
     # An observation is never successful completion of a refactoring.
