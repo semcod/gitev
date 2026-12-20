@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "apifit-nl-execution-plan",
   "kind": "refactoring-plan",
-  "version": 2,
+  "version": 3,
   "title": "Plan wykonania adopcji ApiFit i WellManifest NL w semcod",
   "status": "draft",
   "owner": "semcod/gitev",
@@ -27,7 +27,11 @@
     "semcod/planfile",
     "semcod/koru",
     "wellmanifest/new-project",
-    "subactor/onedev-agent"
+    "subactor/onedev-agent",
+    "semcod/projan",
+    "heyasa/willman",
+    "heyasa/willgui",
+    "oqllm/api"
   ],
   "evidence": [
     "github://semcod/gitev/issues/93",
@@ -44,7 +48,17 @@
     "repo://semcod/gitev/docs/refactoring/gitev-refactoring-programme.md",
     "github://semcod/grapholog/issues/7",
     "github://semcod/grapholog/issues/5",
-    "github://semcod/grapholog/issues/6"
+    "github://semcod/grapholog/issues/6",
+    "github://semcod/algitex/issues/19",
+    "github://semcod/algocode/issues/3",
+    "github://semcod/prefact/issues/520",
+    "github://semcod/code2llm/issues/40",
+    "github://semcod/reko/issues/18",
+    "github://semcod/vallm/issues/40",
+    "github://semcod/testless/issues/28",
+    "github://oqllm/api/issues/98",
+    "github://semcod/gitev/issues/98",
+    "github://semcod/gitev/issues/99"
   ]
 }
 ---
@@ -91,7 +105,7 @@ Graf zadań jest zapisany w Planfile repozytorium GitEv. Węzły `PLF-028`–`PL
 | `PLF-039` | testless `PLF-17174`. Potwierdzić natywną adopcję i dopuszczenie wykonawcy. |
 | `PLF-040` | [OneDev #1404](https://github.com/subactor/onedev-agent/issues/1404), `PLF-36328`, centralny `PLF-38089`. Niezależnie zakwalifikować profil offline Rust dla reDUP. |
 | `PLF-042` | [Grapholog #7](https://github.com/semcod/grapholog/issues/7), właściciel `PLF-004`, centralny `PLF-38228` (ready). Wdrożyć ograniczony PL/EN podgląd planu ekstrakcji i odczyt statusu ticketów, sprawdzić parity, testy i późniejszą chronioną publikację. |
-| `PLF-041` | GitEv `ticket-086` rezerwuje `docs/README.md`. Bezpośredni wpis tego planu w indeksie po uzgodnieniu rezerwacji; obecnie dostęp przez już indeksowany program. |
+| `PLF-041` | GitEv `ticket-086` rezerwuje `docs/README.md`. Bezpośredni wpis tego planu w indeksie po uzgodnieniu rezerwacji w istniejącym `PLF-045`; obecnie dostęp przez już indeksowany program. |
 
 <!-- docs:section non_goals -->
 ## Granice zadania
@@ -131,7 +145,50 @@ Dwie niezależne gałęzie programu mogą wykonywać czynności przygotowawcze j
 | B3 | `PLF-021` reko | Inspekcja ekstrakcji i dry-run planów | `PLF-020`, `PLF-037` |
 | B4 | `PLF-022` vallm | Zapytania walidacji i raportów | `PLF-021`, `PLF-038` |
 | B5 | `PLF-023` testless | Zapytania o pokrycie i wybór testów | `PLF-022`, `PLF-039` |
-| C | `PLF-024` integracja | End-to-end Planfile/Koru/GitEv, kontrakty wszystkich konsumentów, porównanie modeli i benchmark Sorust | `PLF-017`, `PLF-023`, `PLF-025`, `PLF-026`, `PLF-034`, `PLF-035`, `PLF-040` |
+| C | `PLF-024` integracja | End-to-end Planfile/Koru/GitEv, kontrakty wszystkich konsumentów, porównanie modeli i benchmark Sorust | `PLF-017`, `PLF-023`, `PLF-025`, `PLF-026`, `PLF-034`, `PLF-035`, `PLF-040`, `PLF-047` |
+
+### Zadania implementacyjne w repozytoriach właścicieli
+
+Siedem nowych zgłoszeń produktowych zapisano przez Planfile i odczytano po synchronizacji z GitHub. Każde zawiera kryteria akceptacji i rzeczywistą lokalną zależność natywnego dopuszczenia. Węzły koordynacyjne GitEv zachowują kolejność poprzednich etapów. Zgłoszenia oczekujące nie mają etykiety uruchamiającej autonomiczne wykonanie.
+
+| Etap GitEv | Właściciel implementacji (Planfile / GitHub) | Lokalny warunek natywnej adopcji | Stan |
+|---|---|---|---|
+| `PLF-015` | `algitex:PLF-015` / [algitex #19](https://github.com/semcod/algitex/issues/19) | `algitex:PLF-001` (`PLF-029` w GitEv) | blocked |
+| `PLF-016` | `algocode:STARTER-011` / [algocode #3](https://github.com/semcod/algocode/issues/3) | `algocode:STARTER-010` (`PLF-030` w GitEv) | blocked |
+| `PLF-017` | `prefact:PLF-1892` / [prefact #520](https://github.com/semcod/prefact/issues/520) | `prefact:PLF-1891` (`PLF-031` w GitEv) | blocked |
+| `PLF-019` | `grapholog:PLF-004` / [Grapholog #7](https://github.com/semcod/grapholog/issues/7), centralny `PLF-38228` | Native zakończony, profil OneDev `PLF-032` | ready w kolejce centralnej, publikacja zależna od profilu |
+| `PLF-020` | `code2llm:PLF-22348` / [code2llm #40](https://github.com/semcod/code2llm/issues/40) | `code2llm:PLF-213` (`PLF-036` w GitEv) | blocked |
+| `PLF-021` | `reko:PLF-013` / [reko #18](https://github.com/semcod/reko/issues/18) | `reko:PLF-011` (`PLF-037` w GitEv) | blocked |
+| `PLF-022` | `vallm:PLF-011` / [vallm #40](https://github.com/semcod/vallm/issues/40) | `vallm:PLF-010` (`PLF-038` w GitEv) | blocked |
+| `PLF-023` | `testless:PLF-17176` / [testless #28](https://github.com/semcod/testless/issues/28) | `testless:PLF-17174` (`PLF-039` w GitEv) | blocked |
+
+### Pomiar modeli
+
+| Ticket GitEv | Dostarczenie | Zależność i stan |
+|---|---|---|
+| `PLF-049` / [GitEv #98](https://github.com/semcod/gitev/issues/98) | Powtarzalna macierz syntetycznych przypadków i pomiar Qwen 3.5 4B na aktualnym algorytmicznym runtime | Gotowy po ukończonych `PLF-010`, `PLF-025`, `PLF-026` |
+| `PLF-050` | Potwierdzić wydanie publicznej bramy i dowód dostawcy/modelu | Oczekuje na istniejący [oqllm/api #98](https://github.com/oqllm/api/issues/98), `GITHUB-98` |
+| `PLF-044` | Dostarczyć istniejący GitEv ticket-089 i ponownie zweryfikować trasę OQLLM → OpenRouter | Po `PLF-050` |
+| `PLF-047` / [GitEv #99](https://github.com/semcod/gitev/issues/99) | Porównać Qwen 4B i DeepSeek 1214 na tej samej macierzy, zachować dokładne wyniki, czasy, tokeny i koszt | Po `PLF-049` i `PLF-044`; bramka `PLF-024` |
+
+### Powiązany program ciągłej refaktoryzacji
+
+GitEv `PLF-048` zawiera istniejącą listę prac GitEv–Projan–Koru–Willman. Rozliczenie tych prac wykorzystuje wspólne dowody modelu, pomiaru i kontraktów. Wykonać istniejące zadania właścicieli według ich zależności.
+
+| Obszar | Istniejące tickety | Następny wynik |
+|---|---|---|
+| GitEv pomiar | `PLF-043`, ticket-091 | Dostarczyć pomiary Projana i globalne dopasowanie testów |
+| GitEv poprawki | `PLF-009`, `GITHUB-89`, `GITHUB-90` | Kod wyjścia SLM, domknięcia i częściowe zapisy ticket-087 |
+| Dokumentacja GitEv | `PLF-045`, ticket-086 i 092 | Uzgodnić zakres indeksu i opublikować raporty; odblokować `PLF-041` |
+| Koru | `PLF-26008`, `PLF-26009`, `PLF-26010` | Dostarczyć 520/521, przekazanie zakresu i jawny kontrakt przyjęcia GitEv |
+| Planfile | `PLF-29432`, `PLF-29433` po `PLF-29322` | Typowany kontrakt health i zależności między repozytoriami |
+| Willman | `PLF-31292`–`PLF-31295`, `PLF-31291` | Istniejące 665–669, obserwacje, kontrolowana refaktoryzacja, ponowny pomiar, kwalifikacja i dokumentacja |
+| Willgui | `PLF-135` | Powiązać widok ticket-029 z właściwą kolejką pomiaru |
+| code2llm | `PLF-22346`, `PLF-22347` | Względny zakres projektu i deterministyczna diagnostyka shotgun_surgery |
+| Projan | `PLF-003`, `PLF-004` | Stabilne odczytowe API, potem inkrementalne odświeżanie |
+| GitEv adapter | `PLF-046` | Przejść na wydane Projan i code2llm po `PLF-043` oraz wskazanych zadaniach bibliotek |
+
+Pełna kolejność, warunki repozytorium i dodatkowe zależności wspólnego pilota znajdują się w Planfile `PLF-048`. Zachować istniejące zadania i ich lokalne dowody.
 
 Operacyjne rozpoczęcie etapu: odczytać właściwy ticket Planfile i faktyczne zależności, potwierdzić aktualny stan Git i właściciela, uruchomić `work_start_check` dla dokładnych ścieżek, zaalokować ticket przez `./project/new-ticket.sh` i przejąć tylko prawidłowo dopuszczoną dzierżawę. W razie blokady technicznej przygotować dokładny dowód i jedno zadanie w repozytorium odpowiedzialnego komponentu; wrócić do tego samego ticketu po zmianie stanu. Po testach zapisać commit, push i dokładny PR, przekazać niezależnej walidacji oraz odczytać faktyczny merge.
 
@@ -147,7 +204,7 @@ Operacyjne rozpoczęcie etapu: odczytać właściwy ticket Planfile i faktyczne 
 <!-- docs:section validation -->
 ## Weryfikacja planu i wykonania
 
-- Graf Planfile po dodaniu 16 węzłów koordynacyjnych przeszedł `Planfile.validate_dependencies()` bez błędów. Węzły `PLF-027`–`PLF-042` oraz istniejące `PLF-012`–`PLF-026` są trwałe w lokalnym store; nowe zadania właścicieli są zsynchronizowane z GitHub.
+- Graf Planfile przeszedł `Planfile.validate_dependencies()` po dodaniu 16 wcześniejszych węzłów `PLF-027`–`PLF-042`, siedmiu nowych zadań produktowych u właścicieli oraz trzech węzłów `PLF-047`, `PLF-049`, `PLF-050`. Dwa zadania modelowe zsynchronizowano jako GitEv #99 i #98. Sprawdzono grafy wszystkich siedmiu repozytoriów i odczytano każde nowe zgłoszenie GitHub. `PLF-043`–`PLF-046` i `PLF-048` są powiązanym, istniejącym programem ciągłej refaktoryzacji.
 - `wellman check` w GitEv wykazał 0 błędów i 1 istniejące ostrzeżenie o weryfikacji skanera sekretów. Plik planu podlega opublikowanemu checkerowi dokumentacji i normalnej bramce governance.
 - Test pełnego programu pozostaje oczekujący na wszystkie wymagane zależności. Raport końcowy ma zawierać osobne stany wykonania, lokalnego commitu, push/PR i niezależnego merge/wdrożenia.
 
@@ -162,7 +219,7 @@ Operacyjne rozpoczęcie etapu: odczytać właściwy ticket Planfile i faktyczne 
 - Krytyczne obecne ścieżki to dopuszczenie AlgItEx przez właściciela standardu oraz profil OneDev dla przyszłego PR produktowego Grapholog. Obydwie mają istniejące zgłoszenia i jawne węzły Planfile. Aktualizować stan po realnym merge/wdrożeniu, bez powtarzania identycznej deterministycznej odmowy.
 - Grapholog ma osobne działania właściciela dotyczące weryfikacji zaufanego runtime i ustawień gałęzi oraz zaległe docs/logs. Native PR4 jest już zintegrowany przez właściciela; `PLF-042` jest następnym zadaniem produktowym. `PLF-034` i `PLF-035` blokują pełną konformancję końcową; aktualna bramka chronionej publikacji PR4 pozostaje `onedev/local-verify`.
 - Prefact, code2llm i vallm wymagają uzgodnienia stanu właściciela; rekordy `PLF-031`, `PLF-036`, `PLF-038` wskazują istniejące zadania właścicieli zamiast konkurencyjnych alokacji.
-- `PLF-041` zachowuje zależność bezpośredniego indeksowania dokumentu od istniejącej rezerwacji. Link z indeksowanego programu daje dostęp do planu już teraz.
+- `PLF-041` zachowuje zależność bezpośredniego indeksowania dokumentu od istniejącej rezerwacji. Link z indeksowanego programu daje dostęp do planu już teraz. Uzgodnienie zakresu wykorzystuje istniejące `PLF-045`.
 
 <!-- docs:section ownership -->
 ## Odpowiedzialność
