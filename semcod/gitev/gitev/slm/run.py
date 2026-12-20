@@ -7,9 +7,12 @@ stronger model over the same directory fills only the missing jobs (escalation).
 The receipt records the model digest, options and SHA-256 of every answer; it grants
 no authority and never contains the prompt or answer text.
 """
+import ast
 import hashlib
 import json
 import os
+import symtable
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -18,7 +21,7 @@ from pathlib import Path
 from .. import oqllm
 from ..fingerprints import digest_json_strict
 from .plan import read
-from .preview import _messages, _verified_inputs, replace
+from .preview import _messages, _normalize, _verified_inputs, replace
 
 DEFAULT_URL = oqllm.ORIGIN
 DEFAULT_MODEL = "qwen3.5:4b"
@@ -100,6 +103,61 @@ def _verify(source, job, text):
     return [w["code"] for w in warnings]
 
 
+def _localize_imports(job, text):
+    """Recover a plain function reply with stray, referenced stdlib imports.
+
+    Moving an import changes binding and evaluation time. Restrict recovery to
+    simple function scopes, and leave the result subject to preview and tests.
+    """
+    if job["mode"] != "function" or job.get("extract") or "." in job["symbol"]:
+        return None
+    code, notes = _normalize(text.replace("\r\n", "\n").rstrip("\n"), job, "")
+    tree = ast.parse(code)
+    if len(tree.body) < 2 or not isinstance(tree.body[-1], ast.FunctionDef):
+        return None
+    *imports, fn = tree.body
+    if fn.name != job["symbol"] or fn.decorator_list or fn.args.defaults or any(fn.args.kw_defaults):
+        return None
+    if not all(isinstance(node, ast.Import) for node in imports):
+        return None
+    aliases = [alias for node in imports for alias in node.names]
+    if not all(alias.name in sys.stdlib_module_names for alias in aliases):
+        return None
+    names = [alias.asname or alias.name for alias in aliases]
+    if len(set(names)) != len(names) or fn.name in names:
+        return None
+    header = (fn.args, fn.returns)
+    if any(isinstance(node, ast.Name) and node.id in names
+           for part in header if part is not None for node in ast.walk(part)):
+        return None
+    scope, = symtable.symtable(code, "<reply>", "exec").get_children()
+    if scope.get_children() or any(isinstance(node, (ast.Global, ast.Nonlocal)) for node in ast.walk(fn)):
+        return None
+    if any(isinstance(node, ast.Name) and node.id in {"locals", "globals", "vars", "dir", "eval", "exec", "__import__"}
+           for node in ast.walk(fn)):
+        return None
+    if not all(name in scope.get_identifiers() and scope.lookup(name).is_global()
+               and scope.lookup(name).is_referenced() for name in names):
+        return None
+    index = int(ast.get_docstring(fn, clean=False) is not None)
+    fn.body[index:index] = imports
+    return ast.unparse(fn) + "\n", [*notes, "local-import-relocated"]
+
+
+def _verified_reply(source, job, text):
+    try:
+        return text, _verify(source, job, text)
+    except (SyntaxError, ValueError) as original:
+        try:
+            recovered = _localize_imports(job, text)
+            if recovered is not None:
+                candidate, notes = recovered
+                return candidate, [*notes, *_verify(source, job, candidate)]
+        except (SyntaxError, ValueError):
+            pass
+        raise original
+
+
 def run(root, bundle, pin, replies, *, model=DEFAULT_MODEL, url=DEFAULT_URL, num_predict=1024,
         timeout=300, only=None, opener=None, escalate=()):
     """Ask the models in order for every job without a reply and write the first reply that
@@ -157,19 +215,29 @@ def run(root, bundle, pin, replies, *, model=DEFAULT_MODEL, url=DEFAULT_URL, num
                 attempt["status"] = "incomplete"
                 continue
             try:
-                attempt["warnings"] = _verify(source, job, text)
+                candidate, attempt["warnings"] = _verified_reply(source, job, text)
             except (SyntaxError, ValueError) as err:
                 attempt.update(status="rejected", error=str(err).replace(job["urn"] + ": ", "")[:300])
                 rejected = replies / "rejected"
                 rejected.mkdir(mode=0o700, exist_ok=True)
                 _write(rejected / f"{job['id']}.{len(attempts)}.txt", text)
                 continue
-            _write(dest, text)
+            if candidate != text:
+                originals = replies / "normalized"
+                originals.mkdir(mode=0o700, exist_ok=True)
+                original_path = originals / f"{job['id']}.{attempt['answer_sha256']}.txt"
+                try:
+                    _write(original_path, text)
+                except FileExistsError:
+                    if original_path.is_symlink() or original_path.read_bytes() != text.encode():
+                        raise
+                attempt["written_sha256"] = hashlib.sha256(candidate.encode()).hexdigest()
+            _write(dest, candidate)
             attempt["status"] = "written"
             break
         last = attempts[-1]
         records.append({**record, "status": last["status"], "model": last["model"], "attempts": attempts,
-                        **{k: last[k] for k in ("stop", "ms", "input", "output", "answer_sha256", "error", "warnings")
+                        **{k: last[k] for k in ("stop", "ms", "input", "output", "answer_sha256", "written_sha256", "error", "warnings")
                            if k in last}})
     return {"schema": "gitev.slm.run/v1", "pin": pin, "model": model, "model_digest": digests[model],
             "models": digests, "url": base, "options": options, "jobs": records,

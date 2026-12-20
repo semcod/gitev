@@ -147,6 +147,51 @@ def test_invalid_reply_escalates_to_the_next_model(tmp_path):
     assert [r["model"] for r in endpoint.requests] == ["qwen3.5:4b", "qwen3.5:4b", "qwen3:8b"]
 
 
+def test_localizes_referenced_stdlib_import_without_another_model_call(tmp_path):
+    import ast
+
+    pin, (a, _) = prepare(tmp_path)
+    raw = '```python\nimport re as rx\n\ndef a(x):\n    """Check digits."""\n    return rx.fullmatch(r"[0-9]+", x) is not None\n```'
+    endpoint = Endpoint([(raw, "stop")])
+    replies = tmp_path / "replies"
+    receipt = run(tmp_path, tmp_path / "jobs", pin, replies, only=a["urn"], opener=endpoint)
+    (job,) = receipt["jobs"]
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    candidate = (replies / f"{a['id']}.txt").read_bytes()
+    assert job["status"] == "written" and len(endpoint.requests) == 1
+    assert job["warnings"] == ["markdown-fence-stripped", "local-import-relocated"]
+    assert job["answer_sha256"] == digest
+    assert job["written_sha256"] == hashlib.sha256(candidate).hexdigest()
+    assert (replies / "normalized" / f"{a['id']}.{digest}.txt").read_text() == raw
+    fn, = ast.parse(candidate).body
+    assert ast.get_docstring(fn) == "Check digits."
+    preview(tmp_path, tmp_path / "jobs", pin, replies, tmp_path / "probe", only=a["urn"])
+    namespace = {}
+    exec((tmp_path / "probe/candidate/calc.py").read_text(), namespace)
+    assert namespace["a"]("42") and not namespace["a"]("４２") and "rx" not in namespace
+
+
+@pytest.mark.parametrize("raw", [
+    "import re\ndef a(x): return x",
+    "import re as x\ndef a(x): return x.fullmatch('a', 'a')",
+    "import re\ndef a(x):\n    re = x\n    return re",
+    "import re\ndef a(x):\n    global re\n    return re.fullmatch('a', x)",
+    "import re\ndef a(x): return lambda: re.fullmatch('a', x)",
+    "import re\ndef a(x): return re.fullmatch('a', x), locals()",
+    "import third_party\ndef a(x): return third_party.parse(x)",
+    "import re\ndef a(x: re.Pattern): return re.fullmatch('a', x)",
+    "import re\ndef a(x=re.compile('a')): return re.fullmatch('a', x)",
+    "from re import fullmatch\ndef a(x): return fullmatch('a', x)",
+])
+def test_local_import_recovery_refuses_ambiguous_scope(tmp_path, raw):
+    pin, (a, _) = prepare(tmp_path)
+    replies = tmp_path / "replies"
+    receipt = run(tmp_path, tmp_path / "jobs", pin, replies, only=a["urn"], opener=Endpoint([(raw, "stop")]))
+    assert receipt["jobs"][0]["status"] == "rejected"
+    assert not (replies / f"{a['id']}.txt").exists()
+    assert not (replies / "normalized").exists()
+
+
 def test_all_models_rejected_leaves_job_for_a_human(tmp_path):
     pin, (a, _) = prepare(tmp_path)
     endpoint = Endpoint([("def a(x):\n    return (", "stop"), ("def a(x, y):\n    return x", "stop")],
