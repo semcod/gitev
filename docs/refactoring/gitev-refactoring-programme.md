@@ -3,15 +3,15 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "gitev-refactoring-programme",
   "kind": "refactoring-plan",
-  "version": 3,
+  "version": 4,
   "title": "Program refaktoryzacji bibliotek semcod z GitEv",
   "status": "draft",
   "owner": "semcod/gitev",
   "scope": "repository",
   "created": "2026-12-16",
-  "updated": "2026-12-17",
+  "updated": "2026-12-20",
   "review_after": "2027-01-16",
-  "source_revision": "68fccf15a6f191998fd15cf3fedbaf12beffec16",
+  "source_revision": "ac0173a1ecbb262ccdb33b6b255e9595080b5632",
   "affected_repositories": [
     "semcod/gitev"
   ],
@@ -28,7 +28,8 @@
     "github://semcod/gitev/pull/70",
     "github://semcod/diagit/pull/120",
     "github://semcod/planfile/pull/603",
-    "repo://semcod/gitev/semcod/gitev/docs/slm-extract-blocks.report.json"
+    "repo://semcod/gitev/semcod/gitev/docs/slm-extract-blocks.report.json",
+    "repo://semcod/gitev/docs/refactoring/apifit-nl-execution-plan.md"
   ]
 }
 ---
@@ -43,6 +44,8 @@ małymi modelami. Program obejmuje dwie równoległe ścieżki. Pierwsza to pilo
 rzeczywistych funkcjach o największej zmienności. Druga to poprawki GitEv, które te
 pilotaże wykażą. Każda zmiana w bibliotece przechodzi przez ticket i PR repozytorium
 docelowego. Każdy pilotaż kończy się raportem w GitEv.
+
+Aktualna kolejność wykonania adopcji ApiFit i WellManifest NL, tickety zależności oraz kryteria odbioru są opisane w [planie wykonania programu](apifit-nl-execution-plan.md).
 
 <!-- docs:section current_state -->
 ## Current state
