@@ -108,6 +108,9 @@ def discover(org):
 
 def main():
     import sys
+    if sys.argv[1:2] and sys.argv[1] in ('ask', 'tasks', 'request', 'api-registry'):
+        from .ask import main as ask_main
+        raise SystemExit(ask_main(sys.argv[1:]))
     if sys.argv[1:2] and sys.argv[1] in ('init','doctor','discover','status','start','plan','stop'):
         from .runtime_launcher import main as runtime_main
         raise SystemExit(runtime_main(sys.argv[1:]))
