@@ -11,51 +11,20 @@ the helper body must equal the block after the mechanical return rewrite.
 import ast
 import copy
 import hashlib
-import json
 from pathlib import Path
 
+from .extract_scope import (
+    _bound_names,
+    _loads,
+    _walk_scope,
+    check_closure_cells,
+    visible_on_suppression,
+)
 from .plan import encoded, inputs, write
 from .slices import FUNCTIONS, first_line, functions, target_parts
 
 SCOPES = (*FUNCTIONS, ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 FORBIDDEN_CALLS = {"locals", "vars", "eval", "exec", "super", "globals", "dir"}
-
-
-def _walk_scope(nodes):
-    """Yield nodes of the function scope only: nested scopes are not entered, except for
-    parts evaluated in the enclosing scope (decorators, defaults, first iterator)."""
-    pending = list(nodes)
-    while pending:
-        node = pending.pop()
-        yield node
-        if isinstance(node, (*FUNCTIONS, ast.Lambda)):
-            pending.extend(node.args.defaults + [d for d in node.args.kw_defaults if d])
-            pending.extend(getattr(node, "decorator_list", []))
-            continue
-        if isinstance(node, ast.ClassDef):
-            pending.extend(node.decorator_list + node.bases + [k.value for k in node.keywords])
-            continue
-        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
-            pending.append(node.generators[0].iter)
-            continue
-        pending.extend(ast.iter_child_nodes(node))
-
-
-def _bound_names(node):
-    """Names a statement or target binds in the current scope."""
-    names = set()
-    for child in _walk_scope([node]):
-        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
-            names.add(child.id)
-        elif isinstance(child, (ast.Import, ast.ImportFrom)):
-            names.update((a.asname or a.name).partition(".")[0] for a in child.names)
-        elif isinstance(child, (*FUNCTIONS, ast.ClassDef)) and child is not node:
-            names.add(child.name)
-        elif isinstance(child, ast.ExceptHandler) and child.name:
-            names.add(child.name)
-    if isinstance(node, (*FUNCTIONS, ast.ClassDef)):
-        names.add(node.name)
-    return names
 
 
 def _terminates(body):
@@ -99,69 +68,6 @@ def _definite(stmt):
             result |= _sequence(stmt.finalbody)
         return result
     return set()
-
-
-def _loads(nodes):
-    """Names read from the enclosing scope; lambda, comprehension and function locals are skipped."""
-    found = set()
-
-    def params_of(args):
-        names = {a.arg for a in args.posonlyargs + args.args + args.kwonlyargs}
-        if args.vararg:
-            names.add(args.vararg.arg)
-        if args.kwarg:
-            names.add(args.kwarg.arg)
-        return names
-
-    def visit(node, bound):
-        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Load, ast.Del)):
-            if node.id not in bound:
-                found.add(node.id)
-            return
-        if isinstance(node, ast.Lambda):
-            for default in (*node.args.defaults, *node.args.kw_defaults):
-                if default is not None:
-                    visit(default, bound)
-            visit(node.body, bound | params_of(node.args))
-            return
-        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
-            local = set(bound)
-            for index, generator in enumerate(node.generators):
-                visit(generator.iter, bound if index == 0 else local)
-                local |= _bound_names(generator.target)
-                for condition in generator.ifs:
-                    visit(condition, local)
-            if isinstance(node, ast.DictComp):
-                visit(node.key, local)
-                visit(node.value, local)
-            else:
-                visit(node.elt, local)
-            return
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            for value in (*node.decorator_list, *node.args.defaults, *node.args.kw_defaults):
-                if value is not None:
-                    visit(value, bound)
-            local = set(bound) | params_of(node.args)
-            for stmt in node.body:
-                local |= _bound_names(stmt)
-            for stmt in node.body:
-                visit(stmt, local)
-            return
-        if isinstance(node, ast.ClassDef):
-            for value in (*node.decorator_list, *node.bases, *(k.value for k in node.keywords)):
-                visit(value, bound)
-            local = set(bound)
-            for stmt in node.body:
-                local |= _bound_names(stmt)
-            for stmt in node.body:
-                visit(stmt, local)
-            return
-        for child in ast.iter_child_nodes(node):
-            visit(child, bound)
-
-    for node in nodes:
-        visit(node, set())
-    return found
 
 
 def _names(nodes):
@@ -224,13 +130,18 @@ def _statement_effects(stmt, bound):
         ro, _ = _block_effects(stmt.orelse, set(bound))
         return reads | rb | ro, bound
     if isinstance(stmt, (ast.With, ast.AsyncWith)):
-        reads = _loads([stmt]) - bound
-        inner = set(bound)
+        reads, inner = set(), set(bound)
         for item in stmt.items:
+            reads |= _loads([item.context_expr]) - inner
             if item.optional_vars is not None:
+                reads |= _loads([item.optional_vars]) - inner
                 inner |= _bound_names(item.optional_vars)
-        rb, wb = _block_effects(stmt.body, inner)
-        return reads | rb, wb
+        rb, _ = _block_effects(stmt.body, inner)
+        # An exit may suppress an exception anywhere in the body, even in a
+        # subsequent manager's __enter__. Keep the previous value live.
+        first = stmt.items[0].optional_vars
+        certain = bound | ({first.id} if isinstance(first, ast.Name) else set())
+        return reads | rb, certain
     if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         reads = _loads([stmt]) - bound
         return reads - {stmt.name}, bound | {stmt.name}
@@ -254,7 +165,6 @@ def _used_after(body):
 
 def _refuse(block, fn, in_class):
     bindings = set().union(*(_bound_names(stmt) for stmt in block))
-    block_nodes = {id(node) for stmt in block for node in ast.walk(stmt)}
     for node in block:
         for child in ast.walk(node):
             if isinstance(child, (ast.Yield, ast.YieldFrom, ast.Await, ast.AsyncFor, ast.AsyncWith)):
@@ -388,7 +298,13 @@ def _analyse(tree, lines, lo, hi, name):
                 raise ValueError(f"{var} may be unbound before the block")
             else:
                 raise ValueError(f"{var} is read before any binding")
-    outputs = sorted(stores & _used_after(after))
+    check_closure_cells(fn, block, after, stores)
+    observed = _used_after(after)
+    if container is not None:
+        # A suppressed exception can skip the rest of the with body, including
+        # an overwrite that normally makes an earlier output appear dead.
+        observed |= visible_on_suppression(tree, container, block, _used_after(outer_after))
+    outputs = sorted(stores & observed)
     in_block = _block_effects(block, set())[1]
     for var in outputs:
         if var not in in_block and var not in definite:
