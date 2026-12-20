@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "apifit-nl-execution-plan",
   "kind": "refactoring-plan",
-  "version": 1,
+  "version": 2,
   "title": "Plan wykonania adopcji ApiFit i WellManifest NL w semcod",
   "status": "draft",
   "owner": "semcod/gitev",
@@ -12,8 +12,40 @@
   "updated": "2026-12-20",
   "review_after": "2026-12-27",
   "source_revision": "ac0173a1ecbb262ccdb33b6b255e9595080b5632",
-  "affected_repositories": ["semcod/gitev", "semcod/apifit", "semcod/algitex", "semcod/algocode", "semcod/prefact", "semcod/redup", "semcod/grapholog", "semcod/code2llm", "semcod/reko", "semcod/vallm", "semcod/testless", "semcod/planfile", "semcod/koru", "wellmanifest/new-project", "subactor/onedev-agent"],
-  "evidence": ["github://semcod/gitev/issues/93", "github://semcod/gitev/pull/94", "github://semcod/gitev/pull/95", "github://semcod/gitev/pull/96", "github://semcod/apifit/pull/20", "github://semcod/redup/pull/52", "github://wellmanifest/new-project/pull/802", "github://wellmanifest/new-project/issues/803", "github://semcod/grapholog/pull/4", "github://subactor/onedev-agent/issues/1411", "github://semcod/algitex/issues/5", "repo://semcod/gitev/docs/refactoring/gitev-refactoring-programme.md"]
+  "affected_repositories": [
+    "semcod/gitev",
+    "semcod/apifit",
+    "semcod/algitex",
+    "semcod/algocode",
+    "semcod/prefact",
+    "semcod/redup",
+    "semcod/grapholog",
+    "semcod/code2llm",
+    "semcod/reko",
+    "semcod/vallm",
+    "semcod/testless",
+    "semcod/planfile",
+    "semcod/koru",
+    "wellmanifest/new-project",
+    "subactor/onedev-agent"
+  ],
+  "evidence": [
+    "github://semcod/gitev/issues/93",
+    "github://semcod/gitev/pull/94",
+    "github://semcod/gitev/pull/95",
+    "github://semcod/gitev/pull/96",
+    "github://semcod/apifit/pull/20",
+    "github://semcod/redup/pull/52",
+    "github://wellmanifest/new-project/pull/802",
+    "github://wellmanifest/new-project/issues/803",
+    "github://semcod/grapholog/pull/4",
+    "github://subactor/onedev-agent/issues/1411",
+    "github://semcod/algitex/issues/5",
+    "repo://semcod/gitev/docs/refactoring/gitev-refactoring-programme.md",
+    "github://semcod/grapholog/issues/7",
+    "github://semcod/grapholog/issues/5",
+    "github://semcod/grapholog/issues/6"
+  ]
 }
 ---
 
@@ -36,12 +68,12 @@ Doprowadzić program Planfile `PLF-012` ([GitEv #93](https://github.com/semcod/g
 | Standard | [new-project 0.20.178](https://github.com/wellmanifest/new-project/releases/tag/v0.20.178) opublikowany, tag wskazuje `02a665282d32d634028b1ca99036c3ce07821741`. 1246 testów, 1812 podtestów zaliczone, 5 pominiętych. |
 | AlgItEx | Opublikowany adopter potwierdził 139 planowanych zmian. Dopuszczenie zachowanego starszego worktree nadal odrzucone. |
 | AlgoCode | Opublikowany adopter potwierdził 140 planowanych zmian, 17 testów bazowych przeszło. |
-| Grapholog | [PR #4](https://github.com/semcod/grapholog/pull/4), head `6f20a0a72b1c4c5f21085b02af9a0f9e37830291`, baza `604d5f38c88fcdae09b9aded255bebc687079d27`. Governance przeszło, 58 testów z pełnym zestawem dodatkowych zależności lockfile, 19 pominiętych. OneDev używa niewłaściwego środowiska; PR otwarty. |
+| Grapholog | [PR #4](https://github.com/semcod/grapholog/pull/4), head `6f20a0a72b1c4c5f21085b02af9a0f9e37830291`, baza `604d5f38c88fcdae09b9aded255bebc687079d27`. Governance przeszło, 58 testów z pełnym zestawem dodatkowych zależności lockfile, 19 pominiętych. Właściciel scalił PR jako `5774d5c013056ff648e871a226fc3d7a95edbc45` (manual-owner-override). Dokładne drzewo, fast-forward i terminalny backfill zweryfikowane, dzierżawa zwolniona i własny checkout zarchiwizowany oraz usunięty. Profil OneDev pozostaje wymagany dla przyszłego dostarczenia produktu. |
 
 <!-- docs:section scope -->
 ## Zakres i właściciele
 
-Graf zadań jest zapisany w Planfile repozytorium GitEv. Węzły `PLF-028`–`PLF-041` są rekordami koordynacyjnymi z odnośnikami do zadań w repozytoriach właścicieli. Implementacja odbywa się w rzeczywistych ticketach właścicieli. `PLF-027` odpowiada temu plikowi w natywnym tickecie `ticket-095`.
+Graf zadań jest zapisany w Planfile repozytorium GitEv. Węzły `PLF-028`–`PLF-042` są rekordami koordynacyjnymi z odnośnikami do zadań w repozytoriach właścicieli. Implementacja odbywa się w rzeczywistych ticketach właścicieli. `PLF-027` odpowiada temu plikowi w natywnym tickecie `ticket-095`.
 
 | Węzeł zależności | Zadanie właściciela i warunek zakończenia |
 |---|---|
@@ -49,15 +81,16 @@ Graf zadań jest zapisany w Planfile repozytorium GitEv. Węzły `PLF-028`–`PL
 | `PLF-029` | [AlgItEx #5](https://github.com/semcod/algitex/issues/5), centralny `PLF-38068` oczekuje na dane. Po `PLF-028` wykonać natywną adopcję i dostarczyć sprawdzony alokator. |
 | `PLF-030` | AlgoCode `STARTER-010`. Wykorzystać zweryfikowany plan ignorowanych plików i brakujących wymaganych plików; potwierdzić natywną alokację i dostarczenie. |
 | `PLF-031` | [Prefact #519](https://github.com/semcod/prefact/issues/519), `PLF-1891`. Uzgodnić zmiany właściciela, rozbieżność gałęzi i historyczne worktree przed adopcją. |
-| `PLF-032` | [OneDev #1411](https://github.com/subactor/onedev-agent/issues/1411), `PLF-36331`, centralny `PLF-38211`. Dostarczyć izolowany profil Grapholog i ponownie zweryfikować dokładny head oraz aktualną bazę PR. |
-| `PLF-033` | [Grapholog #3](https://github.com/semcod/grapholog/issues/3), `PLF-001` i [PR #4](https://github.com/semcod/grapholog/pull/4). Po `PLF-032` odczytać niezależną akceptację, merge i stan dzierżawy. |
-| `PLF-034` | [Grapholog #5](https://github.com/semcod/grapholog/issues/5), `PLF-002`. Właściciel provisionuje chroniony `NEW_PROJECT_RUNTIME_SHA` dla zweryfikowanego wydania i uzgadnia automatyczne usuwanie zintegrowanej gałęzi. Potwierdzić wyniki hosted CI. |
-| `PLF-035` | [Grapholog #6](https://github.com/semcod/grapholog/issues/6), `PLF-003`. Po `PLF-033` uzupełnić istniejące braki indeksów docs/logs i wymagane mapowanie ścieżek, w osobnym tickecie. |
+| `PLF-032` | [OneDev #1411](https://github.com/subactor/onedev-agent/issues/1411), `PLF-36331`, centralny `PLF-38211`. Dostarczyć izolowany profil Grapholog i zweryfikować dokładny head oraz aktualną bazę przyszłego PR produktowego. PR4 został scalony przez właściciela. |
+| `PLF-033` | [Grapholog #3](https://github.com/semcod/grapholog/issues/3), `PLF-001` i [PR #4](https://github.com/semcod/grapholog/pull/4). Zakończony przez manualny merge właściciela i potwierdzony terminalny cykl życia. |
+| `PLF-034` | [Grapholog #5](https://github.com/semcod/grapholog/issues/5), `PLF-002`. Po manualnym merge główna gałąź zawiera opublikowany lock 0.20.177, więc kolejna kontrola może odczytać zaufany runtime z bazy. Właściciel uzgadnia automatyczne usuwanie gałęzi oraz chroniony pin jedynie w przypadku realnej odmowy zaufanego runtime. Potwierdzić hosted CI. |
+| `PLF-035` | [Grapholog #6](https://github.com/semcod/grapholog/issues/6), `PLF-003`. Po zakończonym `PLF-033` uzupełnić istniejące braki indeksów docs/logs i wymagane mapowanie ścieżek, w osobnym tickecie. |
 | `PLF-036` | code2llm `PLF-213`. Zachować lokalny unikatowy commit i uzgodnić primary z upstream, następnie uzyskać natywną adopcję. |
 | `PLF-037` | reko `PLF-011`. Ponownie sprawdzić aktualny adopter i dokładne ignorowane pliki na czystej bazie, dostarczyć alokator. |
 | `PLF-038` | vallm `PLF-010`. Uzgodnić zmieniony plik standard-requirements i pozostałe wymagania adopcji. |
 | `PLF-039` | testless `PLF-17174`. Potwierdzić natywną adopcję i dopuszczenie wykonawcy. |
 | `PLF-040` | [OneDev #1404](https://github.com/subactor/onedev-agent/issues/1404), `PLF-36328`, centralny `PLF-38089`. Niezależnie zakwalifikować profil offline Rust dla reDUP. |
+| `PLF-042` | [Grapholog #7](https://github.com/semcod/grapholog/issues/7), właściciel `PLF-004`, centralny `PLF-38228` (ready). Wdrożyć ograniczony PL/EN podgląd planu ekstrakcji i odczyt statusu ticketów, sprawdzić parity, testy i późniejszą chronioną publikację. |
 | `PLF-041` | GitEv `ticket-086` rezerwuje `docs/README.md`. Bezpośredni wpis tego planu w indeksie po uzgodnieniu rezerwacji; obecnie dostęp przez już indeksowany program. |
 
 <!-- docs:section non_goals -->
@@ -70,7 +103,7 @@ Zakres każdej implementacji wynika z właściwego ticketu i aktualnej dzierżaw
 
 - Bazy w planach diagnostycznych: AlgItEx `9d848fc`, AlgoCode `0d643ac`, Prefact `081acac` (ahead 1/behind 3), code2llm `a0074a3` (ahead 1/behind 11), reko `267706a`, vallm `02a4957` (zmiany requirements), testless `14e6a7b`. Przed wykonaniem odczytać aktualne HEAD i stan właściciela.
 - AlgItEx, dawna gałąź `chore/replace-qwen25-coder-3b-with-qwen35-4b` na `ba01a70a`, PR [#18](https://github.com/semcod/algitex/pull/18). Brak pasującej dzierżawy, zachowane ignorowane dane, odmowa publikowanego kontrolera `Bootstrap worktree is not a preserved canonical checkout`. Nowe [#803](https://github.com/wellmanifest/new-project/issues/803) ma precyzyjny zakres; dotychczasowe #796 i #639 dotyczą innych przypadków historii.
-- Profili Grapholog dotyczy job `c82ae5ee1993d1908c97b153`. OneDev zaliczył bramkę governance, ale globalne wersje Planfile, Koru, Protobuf i tree-sitter oraz kolekcja `examples/workspace` spowodowały błędy produktu. Zweryfikowany lokalny przepis to Python 3.12, `uv sync --frozen --all-extras`, pytest 9.2.0 i jawne `tests/`. Dodatkowe błędy hosted dotyczą chronionego runtime i ustawień cyklu życia gałęzi.
+- Profili Grapholog dotyczy job `c82ae5ee1993d1908c97b153`. OneDev zaliczył bramkę governance, ale globalne wersje Planfile, Koru, Protobuf i tree-sitter oraz kolekcja `examples/workspace` spowodowały błędy produktu. Zweryfikowany lokalny przepis to Python 3.12, `uv sync --frozen --all-extras`, pytest 9.2.0 i jawne `tests/`. Błędy hosted dotyczyły braku runtime z zaufanej bazy przed pierwszą adopcją oraz ustawień cyklu życia gałęzi. Po manualnym merge lock jest obecny na main; weryfikacja kolejnego hosted head pozostaje zadaniem właściciela.
 - Dokładne checkpointy, plany adopcji, wyniki i potwierdzenia intake są w ignorowanym `.subactor/recovery/` każdego właściciela, a snapshot `programme-dag.json` w katalogu `apifit-execution-plan` GitEv. Źródłem aktualnych stanów pozostaje Planfile.
 
 <!-- docs:section target_design -->
@@ -93,7 +126,7 @@ Dwie niezależne gałęzie programu mogą wykonywać czynności przygotowawcze j
 | A2 | `PLF-016` AlgoCode | Zgodność obecnego NL–DSL–MCP z ApiFit, deterministyczne dopasowanie i walidacja parametrów | `PLF-015`, `PLF-030` |
 | A3 | `PLF-017` Prefact | Diagnostyka oraz podgląd refaktoryzacji, testy równoważności | `PLF-016`, `PLF-031` |
 | B0 | `PLF-018` reDUP | Skan duplikatów i podgląd planu | Zakończony, profil `PLF-040` w konformancji końcowej |
-| B1 | `PLF-019` Grapholog | Kandydaci ekstrakcji, status ticketów i podglądy w typowanym interfejsie | `PLF-018`, `PLF-032` → `PLF-033` |
+| B1 | `PLF-019` Grapholog | Kandydaci ekstrakcji, status ticketów i podglądy w typowanym interfejsie | `PLF-018`, `PLF-033` wykonany; produktowy `PLF-042` oraz `PLF-032` dla publikacji |
 | B2 | `PLF-020` code2llm | Analizy i odczyty grafów, wspólny kontrakt zapytań | `PLF-019`, `PLF-036` |
 | B3 | `PLF-021` reko | Inspekcja ekstrakcji i dry-run planów | `PLF-020`, `PLF-037` |
 | B4 | `PLF-022` vallm | Zapytania walidacji i raportów | `PLF-021`, `PLF-038` |
@@ -114,7 +147,7 @@ Operacyjne rozpoczęcie etapu: odczytać właściwy ticket Planfile i faktyczne 
 <!-- docs:section validation -->
 ## Weryfikacja planu i wykonania
 
-- Graf Planfile po dodaniu 15 węzłów koordynacyjnych przeszedł `Planfile.validate_dependencies()` bez błędów. Węzły `PLF-027`–`PLF-041` oraz istniejące `PLF-012`–`PLF-026` są trwałe w lokalnym store; nowe zadania właścicieli są zsynchronizowane z GitHub.
+- Graf Planfile po dodaniu 16 węzłów koordynacyjnych przeszedł `Planfile.validate_dependencies()` bez błędów. Węzły `PLF-027`–`PLF-042` oraz istniejące `PLF-012`–`PLF-026` są trwałe w lokalnym store; nowe zadania właścicieli są zsynchronizowane z GitHub.
 - `wellman check` w GitEv wykazał 0 błędów i 1 istniejące ostrzeżenie o weryfikacji skanera sekretów. Plik planu podlega opublikowanemu checkerowi dokumentacji i normalnej bramce governance.
 - Test pełnego programu pozostaje oczekujący na wszystkie wymagane zależności. Raport końcowy ma zawierać osobne stany wykonania, lokalnego commitu, push/PR i niezależnego merge/wdrożenia.
 
@@ -126,8 +159,8 @@ Operacyjne rozpoczęcie etapu: odczytać właściwy ticket Planfile i faktyczne 
 <!-- docs:section risks -->
 ## Ryzyka i działania
 
-- Krytyczne obecne ścieżki to dopuszczenie AlgItEx przez właściciela standardu oraz profil OneDev dla Grapholog. Obydwie mają istniejące zgłoszenia i jawne węzły Planfile. Aktualizować stan po realnym merge/wdrożeniu, bez powtarzania identycznej deterministycznej odmowy.
-- Grapholog ma osobne działania właściciela dotyczące chronionego pinu i ustawień gałęzi oraz zaległe docs/logs. `PLF-034` i `PLF-035` blokują pełną konformancję końcową; aktualna bramka chronionej publikacji PR4 pozostaje `onedev/local-verify`.
+- Krytyczne obecne ścieżki to dopuszczenie AlgItEx przez właściciela standardu oraz profil OneDev dla przyszłego PR produktowego Grapholog. Obydwie mają istniejące zgłoszenia i jawne węzły Planfile. Aktualizować stan po realnym merge/wdrożeniu, bez powtarzania identycznej deterministycznej odmowy.
+- Grapholog ma osobne działania właściciela dotyczące weryfikacji zaufanego runtime i ustawień gałęzi oraz zaległe docs/logs. Native PR4 jest już zintegrowany przez właściciela; `PLF-042` jest następnym zadaniem produktowym. `PLF-034` i `PLF-035` blokują pełną konformancję końcową; aktualna bramka chronionej publikacji PR4 pozostaje `onedev/local-verify`.
 - Prefact, code2llm i vallm wymagają uzgodnienia stanu właściciela; rekordy `PLF-031`, `PLF-036`, `PLF-038` wskazują istniejące zadania właścicieli zamiast konkurencyjnych alokacji.
 - `PLF-041` zachowuje zależność bezpośredniego indeksowania dokumentu od istniejącej rezerwacji. Link z indeksowanego programu daje dostęp do planu już teraz.
 
