@@ -1,0 +1,4 @@
+recursive-include crates *.toml *.lock *.rs
+recursive-include include *.h
+recursive-include tests *.py
+recursive-include benchmarks *.py

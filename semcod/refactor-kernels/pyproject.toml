@@ -1,0 +1,28 @@
+[build-system]
+requires = ["sorust[build]==0.1.0", "setuptools>=77", "wheel>=0.45", "Cython>=3,<4"]
+build-backend = "sorust.backend"
+
+[project]
+name = "refactor-kernels"
+version = "0.1.0"
+description = "Deterministic co-change evidence kernels for refactoring analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["sorust>=0.1.0,<0.2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.sorust]
+python-modules = ["refactor_kernels._reference"]
+rust-manifest = "crates/refactor-kernel/Cargo.toml"
+rust-library = "refactor_kernel"
+artifact-package = "refactor_kernels"
+abi-version = 1
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
