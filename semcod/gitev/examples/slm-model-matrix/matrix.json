@@ -1,0 +1,97 @@
+{
+  "schema": "gitev.slm.model-matrix/v1",
+  "id": "plf-049-synthetic-slm-matrix",
+  "planfile_ticket": "PLF-049",
+  "parent_ticket": "PLF-047",
+  "expected_plan_pin": "f27d7bf05c3c7c153e10c85eb5067331fb5ae07e62e7e3e0b03446025bf6632c",
+  "files": {
+    "pilot/logic.py": "c56dfc60f1c6e920352a15946d5b2477b75fa83697433909d90931d44594ffa2",
+    "pilot/test_examples.py": "0fff9ecc6fc1652e6309e95313c45ed83359566b960f97d79db0d3e7dddf4e29",
+    "reference/logic.py": "00373de385b562ef20dbd26e9513e2e8f9bd7d998e6e6abf6c034b720ed36060",
+    "checks/test_behavior.py": "36eed7a07e9d63cf04a6831e202d20742e57206518d15bf68bc2e5814d669352",
+    "checks/cases.json": "449418ebb11ff62f22ff6b37aa1f44abf6c6238b7ce980fccb71b21787a4e8b8",
+    "extract-fixture/pipeline.py": "e76b946914968a45279596a5e0b2da7d4abfa6e5198acbfef639013bcde3f1a5",
+    "extract-fixture/cases.json": "0d7508fad99dae10826460ccd4c1728f8d178b023fa448cba8620105189a75eb"
+  },
+  "slm_plan": {
+    "root": "pilot",
+    "tests": [
+      "test_examples.py"
+    ],
+    "examples": true,
+    "byte_limit": 4096,
+    "line_limit": 60,
+    "targets": [
+      [
+        "logic.py#L1-L2",
+        "Return the integer in exactly ticket- followed by one or more ASCII digits. Otherwise return None. Do not ignore whitespace.\nImplementation hint: Use re.fullmatch with the pattern r\"ticket-([0-9]+)\" on the original text. Convert group 1 only. Examples: \"ticket-9\" -> 9, \"ticket-９\" -> None, \" ticket-9\" -> None."
+      ],
+      [
+        "logic.py#L4-L5",
+        "Parse valid space-separated key=value shell words. Preserve quoted spaces, embedded equals and empty values. Last duplicate wins.\nImplementation hint: Inside the function import shlex. Iterate over shlex.split(line), then split each word on the first \"=\". Example: a=\"one two\" b=x=y gives {\"a\":\"one two\",\"b\":\"x=y\"}."
+      ],
+      [
+        "logic.py#L7-L8",
+        "Accept an iterable and positive integer size. Return a list of lists including any short tail. Raise ValueError for size <= 0 even for empty input.\nImplementation hint: Use a for loop with a temporary list. Append a full group then reset that list. Check size first and flush the remainder at the end. Example: iter([1,2,3]), 2 -> [[1,2],[3]]."
+      ],
+      [
+        "logic.py#L10-L11",
+        "Deduplicate by equality in first seen order. Support unhashable elements and generators. Return a list.\nImplementation hint: Use a single empty result list. For each item use membership in the result list. Avoid sets and dicts. Example: [[1],[],[1]] -> [[1],[]]."
+      ],
+      [
+        "logic.py#L13-L14",
+        "For nonnegative integers return min(cap, base times 2 raised to attempt). Avoid computing huge powers even at attempt=10**12. Handle zero base.\nImplementation hint: If base or cap is zero return zero. If attempt >= cap.bit_length() return cap immediately. Otherwise use min(cap, base << attempt). Example: (1000000000000, 1, 3) -> 3."
+      ]
+    ]
+  },
+  "generation_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 1024,
+    "timeout": 300
+  },
+  "reference_root": "reference",
+  "checks_root": "checks",
+  "cases_file": "checks/cases.json",
+  "behavior_test_file": "checks/test_behavior.py",
+  "extraction_case": {
+    "root": "extract-fixture",
+    "targets": [
+      [
+        "pipeline.py#L6-L12",
+        "_adjust_score"
+      ]
+    ],
+    "function": "pipeline:normalize_score",
+    "cases_file": "extract-fixture/cases.json"
+  },
+  "sorust_case": {
+    "expected_counts": {
+      "commits": 12,
+      "hotspots": 7,
+      "coupling": 3,
+      "candidates": 3
+    },
+    "events": [
+      {"repo": "synthetic", "sha": "c00", "time": 1764547200, "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c01", "time": 1764633600, "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c02", "time": 1764720000, "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c03", "time": 1764806400, "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c04", "time": 1767225600, "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c05", "time": 1767312000, "time_note": "month-2", "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c06", "time": 1767398400, "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c07", "time": 1767484800, "entities": ["mod_a.py", "mod_b.py", "mod_a.py::run", "mod_b.py::run"]},
+      {"repo": "synthetic", "sha": "c08", "time": 1767571200, "entities": ["mod_c.py", "mod_d.py", "mod_c.py::helper"]},
+      {"repo": "synthetic", "sha": "c09", "time": 1767657600, "entities": ["mod_c.py", "mod_d.py", "mod_c.py::helper"]},
+      {"repo": "synthetic", "sha": "c10", "time": 1767744000, "entities": ["mod_c.py", "mod_d.py", "mod_c.py::helper"]},
+      {"repo": "synthetic", "sha": "c11", "time": 1767830400, "entities": ["mod_c.py", "mod_d.py", "mod_c.py::helper"]}
+    ]
+  },
+  "prior_pilot_provenance": {
+    "plan_pin": "f27d7bf05c3c7c153e10c85eb5067331fb5ae07e62e7e3e0b03446025bf6632c",
+    "logic_sha256": "c56dfc60f1c6e920352a15946d5b2477b75fa83697433909d90931d44594ffa2",
+    "test_examples_sha256": "0fff9ecc6fc1652e6309e95313c45ed83359566b960f97d79db0d3e7dddf4e29",
+    "notes": "Prior DeepSeek/Qwen pilot recovery artifacts are preserved read-only; no product application source is transferred."
+  }
+}
