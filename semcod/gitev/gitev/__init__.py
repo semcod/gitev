@@ -65,20 +65,56 @@ def scan(repo, since=None, all_refs=False, revisions=None, symbol_parser=symbols
         entities = _changed_entities(repo, sha, parent, symbol_parser)
         yield {'repo':repo.name,'sha':sha,'time':int(ts),'entities':sorted(set(entities))}
 
+def _cochange_pairs(events):
+    try:
+        from refactor_kernels import count_cochanges
+    except ModuleNotFoundError as error:
+        if error.name != 'refactor_kernels':
+            raise
+    else:
+        return count_cochanges(events)
+
+    pairs = collections.Counter()
+    for keys in events:
+        if len(keys) <= 100:
+            for a, b in itertools.combinations(sorted(keys), 2):
+                if ('::' in a) == ('::' in b):
+                    pairs[a, b] += 1
+    return pairs
+
+
 def analyze(events):
-    counts=collections.Counter(); months=collections.defaultdict(collections.Counter); pairs=collections.Counter(); sizes=collections.defaultdict(list); total=collections.Counter(); evidence=collections.defaultdict(list)
-    for e in events:
+    """Analyze history, using the optional installed Sorust kernel when present."""
+    counts = collections.Counter()
+    months = collections.defaultdict(collections.Counter)
+    sizes = collections.defaultdict(list)
+    total = collections.Counter()
+    evidence = collections.defaultdict(list)
+
+    def entity_batches():
         import datetime
-        month=datetime.datetime.fromtimestamp(e['time'],datetime.timezone.utc).strftime('%Y-%m'); r=e['repo']; total[r]+=1
-        keys=[r+'/'+x for x in e['entities']]; files=[k for k in keys if '::' not in k]
-        for k in keys: counts[k]+=1; months[k][month]+=1; sizes[k].append(len(files)); evidence[k].append(e['sha'])
-        if len(keys)<=100:
-            for a,b in itertools.combinations(sorted(keys),2):
-                if ('::' in a)==('::' in b): pairs[a,b]+=1
+
+        for event in events:
+            month = datetime.datetime.fromtimestamp(
+                event['time'], datetime.timezone.utc).strftime('%Y-%m')
+            repo = event['repo']
+            total[repo] += 1
+            keys = [repo + '/' + entity for entity in event['entities']]
+            file_count = len([key for key in keys if '::' not in key])
+            for key in keys:
+                counts[key] += 1
+                months[key][month] += 1
+                sizes[key].append(file_count)
+                evidence[key].append(event['sha'])
+            yield keys
+
+    pairs = _cochange_pairs(entity_batches())
     edges=[]
     for (a,b),n in pairs.items():
+        if n < 3:
+            continue
         j=n/(counts[a]+counts[b]-n); lift=n*total[a.split('/')[0]]/(counts[a]*counts[b])
-        if n>=3 and j>=.5 and lift>1: edges.append(dict(a=a,b=b,support=n,jaccard=j,lift=lift))
+        if j>=.5 and lift>1: edges.append(dict(a=a,b=b,support=n,jaccard=j,lift=lift))
     rows=[]
     for k,n in counts.most_common():
         s=sizes[k]; mid=len(s)//2; escalation=(sum(s[mid:])/len(s[mid:])/(sum(s[:mid])/mid)) if mid else 1
