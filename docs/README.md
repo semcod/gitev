@@ -12,9 +12,15 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 
 ## Specifications & Architecture Information
 
+- [Obsługa GitEv przez Koru i Willmana](INFORMATION/KORU_WILLMAN.md) — wybór zadań, uprawnienia, kontrola zachowania i wznowienie.
+
 - [`information/runtime-specification.md`](information/runtime-specification.md) — GitEv v1.0 runtime architecture, security boundary, CLI, and specification (`4ba6bf7`)
 
 ## Analysis & Execution Reports
+
+- [Pilotaż refaktoryzacji z Koru i Willmanem](ANALYSIS/KORU_WILLMAN_PILOT.md) — dwa kolejne zadania oqllm, próby regresji i zakres dostępnych testów.
+
+- [Raport refaktoryzacji GitEv z metrykami Projana](ANALYSIS/PROJAN_REFACTORING.md) — wyniki selekcji kandydatów, różnice eksporterów i powtarzalne zmiany (ticket-091/092).
 
 - [GitEv, CoTutorial and Twinerd on code2flow](analysis/cotutorial-twinerd-code2flow.md) — controlled Mermaid regression, CLI failures and a verified one-word repair with D1 and Qwen. [Animated replay](assets/cotutorial-twinerd/code2flow.gif) · [Evidence](assets/cotutorial-twinerd/evidence.json)
 

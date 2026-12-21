@@ -1,0 +1,599 @@
+{
+  "schema": "gitev.slm.model-matrix-report/v1",
+  "matrix": {
+    "id": "plf-049-synthetic-slm-matrix",
+    "planfile_ticket": "PLF-049",
+    "parent_ticket": "PLF-047",
+    "matrix_sha256": "5ada07411928028479f30c66e95754accb5f6a994c7d0f9ddfd68fb529e66d9d",
+    "canonical_sha256": "ace1f307f4937316aa81d73ea5729407f3694188481ba8cbf8fee86beeb14e68",
+    "files": {
+      "pilot/logic.py": "c56dfc60f1c6e920352a15946d5b2477b75fa83697433909d90931d44594ffa2",
+      "pilot/test_examples.py": "0fff9ecc6fc1652e6309e95313c45ed83359566b960f97d79db0d3e7dddf4e29",
+      "reference/logic.py": "00373de385b562ef20dbd26e9513e2e8f9bd7d998e6e6abf6c034b720ed36060",
+      "checks/test_behavior.py": "36eed7a07e9d63cf04a6831e202d20742e57206518d15bf68bc2e5814d669352",
+      "checks/cases.json": "449418ebb11ff62f22ff6b37aa1f44abf6c6238b7ce980fccb71b21787a4e8b8",
+      "extract-fixture/pipeline.py": "e76b946914968a45279596a5e0b2da7d4abfa6e5198acbfef639013bcde3f1a5",
+      "extract-fixture/cases.json": "0d7508fad99dae10826460ccd4c1728f8d178b023fa448cba8620105189a75eb"
+    },
+    "prior_pilot_provenance": {
+      "plan_pin": "f27d7bf05c3c7c153e10c85eb5067331fb5ae07e62e7e3e0b03446025bf6632c",
+      "logic_sha256": "c56dfc60f1c6e920352a15946d5b2477b75fa83697433909d90931d44594ffa2",
+      "test_examples_sha256": "0fff9ecc6fc1652e6309e95313c45ed83359566b960f97d79db0d3e7dddf4e29",
+      "notes": "Prior DeepSeek/Qwen pilot recovery artifacts are preserved read-only; no product application source is transferred."
+    }
+  },
+  "plan": {
+    "pin": "f27d7bf05c3c7c153e10c85eb5067331fb5ae07e62e7e3e0b03446025bf6632c",
+    "jobs": 5,
+    "inputs": {
+      "logic.py": "c56dfc60f1c6e920352a15946d5b2477b75fa83697433909d90931d44594ffa2",
+      "test_examples.py": "0fff9ecc6fc1652e6309e95313c45ed83359566b960f97d79db0d3e7dddf4e29"
+    }
+  },
+  "runtime": {
+    "python_version": "3.12.13",
+    "platform": "Linux-6.17.0-41-generic-x86_64-with-glibc2.42",
+    "gitev_checkout": {
+      "git_available": true,
+      "head_sha": "ac0173a1ecbb262ccdb33b6b255e9595080b5632",
+      "dirty": true
+    },
+    "refactor_kernels": {
+      "installed": true,
+      "version": "0.1.0",
+      "sorust_artifacts_sha256": "5e6250f1d5dd63d7deb467a6b88f41cd7715cfd3c3efa89bad917efb991e40c0",
+      "artifacts": [
+        {
+          "kind": "python-extension",
+          "path": "_reference.cpython-312-x86_64-linux-gnu.so",
+          "sha256": "ec604934c3d0c9746b17f9ff464e0bd7fb5ccc0328224133d5faa12d4c2f5464"
+        },
+        {
+          "kind": "rust-cdylib",
+          "path": "_native/librefactor_kernel.so",
+          "sha256": "781276f37e3c44aba602cdc8f4cbe0efe575196026a84ab6f11e50dc27bdba6a"
+        }
+      ]
+    }
+  },
+  "sorust": {
+    "events": 12,
+    "counts": {
+      "commits": 12,
+      "hotspots": 7,
+      "coupling": 3,
+      "candidates": 3
+    },
+    "analyze_ms": 3.153,
+    "report_sha256": "9c10084617b2c94b4e3c5a44570a3eea38ee16a6554ba53f5e03acdbea39c843",
+    "backend": "rust",
+    "native_available": true,
+    "parity_match": true,
+    "rust_ms": 2.09,
+    "reference_ms": 1.684,
+    "pairs_count": 3,
+    "pairs_sha256": "280ee802ffb0388cba48e3658b3826110b3c05dcc36595ca186f238a22a373b2"
+  },
+  "extraction": {
+    "schema": "gitev.slm.extract/v1",
+    "helpers": [
+      "_adjust_score"
+    ],
+    "changed": [
+      "pipeline.py"
+    ],
+    "inputs": {
+      "pipeline.py": "e76b946914968a45279596a5e0b2da7d4abfa6e5198acbfef639013bcde3f1a5"
+    },
+    "staged_files": 2,
+    "compile_ok": true,
+    "comparison": {
+      "status": "completed",
+      "schema": "gitev.container-effects.v1",
+      "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "suite_sha256": "03b0407537950594ac6675541a7c01481bfee4f5b729b686342427d9c7366c86",
+      "observed_match": true,
+      "source_changed": true,
+      "cases": [
+        {
+          "id": "negative",
+          "status": "match"
+        },
+        {
+          "id": "in-range",
+          "status": "match"
+        },
+        {
+          "id": "boundary-100",
+          "status": "match"
+        },
+        {
+          "id": "overflow",
+          "status": "match"
+        }
+      ]
+    }
+  },
+  "oracle": {
+    "baseline": {
+      "mode": "container",
+      "engine": "docker",
+      "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "compile_ok": true,
+      "visible_examples_ok": false,
+      "visible_examples_error": "AssertionError: ",
+      "functions": {
+        "batches": {
+          "passed": false,
+          "error": "?       +  +"
+        },
+        "parse_log": {
+          "passed": false,
+          "error": "ValueError: dictionary update sequence element #1 has length 1; 2 is required"
+        },
+        "retry_delay": {
+          "passed": false,
+          "error": "AssertionError: 1000000000000 != 3"
+        },
+        "ticket_id": {
+          "passed": false,
+          "error": "AssertionError: '9' != 9"
+        },
+        "unique": {
+          "passed": false,
+          "error": "TypeError: unhashable type: 'list'"
+        }
+      },
+      "passed": 0,
+      "total": 5
+    },
+    "reference": {
+      "mode": "container",
+      "engine": "docker",
+      "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "compile_ok": true,
+      "visible_examples_ok": null,
+      "visible_examples_error": null,
+      "functions": {
+        "batches": {
+          "passed": true,
+          "error": null
+        },
+        "parse_log": {
+          "passed": true,
+          "error": null
+        },
+        "retry_delay": {
+          "passed": true,
+          "error": null
+        },
+        "ticket_id": {
+          "passed": true,
+          "error": null
+        },
+        "unique": {
+          "passed": true,
+          "error": null
+        }
+      },
+      "passed": 5,
+      "total": 5
+    }
+  },
+  "model_run": {
+    "status": "completed",
+    "probe": {
+      "available": true,
+      "status": "ready",
+      "transport": "local-ollama",
+      "url": "http://127.0.0.1:11434",
+      "model": "qwen3.5:4b",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "size": 3324173934,
+      "modified_at": "2026-12-15T23:13:25.738362505+01:00",
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "4.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "llamacpp"
+      }
+    },
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1024
+    },
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "summary": {
+      "total_ms": 50092,
+      "total_input_tokens": 1063,
+      "total_output_tokens": 285,
+      "written_count": 5,
+      "total_jobs": 5,
+      "jobs": [
+        {
+          "id": "5a4c29bf27d1113af3a741b82a70731cc8be5cf590bc742ef888e1d10fc8df5d",
+          "urn": "urn:gitev:slice:2b50bbe7bd8d8e5790e5c3e214d63f545067fd56bf3e823d237a9d38ee72d247",
+          "symbol": "ticket_id",
+          "status": "written",
+          "model": "qwen3.5:4b",
+          "stop": "stop",
+          "ms": 44150,
+          "input_tokens": 220,
+          "output_tokens": 46,
+          "warnings": [
+            "local-import-relocated"
+          ],
+          "answer_sha256": "47ea9605b411a99a535f0b4e00a49bc37ceba315fd04c3785dc2332428fef2ef",
+          "written_sha256": "4ae44e3be70b280cfc6c02bb7eedae8e83ddb8b9ec8ac0c576283993307465a9",
+          "error": null,
+          "attempts": 1
+        },
+        {
+          "id": "1eccba2a3685576e19c5b9b62f4aa3c90e63c31e69b87baf89c2bc4aa74dbd8f",
+          "urn": "urn:gitev:slice:092b89ccd04d48604ac9ae245ed3da0c43f768b54afaa5d25b322c6ee7fbce68",
+          "symbol": "parse_log",
+          "status": "written",
+          "model": "qwen3.5:4b",
+          "stop": "stop",
+          "ms": 1310,
+          "input_tokens": 211,
+          "output_tokens": 57,
+          "warnings": [],
+          "answer_sha256": "276289e2ee164424d0ae315e57ef80e98407f3e29949e326055dd4500cc072ad",
+          "written_sha256": null,
+          "error": null,
+          "attempts": 1
+        },
+        {
+          "id": "16a8fac43ff721accaeb1d772094632cb51cb6766089febac4e976d8491b987b",
+          "urn": "urn:gitev:slice:1d89bde64c10a2fc2604456103e226efcc8275a4a45b7f17a00928927ce93ee8",
+          "symbol": "batches",
+          "status": "written",
+          "model": "qwen3.5:4b",
+          "stop": "stop",
+          "ms": 1881,
+          "input_tokens": 210,
+          "output_tokens": 90,
+          "warnings": [],
+          "answer_sha256": "87a76b0f9c9549eb5c141d07c7c0e41e5a1aa1b8682f1fa8abafab5f4935ea6d",
+          "written_sha256": null,
+          "error": null,
+          "attempts": 1
+        },
+        {
+          "id": "cbb2a14b75ccc2303537763a79b567bdd80dee66fd6a561c318fadee3ce913a9",
+          "urn": "urn:gitev:slice:0bda4a577ba9953f993f99d840b28b161ce2c73331531cecd5be48c90187ed36",
+          "symbol": "unique",
+          "status": "written",
+          "model": "qwen3.5:4b",
+          "stop": "stop",
+          "ms": 1447,
+          "input_tokens": 178,
+          "output_tokens": 40,
+          "warnings": [],
+          "answer_sha256": "b9271cb10115b1dd4ed1336ea66c04da6689a0c9aa8f58d97d7376ce3c8c1bc0",
+          "written_sha256": null,
+          "error": null,
+          "attempts": 1
+        },
+        {
+          "id": "bebca7ac89e106990b2b7ff6fac9e8e087cb3e0cad9204d2ebf1c6424ec336cd",
+          "urn": "urn:gitev:slice:d597c8ab09abea809a76892acb264f2d0548991e4937ee2196a98ba6b346b747",
+          "symbol": "retry_delay",
+          "status": "written",
+          "model": "qwen3.5:4b",
+          "stop": "stop",
+          "ms": 1304,
+          "input_tokens": 244,
+          "output_tokens": 52,
+          "warnings": [],
+          "answer_sha256": "16ea912220cccaa3513b8589fe81d30ffee51ff89779cd2add44f9a6f5568213",
+          "written_sha256": null,
+          "error": null,
+          "attempts": 1
+        }
+      ]
+    },
+    "outcome": {
+      "mode": "full_stage",
+      "preview_changed": [
+        "logic.py"
+      ],
+      "staged_files": 2,
+      "evaluation": {
+        "mode": "container",
+        "engine": "docker",
+        "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+        "compile_ok": true,
+        "visible_examples_ok": true,
+        "visible_examples_error": null,
+        "functions": {
+          "batches": {
+            "passed": true,
+            "error": null
+          },
+          "parse_log": {
+            "passed": true,
+            "error": null
+          },
+          "retry_delay": {
+            "passed": true,
+            "error": null
+          },
+          "ticket_id": {
+            "passed": true,
+            "error": null
+          },
+          "unique": {
+            "passed": true,
+            "error": null
+          }
+        },
+        "passed": 5,
+        "total": 5
+      },
+      "comparisons": {
+        "ticket_id": {
+          "baseline_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "527fcf60eb26a1dda5674ea03dbb1dee435c4f145d0f0cb7b45f8eaaa6bb0697",
+            "observed_match": false,
+            "cases": [
+              {
+                "id": "ascii",
+                "status": "different"
+              },
+              {
+                "id": "leading-zero",
+                "status": "different"
+              },
+              {
+                "id": "fullwidth-digit",
+                "status": "different"
+              },
+              {
+                "id": "leading-space",
+                "status": "different"
+              },
+              {
+                "id": "trailing-newline",
+                "status": "different"
+              }
+            ]
+          },
+          "reference_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "527fcf60eb26a1dda5674ea03dbb1dee435c4f145d0f0cb7b45f8eaaa6bb0697",
+            "observed_match": true,
+            "cases": [
+              {
+                "id": "ascii",
+                "status": "match"
+              },
+              {
+                "id": "leading-zero",
+                "status": "match"
+              },
+              {
+                "id": "fullwidth-digit",
+                "status": "match"
+              },
+              {
+                "id": "leading-space",
+                "status": "match"
+              },
+              {
+                "id": "trailing-newline",
+                "status": "match"
+              }
+            ]
+          }
+        },
+        "parse_log": {
+          "baseline_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "e3b8087b1fcaa52637fe42ac617f7bf782d72c748b3e1c225b67691c32cd5d13",
+            "observed_match": false,
+            "cases": [
+              {
+                "id": "quoted-and-embedded",
+                "status": "different"
+              },
+              {
+                "id": "duplicate-last-wins",
+                "status": "match"
+              },
+              {
+                "id": "empty-value",
+                "status": "different"
+              },
+              {
+                "id": "empty-line",
+                "status": "match"
+              }
+            ]
+          },
+          "reference_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "e3b8087b1fcaa52637fe42ac617f7bf782d72c748b3e1c225b67691c32cd5d13",
+            "observed_match": true,
+            "cases": [
+              {
+                "id": "quoted-and-embedded",
+                "status": "match"
+              },
+              {
+                "id": "duplicate-last-wins",
+                "status": "match"
+              },
+              {
+                "id": "empty-value",
+                "status": "match"
+              },
+              {
+                "id": "empty-line",
+                "status": "match"
+              }
+            ]
+          }
+        },
+        "batches": {
+          "baseline_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "a9cecdfeef6bd68a296b9d63327a69edc9a04f9ec97206c70c247f957cbe1e1b",
+            "observed_match": false,
+            "cases": [
+              {
+                "id": "short-tail",
+                "status": "different"
+              },
+              {
+                "id": "exact-fit",
+                "status": "different"
+              },
+              {
+                "id": "empty-list",
+                "status": "different"
+              }
+            ]
+          },
+          "reference_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "a9cecdfeef6bd68a296b9d63327a69edc9a04f9ec97206c70c247f957cbe1e1b",
+            "observed_match": true,
+            "cases": [
+              {
+                "id": "short-tail",
+                "status": "match"
+              },
+              {
+                "id": "exact-fit",
+                "status": "match"
+              },
+              {
+                "id": "empty-list",
+                "status": "match"
+              }
+            ]
+          }
+        },
+        "unique": {
+          "baseline_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "b9243728fb6621f3b786695f8548940f97f2d767c947abcef91abc3caa461ff9",
+            "observed_match": false,
+            "cases": [
+              {
+                "id": "unhashable-lists",
+                "status": "different"
+              },
+              {
+                "id": "unhashable-dicts",
+                "status": "different"
+              },
+              {
+                "id": "order-preserving",
+                "status": "different"
+              },
+              {
+                "id": "empty-list",
+                "status": "match"
+              }
+            ]
+          },
+          "reference_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "b9243728fb6621f3b786695f8548940f97f2d767c947abcef91abc3caa461ff9",
+            "observed_match": true,
+            "cases": [
+              {
+                "id": "unhashable-lists",
+                "status": "match"
+              },
+              {
+                "id": "unhashable-dicts",
+                "status": "match"
+              },
+              {
+                "id": "order-preserving",
+                "status": "match"
+              },
+              {
+                "id": "empty-list",
+                "status": "match"
+              }
+            ]
+          }
+        },
+        "retry_delay": {
+          "baseline_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "5c0b75ccea5f292dfdec9f2ad363c7de9e88f3c595b44f3283853adf820e75b3",
+            "observed_match": false,
+            "cases": [
+              {
+                "id": "huge-attempt-capped",
+                "status": "different"
+              },
+              {
+                "id": "zero-base",
+                "status": "match"
+              },
+              {
+                "id": "zero-cap",
+                "status": "different"
+              },
+              {
+                "id": "normal-shift",
+                "status": "different"
+              },
+              {
+                "id": "capped-shift",
+                "status": "different"
+              }
+            ]
+          },
+          "reference_vs_candidate": {
+            "status": "completed",
+            "suite_sha256": "5c0b75ccea5f292dfdec9f2ad363c7de9e88f3c595b44f3283853adf820e75b3",
+            "observed_match": true,
+            "cases": [
+              {
+                "id": "huge-attempt-capped",
+                "status": "match"
+              },
+              {
+                "id": "zero-base",
+                "status": "match"
+              },
+              {
+                "id": "zero-cap",
+                "status": "match"
+              },
+              {
+                "id": "normal-shift",
+                "status": "match"
+              },
+              {
+                "id": "capped-shift",
+                "status": "match"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "behavioral_verified": false,
+  "execution_authorized": false,
+  "publication_authorized": false
+}

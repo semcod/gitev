@@ -100,10 +100,15 @@ def _no_redirect_opener():
 
 
 MAX_REPLY = 1024 * 1024
+OPENROUTER_1214 = 'deepseek/deepseek-v4.1-flash-1214'
 
 
 class ModelMismatchError(ValueError):
     """The gateway answered with a different model than requested."""
+
+
+class ProviderMismatchError(ModelMismatchError):
+    """Stop model escalation when the caller's route cannot be confirmed."""
 
 
 class BackendError(ValueError):
@@ -114,13 +119,48 @@ class InvalidResponse(ValueError):
     """The gateway response could not be parsed as a chat completion."""
 
 
+def _openrouter_required(provider, model):
+    configured = os.environ.get('GITEV_OQLLM_PROVIDER')
+    if provider is None and configured is None:
+        return False
+    if (model != OPENROUTER_1214 or configured not in (None, 'openrouter')
+            or provider not in (None, 'openrouter')):
+        raise ProviderMismatchError('explicit OpenRouter routing requires DeepSeek Flash 1214')
+    return True
+
+
+def _check_openrouter_response(response, url):
+    """The provider header and completion must belong to the same gateway response."""
+    get_all = getattr(getattr(response, 'headers', None), 'get_all', None)
+    if (getattr(response, 'status', None) != 200 or not callable(get_all)
+            or getattr(response, 'geturl', lambda: None)() != url
+            or get_all('X-Subactor-Provider') != ['openrouter']):
+        raise ProviderMismatchError('gateway did not confirm the requested OpenRouter route')
+    models = get_all('X-Subactor-Model', [])
+    if models and models not in ([OPENROUTER_1214], [OPENROUTER_1214.split('/')[1]]):
+        raise ProviderMismatchError('conflicting gateway model header')
+
+
+def _unique_fields(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ValueError('duplicate field')
+    return values
+
+
 def chat_json(origin, model, messages, *, timeout=300, opener=None, max_tokens=2048,
-              temperature=0, seed=None, response_format=None, reasoning_effort='none', api_key=None):
-    """Send one OpenAI-compatible chat request to api.oqllm.com and validate the answer."""
+              temperature=0, seed=None, response_format=None, reasoning_effort='none', api_key=None,
+              provider=None):
+    """Send one chat request to api.oqllm.com and validate the answer.
+
+    Use provider='openrouter' or GITEV_OQLLM_PROVIDER=openrouter to require the
+    explicit 1214 route on fresh calls. This does not certify cached answers.
+    """
     import urllib.request
     origin = normalize_origin(origin)
     if not is_cloud(origin):
         raise ValueError('chat_json requires the api.oqllm.com gateway')
+    strict = _openrouter_required(provider, model)
     payload = {'model': model, 'messages': messages, 'stream': False,
                'max_tokens': max_tokens, 'temperature': temperature}
     if seed is not None:
@@ -132,21 +172,31 @@ def chat_json(origin, model, messages, *, timeout=300, opener=None, max_tokens=2
             'type': 'json_schema',
             'json_schema': {'name': 'response', 'strict': True, 'schema': response_format},
         }
-    req = urllib.request.Request(origin + '/v1/chat/completions', data=json.dumps(payload).encode(),
-                                 headers=headers(origin, api_key))
+    url = origin + '/v1/chat/completions'
+    outgoing = headers(origin, api_key)
+    req = urllib.request.Request(url, data=json.dumps(payload).encode())
+    if strict:
+        req.add_unredirected_header('X-Subllm-Provider-Order', 'openrouter')
+        req.add_unredirected_header('Authorization', outgoing.pop('Authorization'))
+    for key, value in outgoing.items():
+        req.add_header(key, value)
     opener = opener or _no_redirect_opener()
     with opener.open(req, timeout=timeout) as response:
+        if strict:
+            _check_openrouter_response(response, url)
         raw = response.read(MAX_REPLY + 1)
     if len(raw) > MAX_REPLY:
         raise ValueError('oversized response')
     try:
-        reply = json.loads(raw)
+        reply = json.loads(raw, object_pairs_hook=_unique_fields if strict else None)
     except (ValueError, RecursionError):
         raise InvalidResponse('invalid chat response') from None
     if not isinstance(reply, dict) or reply.get('error') or reply.get('ok') is False:
         raise BackendError('OQLLM chat backend error')
     if reply.get('model') != model:
         raise ModelMismatchError('unexpected generator model')
+    if strict and (reply.get('provider', 'openrouter') != 'openrouter' or reply.get('wire_model', model) != model):
+        raise ProviderMismatchError('inconsistent provider or wire model')
     choices = reply.get('choices')
     if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
         raise InvalidResponse('invalid chat response')
@@ -156,6 +206,7 @@ def chat_json(origin, model, messages, *, timeout=300, opener=None, max_tokens=2
         raise InvalidResponse('invalid chat message')
     usage = reply.get('usage') if isinstance(reply.get('usage'), dict) else {}
     return {
+        **({'provider': 'openrouter', 'provider_verified': True} if strict else {}),
         'content': message['content'],
         'model': reply.get('model'),
         'stop': choice.get('finish_reason'),
