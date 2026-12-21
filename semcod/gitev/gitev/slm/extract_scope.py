@@ -158,22 +158,84 @@ def check_closure_cells(fn, block, after, stores):
         raise ValueError("extraction could split a closure cell: " + ", ".join(sorted(conflict)))
 
 
-def _builtin_file_context(tree, container):
-    """Recognize the documented file pattern only for unshadowed open calls."""
-    if not all(isinstance(item.context_expr, ast.Call)
-               and isinstance(item.context_expr.func, ast.Name)
-               and item.context_expr.func.id == "open" for item in container.items):
-        return False
+def _name_unshadowed(tree, target, *, allowed_import_nodes=()):
+    """True when nothing in *tree* binds, imports over, or deletes *target*."""
+    allowed = set(allowed_import_nodes)
     for node in ast.walk(tree):
-        if isinstance(node, ast.Name) and node.id == "open" and not isinstance(node.ctx, ast.Load):
+        if isinstance(node, ast.Name) and node.id == target and not isinstance(node.ctx, ast.Load):
             return False
-        if isinstance(node, ast.arg) and node.arg == "open":
+        if isinstance(node, ast.arg) and node.arg == target:
             return False
-        if isinstance(node, ast.alias) and (node.asname or node.name.partition(".")[0]) in {"*", "open"}:
-            return False
-        if getattr(node, "name", None) == "open" or isinstance(node, ast.MatchMapping) and node.rest == "open":
+        if isinstance(node, ast.alias):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            if node not in allowed and any(
+                (a.asname or a.name.partition(".")[0]) in {"*", target} for a in node.names
+            ):
+                return False
+            continue
+        if getattr(node, "name", None) == target or (
+            isinstance(node, ast.MatchMapping) and node.rest == target
+        ):
             return False
     return True
+
+
+def _is_unshadowed_open(tree, call):
+    return isinstance(call.func, ast.Name) and call.func.id == "open" and _name_unshadowed(tree, "open")
+
+
+def _is_unshadowed_contextlib_nullcontext(tree, call):
+    func = call.func
+    if not (
+        isinstance(func, ast.Attribute)
+        and isinstance(func.value, ast.Name)
+        and func.value.id == "contextlib"
+        and func.attr == "nullcontext"
+    ):
+        return False
+    imports = [
+        node for node in tree.body
+        if isinstance(node, ast.Import)
+        and any(a.name == "contextlib" and a.asname is None for a in node.names)
+    ]
+    if not imports or not _name_unshadowed(tree, "contextlib", allowed_import_nodes=imports):
+        return False
+    return not any(
+        isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "contextlib"
+        and not isinstance(node.ctx, ast.Load)
+        for node in ast.walk(tree)
+    )
+
+
+def _is_unshadowed_direct_nullcontext(tree, call):
+    if not (isinstance(call.func, ast.Name) and call.func.id == "nullcontext"):
+        return False
+    imports = [
+        node for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        and node.module == "contextlib"
+        and node.level == 0
+        and any(a.name == "nullcontext" and a.asname is None for a in node.names)
+    ]
+    return bool(imports) and _name_unshadowed(tree, "nullcontext", allowed_import_nodes=imports)
+
+
+def is_non_suppressing_with(tree, container):
+    """Recognize documented context managers guaranteed not to suppress body exceptions."""
+    if not isinstance(container, ast.With):
+        return False
+    return all(
+        isinstance(item.context_expr, ast.Call)
+        and (
+            _is_unshadowed_open(tree, item.context_expr)
+            or _is_unshadowed_contextlib_nullcontext(tree, item.context_expr)
+            or _is_unshadowed_direct_nullcontext(tree, item.context_expr)
+        )
+        for item in container.items
+    )
 
 
 def _only_final_write(stmt):
@@ -189,7 +251,7 @@ def visible_on_suppression(tree, container, block, observed):
     A helper cannot return a value it assigned before raising. With an unknown
     context manager, only publish an observable local in the last operation.
     """
-    if not observed or _builtin_file_context(tree, container):
+    if not observed or is_non_suppressing_with(tree, container):
         return set()
     risky = block[:-1] if _only_final_write(block[-1]) else block
     conflict = observed & _writes(risky)
