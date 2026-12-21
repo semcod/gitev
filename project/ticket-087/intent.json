@@ -1,0 +1,26 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-087",
+  "summary": "Preserve closure cells and suppressed writes in GitEv extraction",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-087/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/slm/extract.py",
+    "semcod/gitev/gitev/slm/extract_scope.py",
+    "semcod/gitev/tests/test_slm_extract_scope.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

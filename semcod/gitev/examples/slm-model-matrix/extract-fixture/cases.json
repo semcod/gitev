@@ -1,0 +1,6 @@
+[
+  {"id": "negative", "args": [-5, 2]},
+  {"id": "in-range", "args": [7, 5]},
+  {"id": "boundary-100", "args": [10, 10]},
+  {"id": "overflow", "args": [25, 6]}
+]

@@ -1,0 +1,28 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-091",
+  "summary": "Refresh GitEv refactor candidates from live Projan analysis libraries",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-091/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/PROJAN.md",
+    "semcod/gitev/gitev/projan/**",
+    "semcod/gitev/tests/test_projan.py",
+    "semcod/gitev/tests/test_projan_refresh.py",
+    "semcod/gitev/tests/test_projan_sources.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
