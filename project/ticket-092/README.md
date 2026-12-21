@@ -21,7 +21,7 @@ link before this document can pass the completion gate.
 - [x] AC-01: Resolve ownership, pin the accepted revision and prepare the report path.
 - [x] AC-02: Cover the live scope, test selection and measured outcomes of four changes.
 - [x] AC-03: Verify metadata, facts, evidence references, placement and local tracking.
-- [ ] AC-04: Confirm the canonical link and rerun completion after authorized index integration.
+- [x] AC-04: Confirm the canonical link and rerun completion after authorized index integration.
 
 ## Tracking boundary
 

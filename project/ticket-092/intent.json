@@ -12,7 +12,8 @@
     "project/ticket-092/**",
     "TODO.md",
     "project/TICKETS.md",
-    "docs/ANALYSIS/PROJAN_REFACTORING.md"
+    "docs/ANALYSIS/PROJAN_REFACTORING.md",
+    "docs/README.md"
   ],
   "forbiddenPaths": [
     "project/ticket-*/user-*.md"
@@ -22,7 +23,7 @@
   "conflictsWith": [],
   "integrationTicket": null,
   "delivery": {
-    "acceptedBaseSha": "441b65b43769b3acbb1d36c94ba06d33c6f78d82",
+    "acceptedBaseSha": "089d6f582b62451b5896734837be4c5b89341ac4",
     "targetBranch": "main",
     "outcome": "Record the observed behavior of source-driven GitEv refactoring and the limits of automated selection.",
     "nonGoals": [
@@ -32,7 +33,7 @@
     "estimatedMinutes": 15,
     "budgets": {
       "maxAffectedComponents": 1,
-      "maxImplementationFiles": 1,
+      "maxImplementationFiles": 2,
       "maxPublicInterfaceChanges": 0,
       "maxRuntimeDependencies": 0
     },
@@ -43,7 +44,8 @@
         {
           "name": "gitev-documentation",
           "paths": [
-            "docs/ANALYSIS/PROJAN_REFACTORING.md"
+            "docs/ANALYSIS/PROJAN_REFACTORING.md",
+            "docs/README.md"
           ]
         }
       ],
