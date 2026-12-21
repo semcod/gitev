@@ -18,6 +18,7 @@ from .extract_scope import (
     _loads,
     _walk_scope,
     check_closure_cells,
+    is_non_suppressing_with,
     visible_on_suppression,
 )
 from .plan import encoded, inputs, write
@@ -74,7 +75,7 @@ def _names(nodes):
     return {n.id for node in nodes for n in ast.walk(node) if isinstance(n, ast.Name)}
 
 
-def _statement_effects(stmt, bound):
+def _statement_effects(stmt, bound, tree=None):
     """Reads before local rebinding plus names certainly bound after normal completion."""
     if isinstance(stmt, ast.Assign):
         reads = (_loads([stmt.value]) | set().union(*(_loads([t]) for t in stmt.targets))) - bound
@@ -91,43 +92,43 @@ def _statement_effects(stmt, bound):
         return reads | (_loads([stmt.annotation]) - bound), new
     if isinstance(stmt, ast.If):
         reads = _loads([stmt.test]) - bound
-        rb, wb = _block_effects(stmt.body, set(bound))
-        ro, wo = _block_effects(stmt.orelse, set(bound))
+        rb, wb = _block_effects(stmt.body, set(bound), tree)
+        ro, wo = _block_effects(stmt.orelse, set(bound), tree)
         normal = [w for body, w in ((stmt.body, wb), (stmt.orelse, wo)) if not _terminates(body)]
         return reads | rb | ro, (set.intersection(*normal) if normal else set(bound))
     if isinstance(stmt, ast.Try):
-        reads, body_bound = _block_effects(stmt.body, set(bound))
+        reads, body_bound = _block_effects(stmt.body, set(bound), tree)
         handlers = []
         for handler in stmt.handlers:
             if handler.type is not None:
                 reads |= _loads([handler.type]) - bound
             handler_bound = bound | ({handler.name} if handler.name else set())
-            rh, wh = _block_effects(handler.body, set(handler_bound))
+            rh, wh = _block_effects(handler.body, set(handler_bound), tree)
             reads |= rh
             if not _terminates(handler.body):
                 handlers.append(wh)
         if stmt.orelse:
-            ro, wo = _block_effects(stmt.orelse, set(body_bound))
+            ro, wo = _block_effects(stmt.orelse, set(body_bound), tree)
             reads |= ro
             body_bound = wo
         normal = [body_bound] + handlers if stmt.handlers else [body_bound]
         new = set.intersection(*normal) if normal else set(bound)
         if stmt.finalbody:
-            rf, wf = _block_effects(stmt.finalbody, set(new))
+            rf, wf = _block_effects(stmt.finalbody, set(new), tree)
             reads |= rf
             new = wf
         return reads, new
     if isinstance(stmt, (ast.For, ast.AsyncFor)):
         reads = _loads([stmt.iter]) - bound
         loop_bound = bound | _bound_names(stmt.target)
-        rb, wb = _block_effects(stmt.body, set(loop_bound))
-        ro, wo = _block_effects(stmt.orelse, set(bound))
+        rb, wb = _block_effects(stmt.body, set(loop_bound), tree)
+        ro, wo = _block_effects(stmt.orelse, set(bound), tree)
         new = set.intersection(wb, wo) if stmt.orelse else bound
         return reads | rb | ro, new
     if isinstance(stmt, ast.While):
         reads = _loads([stmt.test]) - bound
-        rb, _ = _block_effects(stmt.body, set(bound))
-        ro, _ = _block_effects(stmt.orelse, set(bound))
+        rb, _ = _block_effects(stmt.body, set(bound), tree)
+        ro, _ = _block_effects(stmt.orelse, set(bound), tree)
         return reads | rb | ro, bound
     if isinstance(stmt, (ast.With, ast.AsyncWith)):
         reads, inner = set(), set(bound)
@@ -136,7 +137,9 @@ def _statement_effects(stmt, bound):
             if item.optional_vars is not None:
                 reads |= _loads([item.optional_vars]) - inner
                 inner |= _bound_names(item.optional_vars)
-        rb, _ = _block_effects(stmt.body, inner)
+        rb, wb = _block_effects(stmt.body, inner, tree)
+        if tree is not None and isinstance(stmt, ast.With) and is_non_suppressing_with(tree, stmt):
+            return reads | rb, wb
         # An exit may suppress an exception anywhere in the body, even in a
         # subsequent manager's __enter__. Keep the previous value live.
         first = stmt.items[0].optional_vars
@@ -150,17 +153,17 @@ def _statement_effects(stmt, bound):
     return _loads([stmt]) - bound, bound
 
 
-def _block_effects(body, bound):
+def _block_effects(body, bound, tree=None):
     reads, current = set(), set(bound)
     for stmt in body:
-        stmt_reads, current = _statement_effects(stmt, current)
+        stmt_reads, current = _statement_effects(stmt, current, tree)
         reads |= stmt_reads
     return reads, current
 
 
-def _used_after(body):
+def _used_after(body, tree=None):
     """Names loaded after the block before an unconditional rebind can replace the value."""
-    return _block_effects(body, set())[0]
+    return _block_effects(body, set(), tree)[0]
 
 
 def _refuse(block, fn, in_class):
@@ -277,19 +280,19 @@ def _analyse(tree, lines, lo, hi, name):
         types[args.kwarg.arg] = annotation(args.kwarg.annotation, "dict[str, {}]")
     local = set(params).union(*(_bound_names(s) for s in fn.body))
     if container is None:
-        definite = _block_effects(outer_before, set(params))[1]
+        definite = _block_effects(outer_before, set(params), tree)[1]
         earlier = set(params).union(*(_bound_names(s) for s in outer_before))
         after = outer_after
     else:
         header = set().union(*(_bound_names(item.optional_vars) for item in container.items if item.optional_vars))
-        outer_definite = _block_effects(outer_before, set(params))[1]
-        definite = _block_effects(inner_before, outer_definite | header)[1]
+        outer_definite = _block_effects(outer_before, set(params), tree)[1]
+        definite = _block_effects(inner_before, outer_definite | header, tree)[1]
         earlier = set(params).union(header, *(set(_bound_names(s)) for s in outer_before + inner_before))
         after = inner_after + outer_after
     stores = set().union(*(_bound_names(s) for s in block))
     needed, known = [], set()
     for stmt in block:
-        reads, known = _statement_effects(stmt, known)
+        reads, known = _statement_effects(stmt, known, tree)
         for var in sorted(reads & local):
             if var in definite:
                 if var not in needed:
@@ -299,13 +302,13 @@ def _analyse(tree, lines, lo, hi, name):
             else:
                 raise ValueError(f"{var} is read before any binding")
     check_closure_cells(fn, block, after, stores)
-    observed = _used_after(after)
+    observed = _used_after(after, tree)
     if container is not None:
         # A suppressed exception can skip the rest of the with body, including
         # an overwrite that normally makes an earlier output appear dead.
-        observed |= visible_on_suppression(tree, container, block, _used_after(outer_after))
+        observed |= visible_on_suppression(tree, container, block, _used_after(outer_after, tree))
     outputs = sorted(stores & observed)
-    in_block = _block_effects(block, set())[1]
+    in_block = _block_effects(block, set(), tree)[1]
     for var in outputs:
         if var not in in_block and var not in definite:
             raise ValueError(f"{var} is bound only on some paths through the block")

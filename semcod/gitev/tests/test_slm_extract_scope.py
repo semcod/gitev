@@ -161,3 +161,62 @@ def test_partial_results_would_be_lost(tmp_path, source, first, last):
 ])
 def test_suppression_with_no_partial_observable_writes(tmp_path, source, first, last):
     equivalent(tmp_path, source, first, last)
+
+
+NULLCONTEXT_MODULE = """\
+import contextlib
+
+def calc(flag):
+    base = 50 if flag else -5
+    with contextlib.nullcontext():
+        if base < 0:
+            adjusted = 0
+        elif base > 100:
+            adjusted = 100
+        else:
+            adjusted = base
+    return adjusted + 1
+"""
+
+NULLCONTEXT_DIRECT = """\
+from contextlib import nullcontext
+
+def calc(flag):
+    base = 50 if flag else -5
+    with nullcontext():
+        if base < 0:
+            adjusted = 0
+        else:
+            adjusted = base
+    return adjusted + 1
+"""
+
+
+@pytest.mark.parametrize("source,first,last", [
+    (NULLCONTEXT_MODULE, 5, 11),
+    (NULLCONTEXT_MODULE, 6, 11),
+    (NULLCONTEXT_DIRECT, 5, 9),
+    (NULLCONTEXT_DIRECT, 6, 9),
+])
+def test_unshadowed_nullcontext_preserves_definite_bindings(tmp_path, source, first, last):
+    equivalent(tmp_path, source, first, last)
+
+
+def test_shadowed_or_mutated_nullcontext_remains_refused(tmp_path):
+    shadowed_module = NULLCONTEXT_MODULE.replace(
+        "def calc(flag):",
+        "def calc(flag):\n    contextlib = object()",
+    )
+    refused(tmp_path, shadowed_module, 6, 12, "some paths")
+
+    patched_attr = NULLCONTEXT_MODULE.replace(
+        "def calc(flag):",
+        "def helper():\n    contextlib.nullcontext = object\n\ndef calc(flag):",
+    )
+    refused(tmp_path, patched_attr, 8, 14, "some paths")
+
+    shadowed_direct = NULLCONTEXT_DIRECT.replace(
+        "def calc(flag):",
+        "def nullcontext(): return object()\n\ndef calc(flag):",
+    )
+    refused(tmp_path, shadowed_direct, 7, 11, "some paths")
