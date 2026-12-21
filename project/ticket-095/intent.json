@@ -13,7 +13,8 @@
     "TODO.md",
     "project/TICKETS.md",
     "docs/refactoring/apifit-nl-execution-plan.md",
-    "docs/refactoring/gitev-refactoring-programme.md"
+    "docs/refactoring/gitev-refactoring-programme.md",
+    "docs/README.md"
   ],
   "forbiddenPaths": [
     "project/ticket-*/user-*.md"
