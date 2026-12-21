@@ -20,6 +20,8 @@ Canonical index for `semcod/gitev` documentation per `wellmanifest/docs`.
 
 - [Pilotaż refaktoryzacji z Koru i Willmanem](ANALYSIS/KORU_WILLMAN_PILOT.md) — dwa kolejne zadania oqllm, próby regresji i zakres dostępnych testów.
 
+- [Raport refaktoryzacji GitEv z metrykami Projana](ANALYSIS/PROJAN_REFACTORING.md) — wyniki selekcji kandydatów, różnice eksporterów i powtarzalne zmiany (ticket-091/092).
+
 - [GitEv, CoTutorial and Twinerd on code2flow](analysis/cotutorial-twinerd-code2flow.md) — controlled Mermaid regression, CLI failures and a verified one-word repair with D1 and Qwen. [Animated replay](assets/cotutorial-twinerd/code2flow.gif) · [Evidence](assets/cotutorial-twinerd/evidence.json)
 
 - [`analysis/runtime-execution-report.md`](analysis/runtime-execution-report.md) — full runtime execution, qualification, and conformance audit on `main` (`4ba6bf7`); report manifest: [`analysis/runtime-execution-report.report.json`](analysis/runtime-execution-report.report.json)
