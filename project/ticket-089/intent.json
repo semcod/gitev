@@ -1,0 +1,25 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-089",
+  "summary": "Verify explicit OpenRouter routing for oqllm DeepSeek 1214",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-089/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/oqllm.py",
+    "semcod/gitev/tests/test_oqllm_openrouter.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
