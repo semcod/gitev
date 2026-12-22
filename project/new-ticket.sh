@@ -300,6 +300,11 @@ fi
 
 governance_manifest() {
   local candidate
+  if [[ ( -e .governance/manifest.json || -L .governance/manifest.json ) \
+     && ( -e governance/manifest.hub.json || -L governance/manifest.hub.json ) ]]; then
+    python3 scripts/work_start_check.py --root . --resolve-manifest
+    return $?
+  fi
   for candidate in .governance/manifest.json .governance/manifest.base.json governance/manifest.hub.json; do
     if [[ -f "$candidate" ]]; then
       printf '%s' "$candidate"
@@ -1533,17 +1538,28 @@ fi
 # Additive result: consumers select the returned identity, never a directory
 # glob or the last ticket number. Emit only after every allocation step passes.
 # The allocator's ignored lease projection does not grant controller authority.
-python3 - "$ticket_id" "${WORKTREE_BRANCH:-}" "$WORKTREE_PATH" "$LEASE_PATH" <<'PY'
+python3 - "$ticket_id" "${WORKTREE_BRANCH:-}" "$WORKTREE_PATH" "$LEASE_PATH" "${WRITER_ACTOR:-}" "${WRITER_SESSION:-}" <<'PY'
 import json
 import sys
 
-ticket, branch, worktree, lease = sys.argv[1:]
+ticket, branch, worktree, lease, actor, session = sys.argv[1:]
+writer_environment = (
+    {
+        "NEW_PROJECT_WRITER_ACTOR": actor,
+        "NEW_PROJECT_WRITER_SESSION": session,
+        "NEW_PROJECT_LEASE_REVISION": "1",
+        "NEW_PROJECT_FENCING_TOKEN": "1",
+    }
+    if lease and actor and session
+    else None
+)
 print(json.dumps({
     "schema": "new-project.ticket-allocation-result/v1",
     "ticket": ticket,
     "branch": branch or None,
     "worktreePath": worktree or None,
     "leasePath": lease or None,
+    "writerEnvironment": writer_environment,
     "storage": "files",
     "kind": "delivery" if worktree else "scaffold-only",
     "executionAuthorized": False,
