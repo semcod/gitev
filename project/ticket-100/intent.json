@@ -1,0 +1,79 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-100",
+  "summary": "Declare .cache ownership in governance workstream for v0.20.181 adoption",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-100/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/manifest.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "1a2d89c7721b255893fa2bb420ed305fdc9b3e46",
+    "targetBranch": "main",
+    "outcome": "Declare .cache ownership under coordination.workstreams.governance.ownedPaths in .governance/manifest.json.",
+    "nonGoals": [
+      "No adoption lock mutation or runtime code edits in this prerequisite PR."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Declare .cache in governance workstream ownedPaths prior to adopting v0.20.181.",
+      "components": [
+        {
+          "name": "governance-manifest",
+          "paths": [
+            ".governance/manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the manifest PR cleanly via git revert."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base main"
+        ],
+        "evidence": ".cache present in coordination.workstreams.governance.ownedPaths."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base main",
+          "wellman check"
+        ],
+        "evidence": "Governance check and wellman check pass with 0 errors."
+      }
+    ]
+  }
+}
