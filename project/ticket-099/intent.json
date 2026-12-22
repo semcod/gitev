@@ -1,0 +1,79 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-099",
+  "summary": "Sync ApiFit execution plan with Wave 42 cross-store closures",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-099/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/refactoring/apifit-nl-execution-plan.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "1525055de035d25fbd3cf0d69c4a28507dcee43d",
+    "targetBranch": "main",
+    "outcome": "Synchronize ApiFit NL execution plan documentation with Wave 42 cross-store closures and active blockers.",
+    "nonGoals": [
+      "No Python/Rust runtime edits, no Planfile mutations in this PR, and no modifications to preserved foreign worktrees."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Update only the scoped ApiFit execution plan markdown file while keeping all wellmanifest/docs sections and metadata valid.",
+      "components": [
+        {
+          "name": "gitev-documentation",
+          "paths": [
+            "docs/refactoring/apifit-nl-execution-plan.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the documentation PR cleanly via git revert."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base main"
+        ],
+        "evidence": "ApiFit execution plan v5 updated with Wave 42 closures (PR #637/#638, PLF-29322/29433 done, PLF-048 14/24) and active blockers."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base main",
+          "wellman check"
+        ],
+        "evidence": "wellmanifest/docs check.py (pinned revision), governance-check.sh, and wellman check pass with 0 errors."
+      }
+    ]
+  }
+}
