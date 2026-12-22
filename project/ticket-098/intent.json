@@ -1,0 +1,88 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-098",
+  "summary": "Sync refactoring programme and ApiFit execution plan status through Wave 40",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-098/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/refactoring/gitev-refactoring-programme.md",
+    "docs/refactoring/apifit-nl-execution-plan.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "a548345bd2d05328895dfeb0bf2e9d75f0758cff",
+    "targetBranch": "main",
+    "outcome": "Synchronize GitEv refactoring programme and ApiFit NL execution plan documentation with verified merged status through Wave 40.",
+    "nonGoals": [
+      "No Python/Rust runtime edits, no Planfile mutations in this PR, and no modifications to preserved foreign worktrees."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Update only the two scoped refactoring plan markdown files while keeping all wellmanifest/docs sections and metadata valid.",
+      "components": [
+        {
+          "name": "gitev-documentation",
+          "paths": [
+            "docs/refactoring/gitev-refactoring-programme.md",
+            "docs/refactoring/apifit-nl-execution-plan.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the documentation PR cleanly via git revert."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base main"
+        ],
+        "evidence": "G6 row in docs/refactoring/gitev-refactoring-programme.md updated to scalone (#87, PLF-26088)."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --base main"
+        ],
+        "evidence": "ApiFit execution plan tables updated with verified merged PRs through Wave 40 and active blockers."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh --base main",
+          "wellman check"
+        ],
+        "evidence": "wellmanifest/docs check.py (pinned revision), governance-check.sh, and wellman check pass with 0 errors."
+      }
+    ]
+  }
+}

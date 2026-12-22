@@ -3,15 +3,15 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "gitev-refactoring-programme",
   "kind": "refactoring-plan",
-  "version": 4,
+  "version": 5,
   "title": "Program refaktoryzacji bibliotek semcod z GitEv",
   "status": "draft",
   "owner": "semcod/gitev",
   "scope": "repository",
   "created": "2026-12-16",
-  "updated": "2026-12-20",
+  "updated": "2026-12-22",
   "review_after": "2027-01-16",
-  "source_revision": "ac0173a1ecbb262ccdb33b6b255e9595080b5632",
+  "source_revision": "a548345bd2d05328895dfeb0bf2e9d75f0758cff",
   "affected_repositories": [
     "semcod/gitev"
   ],
@@ -29,7 +29,8 @@
     "github://semcod/diagit/pull/120",
     "github://semcod/planfile/pull/603",
     "repo://semcod/gitev/semcod/gitev/docs/slm-extract-blocks.report.json",
-    "repo://semcod/gitev/docs/refactoring/apifit-nl-execution-plan.md"
+    "repo://semcod/gitev/docs/refactoring/apifit-nl-execution-plan.md",
+    "github://semcod/gitev/pull/87"
   ]
 }
 ---
@@ -62,7 +63,7 @@ oraz mocniejszy `qwen3:8b`.
 | scalone | G3: `run --escalate`, do czterech modeli, odrzucone odpowiedzi zachowane (ticket-067) |
 | scalone | G4: deterministyczne `extract` z kontrolą AST, zawijaniem i typami parametrów (ticket-068 do ticket-070) |
 | scalone | G5: macierz zależności opcjonalnych (ticket-061) |
-| brak | G6: porównanie zachowania przed i po zmianie |
+| scalone | G6: porównanie zachowania przed i po zmianie (ticket-084, #87, PLF-26088) |
 
 Fala B dostarczyła dwie zmiany przez `extract` i ręczne typowanie:
 `diagit` `parse_process_uri` z 82 do 23 wierszy (semcod/diagit#120) i `planfile`
@@ -159,7 +160,7 @@ repozytorium docelowego.
    Pierwszy cel fali B, `diagit` `parse_process_uri`, zakończył się eskalacją
    do człowieka. Oba modele zmieniły zachowanie, a pełny zestaw testów to wykrył.
    Fala B została dostarczona przez deterministyczne `extract` (diagit#120, planfile#603).
-   G6 pozostaje warunkiem kolejnych celów bez pełnego pokrycia testami.
+   G6 zostało dostarczone w ticket-084 (#87) i zweryfikowane na main (PLF-26088 done, 753 testy).
 5. Dostarcz G4 i wykonaj falę C, zaczynając od `diagit` `_parser`, który ma mało rozgałęzień.
    Ticket-065 dodał przyjmowanie nowych funkcji pomocniczych od modelu. Deterministyczne
    wydzielanie bloków (G4) jest dostępne od ticket-068. Pierwszy cel fali C jest gotowy
