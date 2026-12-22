@@ -11,6 +11,7 @@ conflictsWith.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -49,6 +50,41 @@ finally:
 REPORT_SCHEMA = "new-project.worktree-overlap-report/v1"
 SCP_REMOTE_RE = re.compile(r"^(?:[^@/]+@)?([^:/]+):(.+)$")
 TICKET_DIRECTORY_RE = re.compile(r"^ticket-([0-9]+)$")
+BOOTSTRAP_RECEIPT_REL = ".subactor/receipts/bootstrap-adoption.json"
+BOOTSTRAP_RECEIPT_SCHEMA = "new-project.bootstrap-adoption/v1"
+BOOTSTRAP_RECEIPT_MAX_BYTES = 2 * 1024 * 1024
+CANONICAL_TICKET_WORKTREE_RE = re.compile(
+    r"^ticket-([0-9]{3,})--([a-z0-9]+(?:-[a-z0-9]+)*)$"
+)
+SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+SHA64_RE = re.compile(r"^[0-9a-f]{64}$")
+WELLMAN_SCAFFOLD_PROFILES = frozenset({
+    "wellmanifest/new-project",
+    "profile:baseline",
+    "profile:domain-pack",
+    "profile:runtime-service",
+    "profile:agent-executor",
+    "profile:deployment",
+    "profile:embedded-fleet",
+    "profile:full",
+})
+WELLMAN_SCAFFOLD_VERSION_RE = re.compile(
+    r"\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+    r"(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+    r"(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
+    r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\Z"
+)
+LEGACY_TICKET_CARRIER_KEYS = frozenset({
+    "activeStatuses",
+    "closedStatuses",
+    "directoryPattern",
+    "implementationStates",
+    "intentFile",
+    "nonActiveStatuses",
+    "requiredAgentFiles",
+    "requiredFiles",
+    "root",
+})
 DEFAULT_IGNORE = (
     "TODO.md",
     "project/TICKETS.md",
@@ -509,6 +545,333 @@ def pending_main_imports(path: Path) -> set[str]:
         return set()
 
 
+def _no_duplicate_keys_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def _read_strict_json_bytes(raw: bytes, max_bytes: int = BOOTSTRAP_RECEIPT_MAX_BYTES) -> dict[str, Any]:
+    if len(raw) > max_bytes:
+        raise ValueError("JSON input exceeds size limit")
+    value = json.loads(
+        raw.decode("utf-8"),
+        object_pairs_hook=_no_duplicate_keys_object,
+    )
+    if not isinstance(value, dict):
+        raise ValueError("JSON root must be an object")
+    return value
+
+
+def _read_strict_json(path: Path, max_bytes: int = BOOTSTRAP_RECEIPT_MAX_BYTES) -> dict[str, Any]:
+    if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
+        raise ValueError("JSON input must be a regular non-symlinked file")
+    if path.stat().st_size > max_bytes:
+        raise ValueError("JSON input exceeds size limit")
+    return _read_strict_json_bytes(path.read_bytes(), max_bytes=max_bytes)
+
+
+def _is_safe_repo_relpath(rel: object) -> bool:
+    if not isinstance(rel, str) or not rel or rel.startswith(("/", "!")):
+        return False
+    if "\\" in rel or ":" in rel or any(ord(ch) < 32 for ch in rel):
+        return False
+    parts = rel.split("/")
+    return not any(part in ("", ".", "..") for part in parts)
+
+
+def _verify_bootstrap_base_governance(primary_root: Path, base_sha: str, kind: str) -> bool:
+    if kind == "fresh":
+        entries = nul_records(
+            run_git(
+                primary_root,
+                "ls-tree",
+                "--name-only",
+                "-z",
+                base_sha,
+                "--",
+                ".governance/manifest.json",
+                ".governance/manifest.lock.json",
+                ".governance/manifest.base.json",
+                ".governance/package-manifest.json",
+            )
+        )
+        return not entries
+    if kind != "legacy-scaffold":
+        return False
+    entries = set(
+        nul_records(
+            run_git(
+                primary_root,
+                "ls-tree",
+                "-r",
+                "--name-only",
+                "-z",
+                base_sha,
+                "--",
+                ".governance",
+            )
+        )
+    )
+    if ".governance/manifest.json" not in entries:
+        return len(entries) == 0
+    if {
+        ".governance/manifest.lock.json",
+        ".governance/manifest.base.json",
+        ".governance/package-manifest.json",
+    } & entries:
+        return False
+    doc = _read_strict_json_bytes(
+        run_git(primary_root, "show", f"{base_sha}:.governance/manifest.json").encode(
+            "utf-8", "surrogateescape"
+        )
+    )
+    if doc.get("schema") != "wellmanifest.manifest/v1":
+        return False
+    standard = doc.get("standard")
+    if (
+        not isinstance(standard, dict)
+        or set(standard) != {"id", "version"}
+        or standard["id"] not in WELLMAN_SCAFFOLD_PROFILES
+        or not isinstance(standard["version"], str)
+        or WELLMAN_SCAFFOLD_VERSION_RE.fullmatch(standard["version"]) is None
+    ):
+        return False
+    allowed_keys = {"schema", "standard"}
+    if "ticket" in doc:
+        ticket = doc["ticket"]
+        if not (
+            isinstance(ticket, dict)
+            and set(ticket) == LEGACY_TICKET_CARRIER_KEYS
+            and all(isinstance(ticket[k], str) for k in ("directoryPattern", "intentFile", "root"))
+            and all(
+                isinstance(ticket[k], list) and all(isinstance(item, str) for item in ticket[k])
+                for k in (
+                    "activeStatuses",
+                    "closedStatuses",
+                    "implementationStates",
+                    "nonActiveStatuses",
+                    "requiredAgentFiles",
+                    "requiredFiles",
+                )
+            )
+        ):
+            return False
+        allowed_keys = allowed_keys | {"ticket"}
+    return set(doc) == allowed_keys
+
+
+def pending_bootstrap_adoption_paths(
+    candidate_primary: "Checkout", peer: "Checkout"
+) -> set[str]:
+    """Exempt verified primary bootstrap installer bytes when paired with the
+    allocated canonical first-adoption ticket checkout.
+
+    Fails closed on any tampering, staged bootstrap file, unpublished lock,
+    moved HEAD, foreign dirty file, symlinked path, or non-adoption peer.
+    """
+    if not candidate_primary.dirty_paths or candidate_primary.path == peer.path:
+        return set()
+    if candidate_primary.common_git_dir != peer.common_git_dir:
+        return set()
+    if candidate_primary.common_git_dir != candidate_primary.path / ".git":
+        return set()
+    if (
+        not candidate_primary.head
+        or SHA40_RE.fullmatch(candidate_primary.head) is None
+        or not peer.head
+        or SHA40_RE.fullmatch(peer.head) is None
+    ):
+        return set()
+    git_dir = candidate_primary.path / ".git"
+    if git_dir.is_symlink() or not git_dir.is_dir():
+        return set()
+    receipt_path = candidate_primary.path / BOOTSTRAP_RECEIPT_REL
+    if receipt_path.is_symlink() or not receipt_path.is_file():
+        return set()
+    worktrees_dir = candidate_primary.path / ".worktrees"
+    if (
+        worktrees_dir.is_symlink()
+        or peer.path.is_symlink()
+        or peer.path.parent != worktrees_dir
+    ):
+        return set()
+    match = CANONICAL_TICKET_WORKTREE_RE.fullmatch(peer.path.name)
+    if match is None:
+        return set()
+    ticket_num, slug = match.groups()
+    expected_ticket = f"ticket-{ticket_num}"
+    expected_branch = f"ticket/{ticket_num}-{slug}"
+    if peer.branch != expected_branch:
+        return set()
+
+    try:
+        receipt = _read_strict_json(receipt_path)
+        required = {
+            "schema",
+            "baseSha",
+            "commonGitDir",
+            "sourceRevision",
+            "files",
+            "grantsWriterAuthority",
+            "grantsPublicationAuthority",
+        }
+        optional = {"bootstrapKind", "preservedNoncanonicalWorktrees"}
+        if (
+            not required.issubset(receipt)
+            or set(receipt) - required - optional
+            or receipt.get("schema") != BOOTSTRAP_RECEIPT_SCHEMA
+            or receipt.get("baseSha") != candidate_primary.head
+            or receipt.get("commonGitDir") != str(candidate_primary.common_git_dir)
+            or not isinstance(receipt.get("sourceRevision"), str)
+            or SHA40_RE.fullmatch(receipt["sourceRevision"]) is None
+            or receipt.get("grantsWriterAuthority") is not False
+            or receipt.get("grantsPublicationAuthority") is not False
+        ):
+            return set()
+        kind = receipt.get("bootstrapKind", "legacy-scaffold")
+        if kind not in {"fresh", "legacy-scaffold"}:
+            return set()
+
+        if run_git(candidate_primary.path, "rev-parse", "--verify", "HEAD") != candidate_primary.head:
+            return set()
+        if not _verify_bootstrap_base_governance(
+            candidate_primary.path, candidate_primary.head, kind
+        ):
+            return set()
+
+        primary_lock = _read_strict_json(candidate_primary.path / ".governance/manifest.lock.json")
+        primary_package = _read_strict_json(candidate_primary.path / ".governance/package-manifest.json")
+        primary_manifest = _read_strict_json(candidate_primary.path / ".governance/manifest.json")
+
+        lock_std = primary_lock.get("standard")
+        if (
+            not isinstance(lock_std, dict)
+            or lock_std.get("sourceRepository") != "wellmanifest/new-project"
+            or lock_std.get("publicationStatus") != "published"
+            or lock_std.get("sourceRevision") != receipt["sourceRevision"]
+        ):
+            return set()
+        managed = primary_lock.get("managedFiles")
+        if not isinstance(managed, dict) or not managed:
+            return set()
+        pkg_files = primary_package.get("files")
+        if not isinstance(pkg_files, list) or not all(
+            isinstance(item, dict) and isinstance(item.get("target"), str)
+            for item in pkg_files
+        ):
+            return set()
+
+        admissible = {item["target"] for item in pkg_files} | {
+            ".gitignore",
+            ".governance/manifest.lock.json",
+        }
+        req_files = primary_manifest.get("requiredFiles", [])
+        if not isinstance(req_files, list) or not all(_is_safe_repo_relpath(r) for r in req_files):
+            return set()
+        if req_files:
+            committed_req = set(
+                nul_records(
+                    run_git(
+                        candidate_primary.path,
+                        "ls-tree",
+                        "--name-only",
+                        "-z",
+                        candidate_primary.head,
+                        "--",
+                        *req_files,
+                    )
+                )
+            )
+            admissible.update(rel for rel in req_files if rel not in committed_req)
+
+        files = receipt.get("files")
+        if (
+            not isinstance(files, dict)
+            or not files
+            or set(files) - admissible
+            or not set(managed).issubset(files)
+        ):
+            return set()
+
+        for rel, checksum in files.items():
+            if (
+                not _is_safe_repo_relpath(rel)
+                or not isinstance(checksum, str)
+                or SHA64_RE.fullmatch(checksum) is None
+            ):
+                return set()
+            target = candidate_primary.path / rel
+            if any(p.is_symlink() for p in (target, *target.parents)) or not target.is_file():
+                return set()
+            if hashlib.sha256(target.read_bytes()).hexdigest() != checksum:
+                return set()
+            if rel in managed and managed[rel] != checksum:
+                return set()
+
+        staged = set(
+            nul_records(
+                run_git(
+                    candidate_primary.path,
+                    "diff",
+                    "--cached",
+                    "--name-only",
+                    "-z",
+                    "--no-renames",
+                )
+            )
+        )
+        if staged & set(files):
+            return set()
+
+        if peer.head != candidate_primary.head and not is_ancestor(
+            peer.path, candidate_primary.head, peer.head
+        ):
+            return set()
+
+        peer_intent = _read_strict_json(
+            peer.path / "project" / expected_ticket / "intent.json"
+        )
+        if (
+            peer_intent.get("schema") != "new-project.intent/v3"
+            or peer_intent.get("ticket") != expected_ticket
+        ):
+            return set()
+        delivery = peer_intent.get("delivery")
+        if (
+            not isinstance(delivery, dict)
+            or delivery.get("acceptedBaseSha") != receipt["baseSha"]
+        ):
+            return set()
+        adoption = delivery.get("standardAdoption")
+        to_revision = adoption.get("toRevision") if isinstance(adoption, dict) else None
+        if (
+            not isinstance(adoption, dict)
+            or adoption.get("sourceRepository") != "wellmanifest/new-project"
+            or adoption.get("fromRevision") is not None
+            or not isinstance(to_revision, str)
+            or SHA40_RE.fullmatch(to_revision) is None
+        ):
+            return set()
+
+        peer_lock = _read_strict_json(peer.path / ".governance/manifest.lock.json")
+        peer_std = peer_lock.get("standard")
+        if (
+            not isinstance(peer_std, dict)
+            or peer_std.get("sourceRepository") != "wellmanifest/new-project"
+            or peer_std.get("publicationStatus") != "published"
+            or peer_std.get("sourceRevision") != to_revision
+        ):
+            return set()
+
+        return set(files)
+    except (AuditError, OSError, ValueError, KeyError, TypeError, UnicodeError):
+        return set()
+
+
 def changes_against_shared_default(first, second, first_dirty, second_dirty, first_changes, second_changes):
     shared_default = False
     try:
@@ -556,8 +919,16 @@ def contested_paths(
     excluded too. Dirty paths and conservative attribution remain independent.
     Missing or divergent observations retain the common-ancestor fallback.
     """
-    first_dirty = set(first.dirty_paths) - pending_main_imports(first.path)
-    second_dirty = set(second.dirty_paths) - pending_main_imports(second.path)
+    first_dirty = (
+        set(first.dirty_paths)
+        - pending_main_imports(first.path)
+        - pending_bootstrap_adoption_paths(first, second)
+    )
+    second_dirty = (
+        set(second.dirty_paths)
+        - pending_main_imports(second.path)
+        - pending_bootstrap_adoption_paths(second, first)
+    )
     first_changes, second_changes = set(first.changed_paths), set(second.changed_paths)
     shared_default = False
     if first.head and second.head:

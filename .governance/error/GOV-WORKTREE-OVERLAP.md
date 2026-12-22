@@ -23,6 +23,15 @@ Brak zgodnych refów albo odczytu obiektów zachowuje konserwatywne sprawdzanie
 od wspólnego przodka pary. Tak samo traktowane są historie ze zmianą nazwy:
 Git może zgłosić konflikt pod inną ścieżką niż pierwotna edycja. Checker nie
 pobiera refów i nie zatwierdza merge'a.
+W przypadku pierwszej adopcji natywnego governance
+główny checkout może tymczasowo zachowywać dokładnie zweryfikowany pakiet
+instalatora z `.subactor/receipts/bootstrap-adoption.json` na `baseSha` —
+checker zdejmuje wtedy z porównania tej jednej pary wyłącznie niezmienione,
+niezestage'owane pliki instalatora powiązane z kanonicznym worktree ticketu
+pierwszej adopcji (`delivery.standardAdoption.fromRevision: null`, opublikowany
+lock). Każda modyfikacja bajtu na głównym checkoucie, plik obcy, plik w indeksie,
+symlink, przesunięty `HEAD` lub brak opublikowanego locka nadal fail-closed zwraca `001`.
+
 `002` — dwa `IN_PROGRESS` intent.json w różnych worktree deklarują nachodzące
 `allowedPaths` i żadne nie wymienia drugiego w `conflictsWith`.
 `003` — audyt nie dał się bezpiecznie dokończyć.
