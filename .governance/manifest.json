@@ -79,6 +79,7 @@
         "ownedPaths": [
           ".aider.conf.yml",
           ".benchmarks/**",
+          ".cache",
           ".cursor/rules/**",
           ".githooks/**",
           ".github/copilot-instructions.md",
