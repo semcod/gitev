@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "apifit-nl-execution-plan",
   "kind": "refactoring-plan",
-  "version": 4,
+  "version": 5,
   "title": "Plan wykonania adopcji ApiFit i WellManifest NL w semcod",
   "status": "draft",
   "owner": "semcod/gitev",
@@ -11,7 +11,7 @@
   "created": "2026-12-20",
   "updated": "2026-12-22",
   "review_after": "2027-01-22",
-  "source_revision": "a548345bd2d05328895dfeb0bf2e9d75f0758cff",
+  "source_revision": "1525055de035d25fbd3cf0d69c4a28507dcee43d",
   "affected_repositories": [
     "semcod/gitev",
     "semcod/apifit",
@@ -75,7 +75,10 @@
     "github://semcod/planfile/pull/633",
     "github://semcod/koru/pull/814",
     "github://heyasa/willman/pull/923",
-    "github://heyasa/willgui/pull/35"
+    "github://heyasa/willgui/pull/35",
+    "github://semcod/gitev/pull/107",
+    "github://semcod/planfile/pull/637",
+    "github://semcod/planfile/pull/638"
   ]
 }
 ---
@@ -107,7 +110,7 @@ Doprowadzić program Planfile `PLF-012` ([GitEv #93](https://github.com/semcod/g
 | `PLF-023` | testless: natywna adopcja (`PLF-039`) i zapytania pokrycia scalone w [testless #35](https://github.com/semcod/testless/pull/35) (`de88293`). |
 | `PLF-027`, `PLF-041` | Plan w [GitEv #97](https://github.com/semcod/gitev/pull/97) (`a548345`) wraz z bezpośrednim wpisem w `docs/README.md` po scaleniu `PLF-045` ([#105](https://github.com/semcod/gitev/pull/105), [#106](https://github.com/semcod/gitev/pull/106)). |
 | `PLF-049` | Powtarzalny benchmark Qwen 4B scalony w [GitEv #100](https://github.com/semcod/gitev/pull/100). |
-| `PLF-048` | 13 z 24 krawędzi między magazynami spełnionych: scalone `GitEv` (`PLF-043` [#101](https://github.com/semcod/gitev/pull/101), `PLF-045` [#105](https://github.com/semcod/gitev/pull/105)/[#106](https://github.com/semcod/gitev/pull/106), `GITHUB-89`/`90`, `G6` [#87](https://github.com/semcod/gitev/pull/87)/`PLF-26088`), `Koru` ([#811](https://github.com/semcod/koru/pull/811)–[#814](https://github.com/semcod/koru/pull/814)), `Planfile` (`PLF-29432` [#628](https://github.com/semcod/planfile/pull/628), `PLF-29323`, silnik i CLI [#632](https://github.com/semcod/planfile/pull/632), [#633](https://github.com/semcod/planfile/pull/633)), `Willman` ([#917](https://github.com/heyasa/willman/pull/917)–[#923](https://github.com/heyasa/willman/pull/923)) i `Willgui` (`PLF-135` [#35](https://github.com/heyasa/willgui/pull/35)). |
+| `PLF-048` | 14 z 24 krawędzi między magazynami spełnionych (10 niespełnionych, 4 gotowe węzły otwarte, 2 wstrzymane): scalone `GitEv` (`PLF-043` [#101](https://github.com/semcod/gitev/pull/101), `PLF-045` [#105](https://github.com/semcod/gitev/pull/105)/[#106](https://github.com/semcod/gitev/pull/106), `GITHUB-89`/`90`, `G6` [#87](https://github.com/semcod/gitev/pull/87)/`PLF-26088`, synchronizacja dokumentacji [#107](https://github.com/semcod/gitev/pull/107)), `Koru` ([#811](https://github.com/semcod/koru/pull/811)–[#814](https://github.com/semcod/koru/pull/814)), `Planfile` (`PLF-29432` [#628](https://github.com/semcod/planfile/pull/628), `PLF-29323`, silnik i CLI [#632](https://github.com/semcod/planfile/pull/632)/[#633](https://github.com/semcod/planfile/pull/633), projekcja cross-store i diagnostyka kolejki [#637](https://github.com/semcod/planfile/pull/637)/[#638](https://github.com/semcod/planfile/pull/638) → `PLF-29322` i `PLF-29433` done, żywa projekcja `:18769` `PLF-39349`–`PLF-39355` bez duplikatów), `Willman` ([#917](https://github.com/heyasa/willman/pull/917)–[#923](https://github.com/heyasa/willman/pull/923)) i `Willgui` (`PLF-135` [#35](https://github.com/heyasa/willgui/pull/35)). |
 
 <!-- docs:section scope -->
 ## Zakres i właściciele
@@ -206,7 +209,7 @@ GitEv `PLF-048` zawiera istniejącą listę prac GitEv–Projan–Koru–Willman
 | GitEv poprawki | `GITHUB-89`, `GITHUB-90`, `PLF-009` | `GITHUB-89`/`90` done ([#102](https://github.com/semcod/gitev/pull/102), [#104](https://github.com/semcod/gitev/pull/104)); `PLF-009` oczekuje na przekazanie (`HANDOFF_REQUIRED`) |
 | Dokumentacja GitEv | `PLF-045`, `PLF-041` | done (`PLF-045` [#105](https://github.com/semcod/gitev/pull/105)/[#106](https://github.com/semcod/gitev/pull/106), `PLF-041` zamknięty po wpisie w `docs/README.md`) |
 | Koru | `PLF-26008`–`PLF-26010` | done ([#811](https://github.com/semcod/koru/pull/811)–[#814](https://github.com/semcod/koru/pull/814)) |
-| Planfile | `PLF-29432`, `PLF-29323`, `PLF-29322`, `PLF-29433` | `PLF-29432` ([#628](https://github.com/semcod/planfile/pull/628)), `PLF-29323` oraz CLI ([#632](https://github.com/semcod/planfile/pull/632), [#633](https://github.com/semcod/planfile/pull/633)) done; `PLF-29322`→`PLF-29433` otwarte |
+| Planfile | `PLF-29432`, `PLF-29323`, `PLF-29322`, `PLF-29433` | done (`PLF-29432` [#628](https://github.com/semcod/planfile/pull/628), `PLF-29323`, CLI [#632](https://github.com/semcod/planfile/pull/632)/[#633](https://github.com/semcod/planfile/pull/633), projekcja cross-store [#637](https://github.com/semcod/planfile/pull/637)/[#638](https://github.com/semcod/planfile/pull/638), `PLF-29322` i `PLF-29433` zamknięte po kwalifikacji `:18769`) |
 | Willman | `PLF-31292`–`PLF-31296`, `PLF-31291` | `PLF-31292`–`31293` done ([#917](https://github.com/heyasa/willman/pull/917)–[#923](https://github.com/heyasa/willman/pull/923)); `PLF-31294`→`31295` i `PLF-31296`→`PLF-31291` otwarte |
 | Willgui | `PLF-135` | done ([#35](https://github.com/heyasa/willgui/pull/35)) |
 | code2llm | `PLF-213`, `PLF-22346`, `PLF-22347` | otwarte po uzgodnieniu primary `PLF-213` |
@@ -244,7 +247,7 @@ Operacyjne rozpoczęcie etapu: odczytać właściwy ticket Planfile i faktyczne 
 - Krytyczne obecne ścieżki to dopuszczenie AlgItEx przez właściciela standardu oraz profil OneDev dla przyszłego PR produktowego Grapholog. Obydwie mają istniejące zgłoszenia i jawne węzły Planfile. Aktualizować stan po realnym merge/wdrożeniu, bez powtarzania identycznej deterministycznej odmowy.
 - Grapholog ma osobne działania właściciela dotyczące weryfikacji zaufanego runtime i ustawień gałęzi oraz zaległe docs/logs. Native PR4 jest już zintegrowany przez właściciela; `PLF-042` jest następnym zadaniem produktowym. `PLF-034` i `PLF-035` blokują pełną konformancję końcową; aktualna bramka chronionej publikacji PR4 pozostaje `onedev/local-verify`.
 - Prefact, code2llm i vallm wymagają uzgodnienia stanu właściciela; rekordy `PLF-031`, `PLF-036`, `PLF-038` wskazują istniejące zadania właścicieli zamiast konkurencyjnych alokacji.
-- `PLF-041` zakończony po scaleniu `PLF-045` i bezpośrednim wpisie w `docs/README.md`, a `PLF-028`/`PLF-029` (AlgItEx) zostały scalone w [#21](https://github.com/semcod/algitex/pull/21); aktywne blokery to `PLF-031`/`032`/`036`/`038`/`040`, `PLF-009` (`HANDOFF_REQUIRED`), `Projan PLF-005` z `OneDev PLF-36335`, `Willman PLF-31296`, `Planfile PLF-29322` oraz `oqllm/api#98`.
+- `PLF-041` zakończony po scaleniu `PLF-045` i bezpośrednim wpisie w `docs/README.md`, `PLF-028`/`PLF-029` (AlgItEx) zostały scalone w [#21](https://github.com/semcod/algitex/pull/21), a `Planfile PLF-29322` i `PLF-29433` zostały zamknięte po scaleniu [#637](https://github.com/semcod/planfile/pull/637) i [#638](https://github.com/semcod/planfile/pull/638) (projekcja `:18769` `PLF-39349`–`PLF-39355`, `0` duplikatów); aktywne blokery to `PLF-031`/`032`/`036`/`038`/`040`, `PLF-009` (`HANDOFF_REQUIRED`), `Projan PLF-005` z `OneDev PLF-36335` i `PLF-36336` (`ticket-1219` `HANDOFF_REQUIRED`), `Willman PLF-31296` oraz `oqllm/api#98`.
 
 <!-- docs:section ownership -->
 ## Odpowiedzialność
