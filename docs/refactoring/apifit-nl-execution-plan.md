@@ -3,15 +3,15 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "apifit-nl-execution-plan",
   "kind": "refactoring-plan",
-  "version": 3,
+  "version": 4,
   "title": "Plan wykonania adopcji ApiFit i WellManifest NL w semcod",
   "status": "draft",
   "owner": "semcod/gitev",
   "scope": "repository",
   "created": "2026-12-20",
-  "updated": "2026-12-20",
-  "review_after": "2026-12-27",
-  "source_revision": "ac0173a1ecbb262ccdb33b6b255e9595080b5632",
+  "updated": "2026-12-22",
+  "review_after": "2027-01-22",
+  "source_revision": "a548345bd2d05328895dfeb0bf2e9d75f0758cff",
   "affected_repositories": [
     "semcod/gitev",
     "semcod/apifit",
@@ -58,7 +58,24 @@
     "github://semcod/testless/issues/28",
     "github://oqllm/api/issues/98",
     "github://semcod/gitev/issues/98",
-    "github://semcod/gitev/issues/99"
+    "github://semcod/gitev/issues/99",
+    "github://semcod/gitev/pull/87",
+    "github://semcod/gitev/pull/97",
+    "github://semcod/gitev/pull/100",
+    "github://semcod/gitev/pull/101",
+    "github://semcod/gitev/pull/105",
+    "github://semcod/gitev/pull/106",
+    "github://semcod/algitex/pull/21",
+    "github://semcod/algocode/pull/5",
+    "github://semcod/grapholog/pull/8",
+    "github://semcod/reko/pull/24",
+    "github://semcod/testless/pull/35",
+    "github://semcod/planfile/pull/628",
+    "github://semcod/planfile/pull/632",
+    "github://semcod/planfile/pull/633",
+    "github://semcod/koru/pull/814",
+    "github://heyasa/willman/pull/923",
+    "github://heyasa/willgui/pull/35"
   ]
 }
 ---
@@ -71,7 +88,7 @@
 Doprowadzić program Planfile `PLF-012` ([GitEv #93](https://github.com/semcod/gitev/issues/93)) do niezależnie zweryfikowanej integracji. Każde narzędzie ma udostępniać deterministyczne, typowane polecenia PL/EN do odczytu i przygotowania operacji. GitEv ma wykorzystywać wspólną analizę historii i wydzielone obliczenia Sorust, a model otrzymywać możliwie mały, walidowalny krok refaktoryzacji.
 
 <!-- docs:section current_state -->
-## Stan na 20 grudnia 2026
+## Stan na 22 grudnia 2026
 
 | Etap | Stan i dowód |
 |---|---|
@@ -83,6 +100,14 @@ Doprowadzić program Planfile `PLF-012` ([GitEv #93](https://github.com/semcod/g
 | AlgItEx | Opublikowany adopter potwierdził 139 planowanych zmian. Dopuszczenie zachowanego starszego worktree nadal odrzucone. |
 | AlgoCode | Opublikowany adopter potwierdził 140 planowanych zmian, 17 testów bazowych przeszło. |
 | Grapholog | [PR #4](https://github.com/semcod/grapholog/pull/4), head `6f20a0a72b1c4c5f21085b02af9a0f9e37830291`, baza `604d5f38c88fcdae09b9aded255bebc687079d27`. Governance przeszło, 58 testów z pełnym zestawem dodatkowych zależności lockfile, 19 pominiętych. Właściciel scalił PR jako `5774d5c013056ff648e871a226fc3d7a95edbc45` (manual-owner-override). Dokładne drzewo, fast-forward i terminalny backfill zweryfikowane, dzierżawa zwolniona i własny checkout zarchiwizowany oraz usunięty. Profil OneDev pozostaje wymagany dla przyszłego dostarczenia produktu. |
+| `PLF-015` | AlgItEx: natywna adopcja (`PLF-028`/`PLF-029`) i integracja ApiFit scalone w [AlgItEx #21](https://github.com/semcod/algitex/pull/21) (`2047de2`). |
+| `PLF-016` | AlgoCode: natywna adopcja (`PLF-030`) i integracja NL–DSL–MCP scalone w [AlgoCode #5](https://github.com/semcod/algocode/pull/5) (`a99d573`). |
+| `PLF-042` | Grapholog: implementacja `PLF-004` scalona w [Grapholog #8](https://github.com/semcod/grapholog/pull/8) (`cebca68`, manual-owner-override); profil OneDev (`PLF-032`), ustawienia hosted (`PLF-034`) i docs/errors (`PLF-035`) otwarte. |
+| `PLF-021` | reko: natywna adopcja (`PLF-037`) i ekstrakcja ApiFit scalone w [reko #24](https://github.com/semcod/reko/pull/24) (`a02b237`). |
+| `PLF-023` | testless: natywna adopcja (`PLF-039`) i zapytania pokrycia scalone w [testless #35](https://github.com/semcod/testless/pull/35) (`de88293`). |
+| `PLF-027`, `PLF-041` | Plan w [GitEv #97](https://github.com/semcod/gitev/pull/97) (`a548345`) wraz z bezpośrednim wpisem w `docs/README.md` po scaleniu `PLF-045` ([#105](https://github.com/semcod/gitev/pull/105), [#106](https://github.com/semcod/gitev/pull/106)). |
+| `PLF-049` | Powtarzalny benchmark Qwen 4B scalony w [GitEv #100](https://github.com/semcod/gitev/pull/100). |
+| `PLF-048` | 13 z 24 krawędzi między magazynami spełnionych: scalone `GitEv` (`PLF-043` [#101](https://github.com/semcod/gitev/pull/101), `PLF-045` [#105](https://github.com/semcod/gitev/pull/105)/[#106](https://github.com/semcod/gitev/pull/106), `GITHUB-89`/`90`, `G6` [#87](https://github.com/semcod/gitev/pull/87)/`PLF-26088`), `Koru` ([#811](https://github.com/semcod/koru/pull/811)–[#814](https://github.com/semcod/koru/pull/814)), `Planfile` (`PLF-29432` [#628](https://github.com/semcod/planfile/pull/628), `PLF-29323`, silnik i CLI [#632](https://github.com/semcod/planfile/pull/632), [#633](https://github.com/semcod/planfile/pull/633)), `Willman` ([#917](https://github.com/heyasa/willman/pull/917)–[#923](https://github.com/heyasa/willman/pull/923)) i `Willgui` (`PLF-135` [#35](https://github.com/heyasa/willgui/pull/35)). |
 
 <!-- docs:section scope -->
 ## Zakres i właściciele
@@ -153,40 +178,40 @@ Siedem nowych zgłoszeń produktowych zapisano przez Planfile i odczytano po syn
 
 | Etap GitEv | Właściciel implementacji (Planfile / GitHub) | Lokalny warunek natywnej adopcji | Stan |
 |---|---|---|---|
-| `PLF-015` | `algitex:PLF-015` / [algitex #19](https://github.com/semcod/algitex/issues/19) | `algitex:PLF-001` (`PLF-029` w GitEv) | blocked |
-| `PLF-016` | `algocode:STARTER-011` / [algocode #3](https://github.com/semcod/algocode/issues/3) | `algocode:STARTER-010` (`PLF-030` w GitEv) | blocked |
-| `PLF-017` | `prefact:PLF-1892` / [prefact #520](https://github.com/semcod/prefact/issues/520) | `prefact:PLF-1891` (`PLF-031` w GitEv) | blocked |
-| `PLF-019` | `grapholog:PLF-004` / [Grapholog #7](https://github.com/semcod/grapholog/issues/7), centralny `PLF-38228` | Native zakończony, profil OneDev `PLF-032` | ready w kolejce centralnej, publikacja zależna od profilu |
-| `PLF-020` | `code2llm:PLF-22348` / [code2llm #40](https://github.com/semcod/code2llm/issues/40) | `code2llm:PLF-213` (`PLF-036` w GitEv) | blocked |
-| `PLF-021` | `reko:PLF-013` / [reko #18](https://github.com/semcod/reko/issues/18) | `reko:PLF-011` (`PLF-037` w GitEv) | blocked |
-| `PLF-022` | `vallm:PLF-011` / [vallm #40](https://github.com/semcod/vallm/issues/40) | `vallm:PLF-010` (`PLF-038` w GitEv) | blocked |
-| `PLF-023` | `testless:PLF-17176` / [testless #28](https://github.com/semcod/testless/issues/28) | `testless:PLF-17174` (`PLF-039` w GitEv) | blocked |
+| `PLF-015` | `algitex:PLF-015` / [algitex #19](https://github.com/semcod/algitex/issues/19) | `algitex:PLF-001` (`PLF-029` w GitEv) | done (scalone [#21](https://github.com/semcod/algitex/pull/21)) |
+| `PLF-016` | `algocode:STARTER-011` / [algocode #3](https://github.com/semcod/algocode/issues/3) | `algocode:STARTER-010` (`PLF-030` w GitEv) | done (scalone [#5](https://github.com/semcod/algocode/pull/5)) |
+| `PLF-017` | `prefact:PLF-1892` / [prefact #520](https://github.com/semcod/prefact/issues/520) | `prefact:PLF-1891` (`PLF-031` w GitEv) | blocked (adopcja/uzgodnienie primary) |
+| `PLF-019` | `grapholog:PLF-004` / [Grapholog #7](https://github.com/semcod/grapholog/issues/7), centralny `PLF-38228` | Native zakończony, profil OneDev `PLF-032` | produkt scalony ([#8](https://github.com/semcod/grapholog/pull/8)), oczekuje profil OneDev `PLF-032` |
+| `PLF-020` | `code2llm:PLF-22348` / [code2llm #40](https://github.com/semcod/code2llm/issues/40) | `code2llm:PLF-213` (`PLF-036` w GitEv) | blocked (adopcja/uzgodnienie primary) |
+| `PLF-021` | `reko:PLF-013` / [reko #18](https://github.com/semcod/reko/issues/18) | `reko:PLF-011` (`PLF-037` w GitEv) | done (scalone [#24](https://github.com/semcod/reko/pull/24)) |
+| `PLF-022` | `vallm:PLF-011` / [vallm #40](https://github.com/semcod/vallm/issues/40) | `vallm:PLF-010` (`PLF-038` w GitEv) | blocked (adopcja/uzgodnienie primary) |
+| `PLF-023` | `testless:PLF-17176` / [testless #28](https://github.com/semcod/testless/issues/28) | `testless:PLF-17174` (`PLF-039` w GitEv) | done (scalone [#35](https://github.com/semcod/testless/pull/35)) |
 
 ### Pomiar modeli
 
 | Ticket GitEv | Dostarczenie | Zależność i stan |
 |---|---|---|
-| `PLF-049` / [GitEv #98](https://github.com/semcod/gitev/issues/98) | Powtarzalna macierz syntetycznych przypadków i pomiar Qwen 3.5 4B na aktualnym algorytmicznym runtime | Gotowy po ukończonych `PLF-010`, `PLF-025`, `PLF-026` |
-| `PLF-050` | Potwierdzić wydanie publicznej bramy i dowód dostawcy/modelu | Oczekuje na istniejący [oqllm/api #98](https://github.com/oqllm/api/issues/98), `GITHUB-98` |
-| `PLF-044` | Dostarczyć istniejący GitEv ticket-089 i ponownie zweryfikować trasę OQLLM → OpenRouter | Po `PLF-050` |
-| `PLF-047` / [GitEv #99](https://github.com/semcod/gitev/issues/99) | Porównać Qwen 4B i DeepSeek 1214 na tej samej macierzy, zachować dokładne wyniki, czasy, tokeny i koszt | Po `PLF-049` i `PLF-044`; bramka `PLF-024` |
+| `PLF-049` / [GitEv #98](https://github.com/semcod/gitev/issues/98) | Powtarzalna macierz syntetycznych przypadków i pomiar Qwen 3.5 4B na aktualnym algorytmicznym runtime | done (scalone w [GitEv #100](https://github.com/semcod/gitev/pull/100)) |
+| `PLF-050` | Potwierdzić wydanie publicznej bramy i dowód dostawcy/modelu | blocked na [oqllm/api #98](https://github.com/oqllm/api/issues/98) (`GITHUB-98`) |
+| `PLF-044` | Dostarczyć istniejący GitEv ticket-089 i ponownie zweryfikować trasę OQLLM → OpenRouter | blocked po `PLF-050` i zewnętrznym routingu 1214 |
+| `PLF-047` / [GitEv #99](https://github.com/semcod/gitev/issues/99) | Porównać Qwen 4B i DeepSeek 1214 na tej samej macierzy, zachować dokładne wyniki, czasy, tokeny i koszt | blocked po `PLF-044`; bramka `PLF-024` |
 
 ### Powiązany program ciągłej refaktoryzacji
 
 GitEv `PLF-048` zawiera istniejącą listę prac GitEv–Projan–Koru–Willman. Rozliczenie tych prac wykorzystuje wspólne dowody modelu, pomiaru i kontraktów. Wykonać istniejące zadania właścicieli według ich zależności.
 
-| Obszar | Istniejące tickety | Następny wynik |
+| Obszar | Istniejące tickety | Stan i następny wynik |
 |---|---|---|
-| GitEv pomiar | `PLF-043`, ticket-091 | Dostarczyć pomiary Projana i globalne dopasowanie testów |
-| GitEv poprawki | `PLF-009`, `GITHUB-89`, `GITHUB-90` | Kod wyjścia SLM, domknięcia i częściowe zapisy ticket-087 |
-| Dokumentacja GitEv | `PLF-045`, ticket-086 i 092 | Uzgodnić zakres indeksu i opublikować raporty; odblokować `PLF-041` |
-| Koru | `PLF-26008`, `PLF-26009`, `PLF-26010` | Dostarczyć 520/521, przekazanie zakresu i jawny kontrakt przyjęcia GitEv |
-| Planfile | `PLF-29432`, `PLF-29433` po `PLF-29322` | Typowany kontrakt health i zależności między repozytoriami |
-| Willman | `PLF-31292`–`PLF-31295`, `PLF-31291` | Istniejące 665–669, obserwacje, kontrolowana refaktoryzacja, ponowny pomiar, kwalifikacja i dokumentacja |
-| Willgui | `PLF-135` | Powiązać widok ticket-029 z właściwą kolejką pomiaru |
-| code2llm | `PLF-22346`, `PLF-22347` | Względny zakres projektu i deterministyczna diagnostyka shotgun_surgery |
-| Projan | `PLF-003`, `PLF-004` | Stabilne odczytowe API, potem inkrementalne odświeżanie |
-| GitEv adapter | `PLF-046` | Przejść na wydane Projan i code2llm po `PLF-043` oraz wskazanych zadaniach bibliotek |
+| GitEv pomiar i G6 | `PLF-043`, `PLF-26088` | done (`PLF-043` [#101](https://github.com/semcod/gitev/pull/101), `G6` [#87](https://github.com/semcod/gitev/pull/87) / `PLF-26088` done) |
+| GitEv poprawki | `GITHUB-89`, `GITHUB-90`, `PLF-009` | `GITHUB-89`/`90` done ([#102](https://github.com/semcod/gitev/pull/102), [#104](https://github.com/semcod/gitev/pull/104)); `PLF-009` oczekuje na przekazanie (`HANDOFF_REQUIRED`) |
+| Dokumentacja GitEv | `PLF-045`, `PLF-041` | done (`PLF-045` [#105](https://github.com/semcod/gitev/pull/105)/[#106](https://github.com/semcod/gitev/pull/106), `PLF-041` zamknięty po wpisie w `docs/README.md`) |
+| Koru | `PLF-26008`–`PLF-26010` | done ([#811](https://github.com/semcod/koru/pull/811)–[#814](https://github.com/semcod/koru/pull/814)) |
+| Planfile | `PLF-29432`, `PLF-29323`, `PLF-29322`, `PLF-29433` | `PLF-29432` ([#628](https://github.com/semcod/planfile/pull/628)), `PLF-29323` oraz CLI ([#632](https://github.com/semcod/planfile/pull/632), [#633](https://github.com/semcod/planfile/pull/633)) done; `PLF-29322`→`PLF-29433` otwarte |
+| Willman | `PLF-31292`–`PLF-31296`, `PLF-31291` | `PLF-31292`–`31293` done ([#917](https://github.com/heyasa/willman/pull/917)–[#923](https://github.com/heyasa/willman/pull/923)); `PLF-31294`→`31295` i `PLF-31296`→`PLF-31291` otwarte |
+| Willgui | `PLF-135` | done ([#35](https://github.com/heyasa/willgui/pull/35)) |
+| code2llm | `PLF-213`, `PLF-22346`, `PLF-22347` | otwarte po uzgodnieniu primary `PLF-213` |
+| Projan | `PLF-005`, `PLF-003`, `PLF-004` + `OneDev PLF-36335` | otwarte (najpierw natywna adopcja `PLF-005` i profil `PLF-36335`) |
+| GitEv adapter | `PLF-046` | blocked po `Projan PLF-003` i `code2llm PLF-22346`/`22347` |
 
 Pełna kolejność, warunki repozytorium i dodatkowe zależności wspólnego pilota znajdują się w Planfile `PLF-048`. Zachować istniejące zadania i ich lokalne dowody.
 
@@ -219,7 +244,7 @@ Operacyjne rozpoczęcie etapu: odczytać właściwy ticket Planfile i faktyczne 
 - Krytyczne obecne ścieżki to dopuszczenie AlgItEx przez właściciela standardu oraz profil OneDev dla przyszłego PR produktowego Grapholog. Obydwie mają istniejące zgłoszenia i jawne węzły Planfile. Aktualizować stan po realnym merge/wdrożeniu, bez powtarzania identycznej deterministycznej odmowy.
 - Grapholog ma osobne działania właściciela dotyczące weryfikacji zaufanego runtime i ustawień gałęzi oraz zaległe docs/logs. Native PR4 jest już zintegrowany przez właściciela; `PLF-042` jest następnym zadaniem produktowym. `PLF-034` i `PLF-035` blokują pełną konformancję końcową; aktualna bramka chronionej publikacji PR4 pozostaje `onedev/local-verify`.
 - Prefact, code2llm i vallm wymagają uzgodnienia stanu właściciela; rekordy `PLF-031`, `PLF-036`, `PLF-038` wskazują istniejące zadania właścicieli zamiast konkurencyjnych alokacji.
-- `PLF-041` zachowuje zależność bezpośredniego indeksowania dokumentu od istniejącej rezerwacji. Link z indeksowanego programu daje dostęp do planu już teraz. Uzgodnienie zakresu wykorzystuje istniejące `PLF-045`.
+- `PLF-041` zakończony po scaleniu `PLF-045` i bezpośrednim wpisie w `docs/README.md`, a `PLF-028`/`PLF-029` (AlgItEx) zostały scalone w [#21](https://github.com/semcod/algitex/pull/21); aktywne blokery to `PLF-031`/`032`/`036`/`038`/`040`, `PLF-009` (`HANDOFF_REQUIRED`), `Projan PLF-005` z `OneDev PLF-36335`, `Willman PLF-31296`, `Planfile PLF-29322` oraz `oqllm/api#98`.
 
 <!-- docs:section ownership -->
 ## Odpowiedzialność
