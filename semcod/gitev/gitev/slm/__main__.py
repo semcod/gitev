@@ -11,6 +11,14 @@ from .run import DEFAULT_MODEL, DEFAULT_URL
 from .stage import stage_extraction
 
 
+def _run_exit_code(result):
+    """Return 0 only when all scheduled SLM run jobs were written cleanly."""
+    jobs = result.get("jobs") if isinstance(result, dict) else None
+    if not isinstance(jobs, list) or not jobs:
+        return 1
+    return 0 if all(isinstance(job, dict) and job.get("status") == "written" for job in jobs) else 1
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
@@ -117,6 +125,8 @@ def main(argv=None):
     print(json.dumps(result, ensure_ascii=False))
     if args.action == "compare":
         return 0 if result["observed_match"] else 1
+    if args.action == "run":
+        return _run_exit_code(result)
 
 
 if __name__ == "__main__":
