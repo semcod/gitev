@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-102",
+  "summary": "Return nonzero CLI exit code for non-written gitev.slm run jobs",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "regression"
+  },
+  "allowedPaths": [
+    "project/ticket-102/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/slm/__main__.py",
+    "semcod/gitev/tests/test_slm_cli_exit.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "26520831c482fb3ab6a319bfbbc6dcfe4c3149e0",
+    "targetBranch": "main",
+    "outcome": "Return nonzero CLI exit code from gitev.slm run whenever any job does not finish written while preserving JSON stdout.",
+    "nonGoals": [
+      "No changes to transport/retry behavior, run.py, or preserved foreign worktrees."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Compute exit code strictly from result['jobs'] status in gitev.slm.__main__ without altering JSON stdout or compare semantics.",
+      "components": [
+        {
+          "name": "gitev-slm-cli",
+          "paths": [
+            "semcod/gitev/gitev/slm/__main__.py",
+            "semcod/gitev/tests/test_slm_cli_exit.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the PR cleanly via git revert."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=semcod/gitev .venv/bin/python -m pytest -q semcod/gitev/tests/test_slm_cli_exit.py"
+        ],
+        "evidence": "CLI exit-code tests verify 0 only on all-written batches and 1 on error/incomplete/rejected/kept/unknown/mixed batches."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=semcod/gitev .venv/bin/python -m pytest -q semcod/gitev/tests/test_slm_cli_exit.py semcod/gitev/tests/test_slm_run.py semcod/gitev/tests/test_slm_planfile.py semcod/gitev/tests/test_slm_compare.py"
+        ],
+        "evidence": "Direct, escalation, Planfile-bound, invalid-arg, and compare CLI suites pass offline."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONPATH=semcod/gitev .venv/bin/python -m pytest -q semcod/gitev/tests",
+          "./project/governance-check.sh --base main",
+          "wellman check"
+        ],
+        "evidence": "Full semcod/gitev pytest suite, governance check, and wellman check pass with 0 errors."
+      }
+    ]
+  }
+}
