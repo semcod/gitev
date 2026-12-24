@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-104",
+  "summary": "Pin snapshot HEAD, scan scope, symbol evidence, and gap report (GV-01)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-104/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/pinned_snapshot.py",
+    "semcod/gitev/tests/test_pinned_snapshot.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "357f4f6fae753723a6eb2ead123e1f8c41007e85",
+    "targetBranch": "main",
+    "outcome": "Add pinned HEAD snapshot evaluator separating deterministic symbol evidence from open gaps and blocking auto-recommendations on stale/incomplete/unknown-language inputs (GV-01).",
+    "nonGoals": [
+      "No live LLM calls, secret logging, or mutating production deployment."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add pinned HEAD snapshot evaluator separating deterministic symbol evidence from open gaps and blocking auto-recommendations on stale/incomplete/unknown-language inputs (GV-01).",
+      "components": [
+        {
+          "name": "pinned_snapshot",
+          "paths": [
+            "semcod/gitev/gitev/pinned_snapshot.py",
+            "semcod/gitev/tests/test_pinned_snapshot.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add semcod/gitev/gitev/pinned_snapshot.py (evaluate_pinned_snapshot)."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=semcod/gitev pytest -q semcod/gitev/tests/test_pinned_snapshot.py"
+        ],
+        "evidence": "semcod/gitev/tests/test_pinned_snapshot.py"
+      }
+    ]
+  }
+}
