@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-107",
+  "summary": "Run PLF-049 three-variant context ablation via OQLLM qwen2.5-coder:14b (GV-03)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-107/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-context-ablation-qwen25-coder-14b.report.json",
+    "semcod/gitev/tests/test_slm_benchmark.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "2d9a3fe1f39a5f3ec8826d73131d004cd0924ca0",
+    "targetBranch": "main",
+    "outcome": "Execute the existing PLF-049 context ablation (none, apifit_minimal, evidence_bundle) on a live model (qwen2.5-coder:14b via api.oqllm.com, after documenting qwen3.5:4b/qwen3:4b 502/401 and deepseek 502 probes) with identical controls and frozen holdout digests, storing the path-sanitized report and regression test (GV-03).",
+    "nonGoals": [
+      "No modification to examples/slm-model-matrix/matrix.json or holdout fixtures, no second benchmark harness, and no USD billing invention."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse existing gitev.slm.benchmark, plan, run, preview, and stage modules directly and commit the measured JSON report under semcod/gitev/docs/ with a schema/invariant test.",
+      "components": [
+        {
+          "name": "ticket-107",
+          "paths": [
+            "semcod/gitev/docs/slm-context-ablation-qwen25-coder-14b.report.json",
+            "semcod/gitev/tests/test_slm_benchmark.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "pytest -q semcod/gitev/tests/test_slm_benchmark.py"
+        ],
+        "evidence": "semcod/gitev/tests/test_slm_benchmark.py"
+      }
+    ]
+  }
+}

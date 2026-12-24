@@ -320,3 +320,35 @@ def test_plf049_context_ablation_plan_and_frozen_holdout_controls():
             holdout_digests=bad_holdout,
             first_attempt_jobs=[],
         )
+
+
+def test_committed_gv03_context_ablation_report_invariants():
+    report_path = Path(__file__).resolve().parents[1] / "docs" / "slm-context-ablation-qwen25-coder-14b.report.json"
+    raw = report_path.read_text(encoding="utf-8")
+    assert "/home/" not in raw
+    report = json.loads(raw)
+    assert report["schema"] == "gitev.slm.context-ablation-report/v1"
+    assert report["planfile_ticket"] == "PLF-049"
+    assert report["r5_2_task"] == "GV-03"
+    assert report["live_model_executed"] is True
+    assert report["execution_authorized"] is False
+    assert report["publication_authorized"] is False
+
+    verified = benchmark.verify_matrix(DEFAULT_MATRIX)
+    controls = report["shared_controls"]
+    assert controls["matrix_sha256"] == verified["matrix_sha256"]
+    assert controls["holdout_policy"] == "frozen_read_only"
+    assert controls["holdout_digests"] == benchmark._holdout_digests(verified["matrix_dir"], verified["matrix"])
+    assert controls["model"] == report["transport"]["model"]
+
+    assert set(report["variants"].keys()) == set(benchmark.CONTEXT_ABLATION_VARIANTS)
+    assert report["variants"]["evidence_bundle"]["matches_canonical_plf049_pin"] is True
+    for variant, entry in report["variants"].items():
+        score = entry["score"]
+        assert score["variant"] == variant
+        assert score["holdout_frozen_verified"] is True
+        assert score["publication_authorized"] is False
+        assert score["first_attempt"]["total"] == 5
+        assert score["abstention"]["total"] == 5
+        assert score["cost"]["status"] == "SCORED"
+        assert score["cost"]["estimated_usd"] is None
