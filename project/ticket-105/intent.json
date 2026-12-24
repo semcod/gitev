@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-105",
+  "summary": "Add gated SLM proposal contract for Config/Adapter/Refactor/No-fit (GV-02)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-105/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/slm_proposal.py",
+    "semcod/gitev/tests/test_slm_proposal.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "357f4f6fae753723a6eb2ead123e1f8c41007e85",
+    "targetBranch": "main",
+    "outcome": "Add gated SLM proposal contract for Config/Adapter/Refactor/No-fit separating worktree diff, tests, rollback, and secret/mutation boundaries (GV-02).",
+    "nonGoals": [
+      "No live LLM calls, network dispatch, secret access, or runtime deployment."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add gated SLM proposal contract for Config/Adapter/Refactor/No-fit separating worktree diff, tests, rollback, and secret/mutation boundaries (GV-02).",
+      "components": [
+        {
+          "name": "ticket-105",
+          "paths": [
+            "semcod/gitev/gitev/slm_proposal.py",
+            "semcod/gitev/tests/test_slm_proposal.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add semcod/gitev/gitev/slm_proposal.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=semcod/gitev pytest -q semcod/gitev/tests/test_slm_proposal.py"
+        ],
+        "evidence": "semcod/gitev/tests/test_slm_proposal.py"
+      }
+    ]
+  }
+}
