@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-106",
+  "summary": "Extend PLF-049 matrix with context ablation profiles and frozen holdout (GV-03)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-106/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/gitev/slm/benchmark.py",
+    "semcod/gitev/tests/test_slm_benchmark.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "cf6ac151fe7fb76376c72bb5e17bb5f7733f039d",
+    "targetBranch": "main",
+    "outcome": "Extend the existing PLF-049 benchmark module (gitev.slm.benchmark) with comparable none/apifit_minimal/evidence_bundle context-ablation plans, frozen holdout digest enforcement, and separate first-attempt/retry/abstention/cost scoring without creating a second benchmark (GV-03).",
+    "nonGoals": [
+      "No second benchmark harness, no mutation of examples/slm-model-matrix/matrix.json digests, and no live LLM benchmark run."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend existing semcod/gitev/gitev/slm/benchmark.py directly with build_context_ablation_plan and score_context_ablation_variant reusing verify_matrix.",
+      "components": [
+        {
+          "name": "ticket-106",
+          "paths": [
+            "semcod/gitev/gitev/slm/benchmark.py",
+            "semcod/gitev/tests/test_slm_benchmark.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add build_context_ablation_plan and score_context_ablation_variant in semcod/gitev/gitev/slm/benchmark.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "pytest -q semcod/gitev/tests/test_slm_benchmark.py"
+        ],
+        "evidence": "semcod/gitev/tests/test_slm_benchmark.py"
+      }
+    ]
+  }
+}
