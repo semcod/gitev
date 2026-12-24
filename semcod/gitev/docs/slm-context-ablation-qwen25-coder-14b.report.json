@@ -1,0 +1,385 @@
+{
+  "schema": "gitev.slm.context-ablation-report/v1",
+  "planfile_ticket": "PLF-049",
+  "r5_2_task": "GV-03",
+  "executed_at": "2026-12-24T12:01:37.495990+00:00",
+  "transport": {
+    "kind": "oqllm-gateway",
+    "url": "https://api.oqllm.com",
+    "model": "qwen2.5-coder:14b",
+    "owned_by": "ollama-upstream"
+  },
+  "model_selection_probes": {
+    "qwen3.5:4b": "HTTP 502 tellmesh_grant_request_failed (tellmesh_status=401)",
+    "qwen3:4b": "HTTP 502 tellmesh_grant_request_failed (tellmesh_status=401)",
+    "deepseek-v4.1-flash-1017": "HTTP 502 upstream_error (upstream_status=502)",
+    "deepseek/deepseek-v4.1-flash-1214": "HTTP 502 upstream_error (upstream_status=502)",
+    "qwen2.5-coder:14b": "OK (200, stop=stop, token usage reported)"
+  },
+  "shared_controls": {
+    "model": "qwen2.5-coder:14b",
+    "matrix_id": "plf-049-synthetic-slm-matrix",
+    "planfile_ticket": "PLF-049",
+    "matrix_sha256": "5ada07411928028479f30c66e95754accb5f6a994c7d0f9ddfd68fb529e66d9d",
+    "plan_pin": "f27d7bf05c3c7c153e10c85eb5067331fb5ae07e62e7e3e0b03446025bf6632c",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1024,
+      "timeout": 300
+    },
+    "holdout_policy": "frozen_read_only",
+    "holdout_digests": {
+      "checks/test_behavior.py": "36eed7a07e9d63cf04a6831e202d20742e57206518d15bf68bc2e5814d669352",
+      "checks/cases.json": "449418ebb11ff62f22ff6b37aa1f44abf6c6238b7ce980fccb71b21787a4e8b8"
+    }
+  },
+  "ablation_plan_schema": "gitev.slm.context-ablation-plan/v1",
+  "variants": {
+    "none": {
+      "context_sha256": null,
+      "plan_pin": "3e8b33e8fa3af674b458a2a7145969493986eb530a004d703bd5e45cd787338e",
+      "matches_canonical_plf049_pin": false,
+      "reused_prior_replies": 5,
+      "score": {
+        "schema": "gitev.slm.context-ablation-score/v1",
+        "planfile_ticket": "PLF-049",
+        "variant": "none",
+        "holdout_frozen_verified": true,
+        "first_attempt": {
+          "passed": 1,
+          "total": 5,
+          "status": "SCORED"
+        },
+        "retry": {
+          "passed": 0,
+          "total": 0,
+          "status": "EMPTY"
+        },
+        "abstention": {
+          "count": 0,
+          "total": 5,
+          "status": "SCORED"
+        },
+        "cost": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_ms": 0,
+          "estimated_usd": null,
+          "status": "SCORED"
+        },
+        "publication_authorized": false
+      },
+      "first_attempt_jobs": [
+        {
+          "symbol": "ticket_id",
+          "status": "kept_reused",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": false,
+          "input_tokens": null,
+          "output_tokens": null,
+          "ms": null,
+          "warnings": [],
+          "answer_sha256": null,
+          "error": "AssertionError: 9 is not None"
+        },
+        {
+          "symbol": "parse_log",
+          "status": "kept_reused",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": true,
+          "input_tokens": null,
+          "output_tokens": null,
+          "ms": null,
+          "warnings": [],
+          "answer_sha256": null,
+          "error": null
+        },
+        {
+          "symbol": "batches",
+          "status": "kept_reused",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": false,
+          "input_tokens": null,
+          "output_tokens": null,
+          "ms": null,
+          "warnings": [],
+          "answer_sha256": null,
+          "error": "TypeError: object of type 'list_iterator' has no len()"
+        },
+        {
+          "symbol": "unique",
+          "status": "kept_reused",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": false,
+          "input_tokens": null,
+          "output_tokens": null,
+          "ms": null,
+          "warnings": [],
+          "answer_sha256": null,
+          "error": "TypeError: unhashable type: 'list'"
+        },
+        {
+          "symbol": "retry_delay",
+          "status": "kept_reused",
+          "compile_ok": true,
+          "visible_examples_ok": null,
+          "passed": false,
+          "input_tokens": null,
+          "output_tokens": null,
+          "ms": null,
+          "warnings": [],
+          "answer_sha256": null,
+          "error": "TimeoutExpired: evaluation exceeded 10s"
+        }
+      ],
+      "retry_jobs": []
+    },
+    "apifit_minimal": {
+      "context_sha256": "9a477aafb7117a704953c9aa912d72f5501ce4f36edef33da0617e24c1597584",
+      "plan_pin": "d8ddad046c6fc49911ee6fd5e71690d81a113540f4e38949d01d3bd44d8ceaf6",
+      "matches_canonical_plf049_pin": false,
+      "reused_prior_replies": 0,
+      "score": {
+        "schema": "gitev.slm.context-ablation-score/v1",
+        "planfile_ticket": "PLF-049",
+        "variant": "apifit_minimal",
+        "holdout_frozen_verified": true,
+        "first_attempt": {
+          "passed": 1,
+          "total": 5,
+          "status": "SCORED"
+        },
+        "retry": {
+          "passed": 0,
+          "total": 2,
+          "status": "SCORED"
+        },
+        "abstention": {
+          "count": 2,
+          "total": 5,
+          "status": "SCORED"
+        },
+        "cost": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_ms": 161559,
+          "estimated_usd": null,
+          "status": "SCORED"
+        },
+        "publication_authorized": false
+      },
+      "first_attempt_jobs": [
+        {
+          "symbol": "ticket_id",
+          "status": "error",
+          "passed": false,
+          "input_tokens": null,
+          "output_tokens": null,
+          "ms": 60178,
+          "error": "HTTPError: HTTP Error 504: Gateway Time-out"
+        },
+        {
+          "symbol": "parse_log",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": true,
+          "input_tokens": 154,
+          "output_tokens": 71,
+          "ms": 38283,
+          "warnings": [
+            "markdown-fence-stripped",
+            "local-import-relocated"
+          ],
+          "answer_sha256": "c81b30c2b686debd851f0dd117dcd8c8e07b1c063e681ca56419052651f5a65d",
+          "error": null
+        },
+        {
+          "symbol": "batches",
+          "status": "rejected",
+          "passed": false,
+          "input_tokens": 148,
+          "output_tokens": 116,
+          "ms": 24647,
+          "error": "expected one function"
+        },
+        {
+          "symbol": "unique",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": false,
+          "input_tokens": 136,
+          "output_tokens": 45,
+          "ms": 6449,
+          "warnings": [
+            "markdown-fence-stripped"
+          ],
+          "answer_sha256": "1c4d6bfa4925ff72d1c969b6fbdb9f399956d53004b36d920a02939d5752a89f",
+          "error": "TypeError: unhashable type: 'list'"
+        },
+        {
+          "symbol": "retry_delay",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": null,
+          "passed": false,
+          "input_tokens": 169,
+          "output_tokens": 40,
+          "ms": 6381,
+          "warnings": [
+            "markdown-fence-stripped"
+          ],
+          "answer_sha256": "7f06fc91fc932cbb0f5c4dc5454dcb9d51d4498df9a415016bdc6ec3586fa5e7",
+          "error": "TimeoutExpired: evaluation exceeded 10s"
+        }
+      ],
+      "retry_jobs": [
+        {
+          "symbol": "ticket_id",
+          "status": "rejected",
+          "passed": false,
+          "input_tokens": 174,
+          "output_tokens": 52,
+          "ms": 11247,
+          "error": "expected one function"
+        },
+        {
+          "symbol": "batches",
+          "status": "rejected",
+          "passed": false,
+          "input_tokens": 169,
+          "output_tokens": 116,
+          "ms": 14374,
+          "error": "expected one function"
+        }
+      ]
+    },
+    "evidence_bundle": {
+      "context_sha256": "11edbce2c137d82759b847f2a4e5e005bc8e05574acdd32130991e986336a008",
+      "plan_pin": "f27d7bf05c3c7c153e10c85eb5067331fb5ae07e62e7e3e0b03446025bf6632c",
+      "matches_canonical_plf049_pin": true,
+      "reused_prior_replies": 0,
+      "score": {
+        "schema": "gitev.slm.context-ablation-score/v1",
+        "planfile_ticket": "PLF-049",
+        "variant": "evidence_bundle",
+        "holdout_frozen_verified": true,
+        "first_attempt": {
+          "passed": 5,
+          "total": 5,
+          "status": "SCORED"
+        },
+        "retry": {
+          "passed": 0,
+          "total": 0,
+          "status": "EMPTY"
+        },
+        "abstention": {
+          "count": 0,
+          "total": 5,
+          "status": "SCORED"
+        },
+        "cost": {
+          "input_tokens": 1010,
+          "output_tokens": 275,
+          "total_ms": 116813,
+          "estimated_usd": null,
+          "status": "SCORED"
+        },
+        "publication_authorized": false
+      },
+      "first_attempt_jobs": [
+        {
+          "symbol": "ticket_id",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": true,
+          "input_tokens": 209,
+          "output_tokens": 47,
+          "ms": 6794,
+          "warnings": [
+            "markdown-fence-stripped",
+            "local-import-relocated"
+          ],
+          "answer_sha256": "64eb3675510997559fe52ad017f05971a5a0f44c6f791c2ca1c0a43b5a5487e2",
+          "error": null
+        },
+        {
+          "symbol": "parse_log",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": true,
+          "input_tokens": 200,
+          "output_tokens": 51,
+          "ms": 7775,
+          "warnings": [
+            "markdown-fence-stripped"
+          ],
+          "answer_sha256": "25a8b23baafa7321999e07af025154ea99bbd342a7f041f86b697719aac858eb",
+          "error": null
+        },
+        {
+          "symbol": "batches",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": true,
+          "input_tokens": 200,
+          "output_tokens": 89,
+          "ms": 26285,
+          "warnings": [
+            "markdown-fence-stripped"
+          ],
+          "answer_sha256": "1a9b7a392afad21dc0160cdadd6eb6bafca125835e146ebc8a475f2dc11f0386",
+          "error": null
+        },
+        {
+          "symbol": "unique",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": true,
+          "input_tokens": 167,
+          "output_tokens": 35,
+          "ms": 53681,
+          "warnings": [
+            "markdown-fence-stripped"
+          ],
+          "answer_sha256": "ba9874dd8ffc1082234f7e40b810194fb2f70110cb8af02d25f666c77069ddac",
+          "error": null
+        },
+        {
+          "symbol": "retry_delay",
+          "status": "written",
+          "compile_ok": true,
+          "visible_examples_ok": false,
+          "passed": true,
+          "input_tokens": 234,
+          "output_tokens": 53,
+          "ms": 22278,
+          "warnings": [
+            "markdown-fence-stripped"
+          ],
+          "answer_sha256": "5ee787f547a7e25968f4f7bf9e6d90aa31a5971087df13bb3487f746f63bf7eb",
+          "error": null
+        }
+      ],
+      "retry_jobs": []
+    }
+  },
+  "cost_note": "Gateway did not return per-call USD billing; estimated_usd is reported honestly as null. Token counts and latency are measured verbatim (for variant 'none', cached replies from the immediately preceding identical run were reused without re-dispatch, so token/latency fields are null where gitev.slm.run reports status=kept).",
+  "retry_policy": "Maximum 1 bounded retry strictly for preview-rejected, incomplete, or errored jobs without revealing frozen holdout test cases.",
+  "evaluation_isolation": "Local Python subprocess evaluation with 10s timeout (no Docker image supplied); frozen holdout digests verified unchanged after every variant.",
+  "live_model_executed": true,
+  "execution_authorized": false,
+  "publication_authorized": false
+}
