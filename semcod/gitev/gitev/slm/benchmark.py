@@ -615,6 +615,132 @@ def run_matrix(out_dir, *, matrix_path=DEFAULT_MATRIX, model=DEFAULT_MODEL,
     return report
 
 
+CONTEXT_ABLATION_VARIANTS = ("none", "apifit_minimal", "evidence_bundle")
+HOLDOUT_POLICY = "frozen_read_only"
+_SHA256_HEX_RE = re.compile(r"[a-f0-9]{64}")
+
+
+def _holdout_digests(matrix_dir, matrix):
+    files = matrix.get("files") or {}
+    targets = [matrix.get("behavior_test_file"), matrix.get("cases_file")]
+    digests = {}
+    for rel in targets:
+        if not rel or rel not in files:
+            raise ValueError(f"missing pinned holdout entry in matrix: {rel!r}")
+        target = _safe_relpath(matrix_dir, rel)
+        actual = digest_bytes(target.read_bytes())
+        if actual != files[rel]:
+            raise ValueError(f"holdout drift detected for {rel}: {actual} != {files[rel]}")
+        digests[rel] = actual
+    return digests
+
+
+def build_context_ablation_plan(matrix_path=DEFAULT_MATRIX, *, model=DEFAULT_MODEL,
+                                apifit_context_sha256=None, evidence_bundle_sha256=None):
+    """Extend PLF-049 matrix with comparable context-ablation variants and a frozen holdout lock."""
+    verified = verify_matrix(matrix_path)
+    matrix = verified["matrix"]
+    holdout = _holdout_digests(verified["matrix_dir"], matrix)
+    context_map = {
+        "none": None,
+        "apifit_minimal": apifit_context_sha256,
+        "evidence_bundle": evidence_bundle_sha256,
+    }
+    shared_controls = {
+        "model": model,
+        "matrix_id": matrix["id"],
+        "planfile_ticket": matrix["planfile_ticket"],
+        "matrix_sha256": verified["matrix_sha256"],
+        "plan_pin": matrix["expected_plan_pin"],
+        "generation_options": dict(matrix["generation_options"]),
+        "holdout_policy": HOLDOUT_POLICY,
+        "holdout_digests": holdout,
+    }
+    variants = []
+    for name in CONTEXT_ABLATION_VARIANTS:
+        ctx_sha = context_map[name]
+        if ctx_sha is not None and not (isinstance(ctx_sha, str) and _SHA256_HEX_RE.fullmatch(ctx_sha)):
+            raise ValueError(f"invalid SHA-256 digest for context variant {name!r}")
+        context_available = (name == "none") or (ctx_sha is not None)
+        variants.append({
+            "variant": name,
+            "context_sha256": ctx_sha,
+            "context_available": context_available,
+            "status": "READY_NOT_RUN" if context_available else "BLOCKED_MISSING_CONTEXT",
+            "first_attempt": {"passed": None, "total": None, "status": "NOT_RUN"},
+            "retry": {"passed": None, "total": None, "status": "NOT_RUN"},
+            "abstention": {"count": None, "total": None, "status": "NOT_RUN"},
+            "cost": {
+                "input_tokens": None,
+                "output_tokens": None,
+                "total_ms": None,
+                "estimated_usd": None,
+                "status": "NOT_RUN",
+            },
+        })
+    return {
+        "schema": "gitev.slm.context-ablation-plan/v1",
+        "extends_matrix_schema": matrix["schema"],
+        "planfile_ticket": matrix["planfile_ticket"],
+        "shared_controls": shared_controls,
+        "variants": variants,
+        "live_model_executed": False,
+        "publication_authorized": False,
+    }
+
+
+def score_context_ablation_variant(ablation_plan, variant, *, model, matrix_sha256,
+                                   generation_options, holdout_digests, first_attempt_jobs,
+                                   retry_jobs=(), abstention_count=0, estimated_usd=None):
+    """Aggregate one variant's separated metrics while enforcing shared controls and frozen holdout."""
+    if variant not in CONTEXT_ABLATION_VARIANTS:
+        raise ValueError(f"unknown context ablation variant: {variant!r}")
+    controls = ablation_plan["shared_controls"]
+    if model != controls["model"]:
+        raise ValueError(f"model mismatch: {model!r} != {controls['model']!r}")
+    if matrix_sha256 != controls["matrix_sha256"]:
+        raise ValueError("matrix_sha256 mismatch across ablation variants")
+    if dict(generation_options) != dict(controls["generation_options"]):
+        raise ValueError("generation_options mismatch (seed/temperature/limits must match)")
+    if dict(holdout_digests) != dict(controls["holdout_digests"]):
+        raise ValueError("holdout drift detected; frozen holdout must remain unchanged")
+    if isinstance(abstention_count, bool) or not isinstance(abstention_count, int) or abstention_count < 0:
+        raise ValueError("abstention_count must be a non-negative integer")
+
+    first_list = list(first_attempt_jobs)
+    retry_list = list(retry_jobs)
+    total_jobs = len(first_list)
+    if abstention_count > total_jobs:
+        raise ValueError("abstention_count cannot exceed total first-attempt jobs")
+
+    def _bucket(rows):
+        passed = sum(1 for row in rows if row.get("passed") is True)
+        return {"passed": passed, "total": len(rows), "status": "SCORED" if rows else "EMPTY"}
+
+    all_rows = first_list + retry_list
+    has_tokens = all(
+        isinstance(r.get("input_tokens"), int) and isinstance(r.get("output_tokens"), int)
+        for r in all_rows
+    )
+    return {
+        "schema": "gitev.slm.context-ablation-score/v1",
+        "planfile_ticket": controls["planfile_ticket"],
+        "variant": variant,
+        "holdout_frozen_verified": True,
+        "first_attempt": _bucket(first_list),
+        "retry": _bucket(retry_list),
+        "abstention": {"count": abstention_count, "total": total_jobs, "status": "SCORED"},
+        "cost": {
+            "input_tokens": sum(r["input_tokens"] for r in all_rows) if has_tokens else None,
+            "output_tokens": sum(r["output_tokens"] for r in all_rows) if has_tokens else None,
+            "total_ms": sum(r.get("ms", 0) for r in all_rows if isinstance(r.get("ms"), int)),
+            "estimated_usd": estimated_usd,
+            "status": "SCORED",
+        },
+        "publication_authorized": False,
+    }
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--matrix", type=Path, default=DEFAULT_MATRIX)

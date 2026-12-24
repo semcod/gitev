@@ -245,3 +245,78 @@ def test_sanitize_report_removes_host_paths(tmp_path):
     serialized = json.dumps(clean)
     assert str(tmp_path) not in serialized
     assert "/home/" not in serialized
+
+
+def test_plf049_context_ablation_plan_and_frozen_holdout_controls():
+    ctx_a = "1" * 64
+    ctx_b = "2" * 64
+    ablation = benchmark.build_context_ablation_plan(
+        DEFAULT_MATRIX,
+        model="qwen3.5:4b",
+        apifit_context_sha256=ctx_a,
+    )
+    assert ablation["planfile_ticket"] == "PLF-049"
+    assert ablation["live_model_executed"] is False
+    assert ablation["shared_controls"]["holdout_policy"] == "frozen_read_only"
+    assert len(ablation["variants"]) == 3
+    by_name = {v["variant"]: v for v in ablation["variants"]}
+    assert by_name["none"]["status"] == "READY_NOT_RUN"
+    assert by_name["apifit_minimal"]["status"] == "READY_NOT_RUN"
+    assert by_name["evidence_bundle"]["status"] == "BLOCKED_MISSING_CONTEXT"
+    assert by_name["none"]["first_attempt"]["status"] == "NOT_RUN"
+    assert by_name["none"]["retry"]["status"] == "NOT_RUN"
+    assert by_name["none"]["abstention"]["status"] == "NOT_RUN"
+    assert by_name["none"]["cost"]["status"] == "NOT_RUN"
+
+    full = benchmark.build_context_ablation_plan(
+        DEFAULT_MATRIX,
+        model="qwen3.5:4b",
+        apifit_context_sha256=ctx_a,
+        evidence_bundle_sha256=ctx_b,
+    )
+    controls = full["shared_controls"]
+    scored = benchmark.score_context_ablation_variant(
+        full,
+        "apifit_minimal",
+        model=controls["model"],
+        matrix_sha256=controls["matrix_sha256"],
+        generation_options=controls["generation_options"],
+        holdout_digests=controls["holdout_digests"],
+        first_attempt_jobs=[
+            {"passed": True, "input_tokens": 100, "output_tokens": 20, "ms": 50},
+            {"passed": False, "input_tokens": 110, "output_tokens": 25, "ms": 60},
+        ],
+        retry_jobs=[{"passed": True, "input_tokens": 130, "output_tokens": 30, "ms": 70}],
+        abstention_count=1,
+        estimated_usd=0.0,
+    )
+    assert scored["holdout_frozen_verified"] is True
+    assert scored["first_attempt"] == {"passed": 1, "total": 2, "status": "SCORED"}
+    assert scored["retry"] == {"passed": 1, "total": 1, "status": "SCORED"}
+    assert scored["abstention"] == {"count": 1, "total": 2, "status": "SCORED"}
+    assert scored["cost"]["input_tokens"] == 340
+    assert scored["cost"]["output_tokens"] == 75
+    assert scored["cost"]["total_ms"] == 180
+    assert scored["publication_authorized"] is False
+
+    # Mutated seed or holdout must be rejected fail-closed.
+    bad_opts = {**controls["generation_options"], "seed": 99}
+    with pytest.raises(ValueError, match="generation_options mismatch"):
+        benchmark.score_context_ablation_variant(
+            full, "none",
+            model=controls["model"],
+            matrix_sha256=controls["matrix_sha256"],
+            generation_options=bad_opts,
+            holdout_digests=controls["holdout_digests"],
+            first_attempt_jobs=[],
+        )
+    bad_holdout = {**controls["holdout_digests"], "checks/cases.json": "0" * 64}
+    with pytest.raises(ValueError, match="holdout drift"):
+        benchmark.score_context_ablation_variant(
+            full, "none",
+            model=controls["model"],
+            matrix_sha256=controls["matrix_sha256"],
+            generation_options=controls["generation_options"],
+            holdout_digests=bad_holdout,
+            first_attempt_jobs=[],
+        )
