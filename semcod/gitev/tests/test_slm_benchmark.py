@@ -350,5 +350,42 @@ def test_committed_gv03_context_ablation_report_invariants():
         assert score["publication_authorized"] is False
         assert score["first_attempt"]["total"] == 5
         assert score["abstention"]["total"] == 5
-        assert score["cost"]["status"] == "SCORED"
         assert score["cost"]["estimated_usd"] is None
+        assert score == benchmark.score_context_ablation_variant(
+            {"shared_controls": controls}, variant, model=controls["model"], matrix_sha256=controls["matrix_sha256"],
+            generation_options=controls["generation_options"], holdout_digests=controls["holdout_digests"],
+            first_attempt_jobs=entry["first_attempt_jobs"], retry_jobs=entry.get("retry_jobs", []),
+            abstention_count=score["abstention"]["count"])
+    assert {name: entry["score"]["comparable"] for name, entry in report["variants"].items()} == {
+        "none": False, "apifit_minimal": False, "evidence_bundle": True}
+    assert report["variants"]["none"]["score"]["cost"]["total_ms"] is None
+
+
+@pytest.mark.parametrize(("change", "expected"), [
+    ({}, (0, 0, True, 50, "SCORED")),
+    ({"status": "kept_reused", "ms": None}, (1, 0, False, None, "INCOMPLETE")),
+    ({"status": "kept"}, (1, 0, False, 50, "SCORED")),
+    ({"status": "error", "input_tokens": None}, (0, 1, False, 50, "INCOMPLETE")),
+    ({"status": "rejected"}, (0, 0, True, 50, "SCORED")),
+    ({"ms": True}, (0, 0, True, None, "INCOMPLETE")),
+])
+def test_ablation_score_does_not_hide_replays_errors_or_missing_measurements(change, expected):
+    plan = benchmark.build_context_ablation_plan(DEFAULT_MATRIX)
+    controls = plan["shared_controls"]
+    row = {"status": "written", "passed": True, "input_tokens": 1, "output_tokens": 1, "ms": 25}
+    second = {**row, **change}
+    for first, retry in (([row, second], []), ([row], [second])):
+        score = benchmark.score_context_ablation_variant(
+            plan, "none", model=controls["model"], matrix_sha256=controls["matrix_sha256"],
+            generation_options=controls["generation_options"], holdout_digests=controls["holdout_digests"],
+            first_attempt_jobs=first, retry_jobs=retry)
+        assert (score["replayed"]["count"], score["errors"]["count"], score["comparable"],
+                score["cost"]["total_ms"], score["cost"]["status"]) == expected
+
+
+def test_ablation_call_order_is_counterbalanced():
+    orders = benchmark.build_context_ablation_plan(DEFAULT_MATRIX)["call_order"]
+    pairs = [pair for order in orders for pair in zip(order, order[1:])]
+    for variant in benchmark.CONTEXT_ABLATION_VARIANTS:
+        assert [sum(order[place] == variant for order in orders) for place in range(3)] == [2, 2, 2]
+        assert {pairs.count((variant, other)) for other in benchmark.CONTEXT_ABLATION_VARIANTS if other != variant} == {2}

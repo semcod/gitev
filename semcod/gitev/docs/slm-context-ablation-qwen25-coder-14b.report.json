@@ -43,7 +43,7 @@
       "matches_canonical_plf049_pin": false,
       "reused_prior_replies": 5,
       "score": {
-        "schema": "gitev.slm.context-ablation-score/v1",
+        "schema": "gitev.slm.context-ablation-score/v2",
         "planfile_ticket": "PLF-049",
         "variant": "none",
         "holdout_frozen_verified": true,
@@ -62,12 +62,21 @@
           "total": 5,
           "status": "SCORED"
         },
+        "replayed": {
+          "count": 5,
+          "total": 5
+        },
+        "errors": {
+          "count": 0,
+          "total": 5
+        },
+        "comparable": false,
         "cost": {
           "input_tokens": null,
           "output_tokens": null,
-          "total_ms": 0,
+          "total_ms": null,
           "estimated_usd": null,
-          "status": "SCORED"
+          "status": "INCOMPLETE"
         },
         "publication_authorized": false
       },
@@ -146,7 +155,7 @@
       "matches_canonical_plf049_pin": false,
       "reused_prior_replies": 0,
       "score": {
-        "schema": "gitev.slm.context-ablation-score/v1",
+        "schema": "gitev.slm.context-ablation-score/v2",
         "planfile_ticket": "PLF-049",
         "variant": "apifit_minimal",
         "holdout_frozen_verified": true,
@@ -161,16 +170,25 @@
           "status": "SCORED"
         },
         "abstention": {
-          "count": 2,
+          "count": 1,
           "total": 5,
           "status": "SCORED"
         },
+        "replayed": {
+          "count": 0,
+          "total": 7
+        },
+        "errors": {
+          "count": 1,
+          "total": 7
+        },
+        "comparable": false,
         "cost": {
           "input_tokens": null,
           "output_tokens": null,
           "total_ms": 161559,
           "estimated_usd": null,
-          "status": "SCORED"
+          "status": "INCOMPLETE"
         },
         "publication_authorized": false
       },
@@ -267,7 +285,7 @@
       "matches_canonical_plf049_pin": true,
       "reused_prior_replies": 0,
       "score": {
-        "schema": "gitev.slm.context-ablation-score/v1",
+        "schema": "gitev.slm.context-ablation-score/v2",
         "planfile_ticket": "PLF-049",
         "variant": "evidence_bundle",
         "holdout_frozen_verified": true,
@@ -286,6 +304,15 @@
           "total": 5,
           "status": "SCORED"
         },
+        "replayed": {
+          "count": 0,
+          "total": 5
+        },
+        "errors": {
+          "count": 0,
+          "total": 5
+        },
+        "comparable": true,
         "cost": {
           "input_tokens": 1010,
           "output_tokens": 275,
@@ -381,5 +408,12 @@
   "evaluation_isolation": "Local Python subprocess evaluation with 10s timeout (no Docker image supplied); frozen holdout digests verified unchanged after every variant.",
   "live_model_executed": true,
   "execution_authorized": false,
-  "publication_authorized": false
+  "publication_authorized": false,
+  "corrections": [
+    {
+      "date": "2026-12-25",
+      "ticket": "ticket-108",
+      "text": "Scores were computed again from the unchanged job rows. Variant 'none' reused earlier replies, so its time is unknown (null, not 0). In 'apifit_minimal' the HTTP 504 of the gateway is an error of the transport, not an abstention of the model. Neither variant is comparable with 'evidence_bundle', and the report does not show that a context improved the result. All variants ran one after another, not in the planned call order."
+    }
+  ]
 }
