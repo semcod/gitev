@@ -1,6 +1,7 @@
 """Repeatable synthetic SLM matrix and baseline runner over GitEv's bounded workflow."""
 import argparse
 import importlib.metadata
+import itertools
 import json
 import os
 from pathlib import Path
@@ -683,6 +684,8 @@ def build_context_ablation_plan(matrix_path=DEFAULT_MATRIX, *, model=DEFAULT_MOD
         "extends_matrix_schema": matrix["schema"],
         "planfile_ticket": matrix["planfile_ticket"],
         "shared_controls": shared_controls,
+        # Job number i uses row i modulo 6. Equal positions need a multiple of 6 jobs or repeated rounds.
+        "call_order": [list(order) for order in itertools.permutations(CONTEXT_ABLATION_VARIANTS)],
         "variants": variants,
         "live_model_executed": False,
         "publication_authorized": False,
@@ -692,7 +695,11 @@ def build_context_ablation_plan(matrix_path=DEFAULT_MATRIX, *, model=DEFAULT_MOD
 def score_context_ablation_variant(ablation_plan, variant, *, model, matrix_sha256,
                                    generation_options, holdout_digests, first_attempt_jobs,
                                    retry_jobs=(), abstention_count=0, estimated_usd=None):
-    """Aggregate one variant's separated metrics while enforcing shared controls and frozen holdout."""
+    """Aggregate one variant's separated metrics while enforcing shared controls and frozen holdout.
+
+    A reused reply (``status`` "kept" or "kept_reused") and a transport error ("error") are not results of this
+    run of the model, so a variant that has one is not ``comparable``. An unknown time or token count makes the sum null.
+    """
     if variant not in CONTEXT_ABLATION_VARIANTS:
         raise ValueError(f"unknown context ablation variant: {variant!r}")
     controls = ablation_plan["shared_controls"]
@@ -718,24 +725,33 @@ def score_context_ablation_variant(ablation_plan, variant, *, model, matrix_sha2
         return {"passed": passed, "total": len(rows), "status": "SCORED" if rows else "EMPTY"}
 
     all_rows = first_list + retry_list
-    has_tokens = all(
-        isinstance(r.get("input_tokens"), int) and isinstance(r.get("output_tokens"), int)
-        for r in all_rows
-    )
+
+    def _count(*statuses):
+        return sum(1 for row in all_rows if row.get("status") in statuses)
+
+    def _sum(field):
+        values = [row.get(field) for row in all_rows]
+        return sum(values) if values and all(type(value) is int for value in values) else None
+
+    replayed, errors = _count("kept", "kept_reused"), _count("error")
+    measured = {field: _sum(field) for field in ("input_tokens", "output_tokens", "ms")}
     return {
-        "schema": "gitev.slm.context-ablation-score/v1",
+        "schema": "gitev.slm.context-ablation-score/v2",
         "planfile_ticket": controls["planfile_ticket"],
         "variant": variant,
         "holdout_frozen_verified": True,
         "first_attempt": _bucket(first_list),
         "retry": _bucket(retry_list),
         "abstention": {"count": abstention_count, "total": total_jobs, "status": "SCORED"},
+        "replayed": {"count": replayed, "total": len(all_rows)},
+        "errors": {"count": errors, "total": len(all_rows)},
+        "comparable": bool(first_list) and replayed == 0 and errors == 0,
         "cost": {
-            "input_tokens": sum(r["input_tokens"] for r in all_rows) if has_tokens else None,
-            "output_tokens": sum(r["output_tokens"] for r in all_rows) if has_tokens else None,
-            "total_ms": sum(r.get("ms", 0) for r in all_rows if isinstance(r.get("ms"), int)),
+            "input_tokens": measured["input_tokens"],
+            "output_tokens": measured["output_tokens"],
+            "total_ms": measured["ms"],
             "estimated_usd": estimated_usd,
-            "status": "SCORED",
+            "status": "INCOMPLETE" if None in measured.values() else "SCORED",
         },
         "publication_authorized": False,
     }

@@ -1,0 +1,79 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-108",
+  "summary": "Separate replayed replies and gateway errors in the context ablation (GV-03)",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-108/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/docs/slm-context-ablation-qwen25-coder-14b.report.json",
+    "semcod/gitev/gitev/slm/benchmark.py",
+    "semcod/gitev/tests/test_slm_benchmark.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "26db6d4791baa852a0ff344279d660b037d7174e",
+    "targetBranch": "main",
+    "outcome": "The context ablation score reports replayed replies, transport errors and missing measurements separately.",
+    "nonGoals": [
+      "No new model run",
+      "No second benchmark",
+      "No change of the matrix or holdout"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Derive the new fields from the job rows and compute the committed scores again; the raw rows stay unchanged.",
+      "components": [
+        {
+          "name": "slm-benchmark",
+          "paths": [
+            "semcod/gitev/gitev/slm/benchmark.py",
+            "semcod/gitev/tests/test_slm_benchmark.py",
+            "semcod/gitev/docs/slm-context-ablation-qwen25-coder-14b.report.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Score schema v2 and call_order in the plan."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=semcod/gitev python -m pytest -q semcod/gitev/tests/test_slm_benchmark.py"
+        ],
+        "evidence": "semcod/gitev/tests/test_slm_benchmark.py"
+      }
+    ]
+  }
+}
