@@ -1,0 +1,79 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-109",
+  "summary": "Plan only Code DSL symbols that the pinned commit confirms (adopt-04)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-109/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "semcod/gitev/CODE-DSL-TARGETS.md",
+    "semcod/gitev/gitev/code_dsl_targets.py",
+    "semcod/gitev/tests/test_code_dsl_targets.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "26db6d4791baa852a0ff344279d660b037d7174e",
+    "targetBranch": "main",
+    "outcome": "A Code DSL symbol becomes a slice target only when the pinned commit confirms it.",
+    "nonGoals": [
+      "No model run and no code execution",
+      "No second Code DSL validator",
+      "No other languages"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Read the file from the Git commit, reuse the function list of gitev.slm and return its digest-bound target format.",
+      "components": [
+        {
+          "name": "code-dsl-targets",
+          "paths": [
+            "semcod/gitev/gitev/code_dsl_targets.py",
+            "semcod/gitev/tests/test_code_dsl_targets.py",
+            "semcod/gitev/CODE-DSL-TARGETS.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add gitev.code_dsl_targets."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=semcod/gitev python -m pytest -q semcod/gitev/tests/test_code_dsl_targets.py"
+        ],
+        "evidence": "semcod/gitev/tests/test_code_dsl_targets.py"
+      }
+    ]
+  }
+}
