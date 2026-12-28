@@ -14,6 +14,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -28,6 +29,9 @@ from worktree_overlap_check import globs_may_overlap, path_ignored
 
 SCHEMA = "new-project.work-start-report/v1"
 CODE = "GOV-WORK-START-001"
+ACCEPT_KNOWN_CAUSES = "NEW_PROJECT_ACCEPT_KNOWN_CAUSES"
+KNOWN_CAUSES_SECONDS = 10
+KNOWN_CAUSES_SHOWN = 5
 TICKET = re.compile(r"^ticket[/-]([0-9]{3,})(?:[-/].*)?$")
 TRACKING = ("project/ticket-*/**", "project/TICKETS.md", "TODO.md")
 
@@ -376,6 +380,102 @@ WELLMAN_SCAFFOLD_VERSION_RE = re.compile(
     r"(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\Z"
 )
+LEGACY_TICKET_CARRIER_KEYS = frozenset({
+    "activeStatuses",
+    "closedStatuses",
+    "directoryPattern",
+    "implementationStates",
+    "intentFile",
+    "nonActiveStatuses",
+    "requiredAgentFiles",
+    "requiredFiles",
+    "root",
+})
+
+
+def _is_valid_legacy_ticket_carrier(ticket):
+    return (
+        isinstance(ticket, dict)
+        and set(ticket) == LEGACY_TICKET_CARRIER_KEYS
+        and all(isinstance(ticket[key], str) for key in ("directoryPattern", "intentFile", "root"))
+        and all(
+            isinstance(ticket[key], list) and all(isinstance(item, str) for item in ticket[key])
+            for key in (
+                "activeStatuses",
+                "closedStatuses",
+                "implementationStates",
+                "nonActiveStatuses",
+                "requiredAgentFiles",
+                "requiredFiles",
+            )
+        )
+    )
+
+
+DOCS_POLICY_PATH = ".governance/docs.json"
+DOCS_POLICY_KEYS = frozenset({
+    "schema",
+    "repository",
+    "standard",
+    "source_revision",
+    "policy_sha256",
+})
+
+
+def _unique_json_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+def _verify_committed_docs_policy(root, head):
+    """Accept only an exact, unchanged wellmanifest/docs adoption policy."""
+    entry = git(root, "ls-tree", "-z", head, "--", DOCS_POLICY_PATH)
+    rows = [row for row in entry.split("\0") if row]
+    if len(rows) != 1 or "\t" not in rows[0]:
+        raise ObservationError("Untracked scaffold cannot replace committed governance")
+    meta, rel = rows[0].split("\t", 1)
+    parts = meta.split(" ")
+    if len(parts) != 3 or parts[0] != "100644" or parts[1] != "blob" or rel != DOCS_POLICY_PATH:
+        raise ObservationError("Untracked scaffold cannot replace committed governance")
+    committed_bytes = git(root, "cat-file", "blob", parts[2]).encode("utf-8", "surrogateescape")
+    try:
+        document = json.loads(committed_bytes.decode("utf-8"), object_pairs_hook=_unique_json_pairs)
+    except (UnicodeDecodeError, ValueError) as error:
+        raise ObservationError("Untracked scaffold cannot replace committed governance") from error
+    if (
+        not isinstance(document, dict)
+        or set(document) != DOCS_POLICY_KEYS
+        or document.get("schema") != "wellmanifest.docs/adoption/v1"
+        or document.get("standard") != "wellmanifest/docs"
+        or not isinstance(document.get("repository"), str)
+        or REPOSITORY_REF.fullmatch(document["repository"]) is None
+        or not isinstance(document.get("source_revision"), str)
+        or re.fullmatch(r"[0-9a-f]{40}", document["source_revision"]) is None
+        or not isinstance(document.get("policy_sha256"), str)
+        or re.fullmatch(r"[0-9a-f]{64}", document["policy_sha256"]) is None
+    ):
+        raise ObservationError("Untracked scaffold cannot replace committed governance")
+    origin_url = git(root, "remote", "get-url", "origin", optional=True)
+    if origin_url:
+        origin_match = re.search(
+            r"^(?:https?://[^/]+/|ssh://[^/]+/|git@[^:]+:)([^/:]+/[^/]+?)(?:\.git)?$",
+            origin_url.strip(),
+        )
+        if origin_match and REPOSITORY_REF.fullmatch(origin_match.group(1)):
+            if document["repository"] != origin_match.group(1):
+                raise ObservationError("Untracked scaffold cannot replace committed governance")
+    policy_path = root / DOCS_POLICY_PATH
+    if (
+        any(part.is_symlink() for part in (policy_path, policy_path.parent))
+        or not policy_path.is_file()
+        or policy_path.read_bytes() != committed_bytes
+        or git(root, "diff", "--cached", "--", DOCS_POLICY_PATH) != ""
+    ):
+        raise ObservationError("Committed documentation policy changed during bootstrap")
 
 
 def bootstrap_scaffold_at_head(root, head):
@@ -389,12 +489,28 @@ def bootstrap_scaffold_at_head(root, head):
     paths = set(git(root, "ls-tree", "-r", "--name-only", "-z", head,
                     "--", ".governance").split("\0")) - {""}
     if ".governance/manifest.json" not in paths:
+        if paths == {DOCS_POLICY_PATH}:
+            _verify_committed_docs_policy(root, head)
+            return
         if paths:
             raise ObservationError("Untracked scaffold cannot replace committed governance")
         return
-    original = json.loads(git(root, "show", f"{head}:.governance/manifest.json"))
+    try:
+        original = json.loads(
+            git(root, "show", f"{head}:.governance/manifest.json"),
+            object_pairs_hook=_unique_json_pairs,
+        )
+    except ValueError as error:
+        raise ObservationError("Bootstrap requires an exact legacy scaffold") from error
     standard = original.get("standard", {}) if isinstance(original, dict) else {}
-    if (not isinstance(original, dict) or set(original) != {"schema", "standard"}
+    allowed_keys = {"schema", "standard"}
+    if (
+        isinstance(original, dict)
+        and set(original) == {"schema", "standard", "ticket"}
+        and _is_valid_legacy_ticket_carrier(original.get("ticket"))
+    ):
+        allowed_keys = {"schema", "standard", "ticket"}
+    if (not isinstance(original, dict) or set(original) != allowed_keys
             or original.get("schema") != "wellmanifest.manifest/v1"
             or not isinstance(standard, dict) or set(standard) != {"id", "version"}
             or standard.get("id") not in WELLMAN_SCAFFOLD_PROFILES
@@ -736,6 +852,32 @@ def verify_bootstrap_files(root, files, managed):
             raise ObservationError("Bootstrap payload changed or is not installed")
 
 
+def bootstrap_prior_reservation(root, head, common):
+    """Admit no counter, or one that the committed ticket carriers already cover.
+
+    A native allocation always reserves an ID above every committed carrier.
+    A counter at or below the highest carrier at HEAD is therefore older than
+    this adoption, and the allocator still reserves above both. Any higher,
+    malformed or linked counter keeps the first-allocation refusal.
+    """
+    path = Path(common) / "new-project-ticket-high-water"
+    if not path.exists() and not path.is_symlink():
+        return None
+    if path.is_symlink() or not path.is_file():
+        raise ObservationError("Bootstrap ticket counter is not a regular file")
+    raw = path.read_bytes()
+    if not re.fullmatch(rb"[0-9]{1,18}\n?", raw):
+        raise ObservationError("Bootstrap ticket counter is not a decimal ticket number")
+    names = git(root, "ls-tree", "-r", "--name-only", "-z", head, "--", "project").split("\0")
+    carriers = [int(match.group(1)) for name in names
+                if (match := re.match(r"project/ticket-([0-9]{3,})/", name))]
+    if int(raw) > max(carriers, default=-1):
+        raise ObservationError(
+            "Bootstrap acknowledgement is first-allocation only: the clone's ticket counter "
+            "is above every ticket committed at HEAD")
+    return raw
+
+
 def bootstrap_owned_paths(root, manifest, expected_digest):
     """A first allocator may acknowledge only exact installer-owned bytes.
 
@@ -752,9 +894,7 @@ def bootstrap_owned_paths(root, manifest, expected_digest):
     head = git(root, "rev-parse", "HEAD").strip()
     common = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
     validate_bootstrap_receipt(root, receipt, head, common)
-    high_water = Path(common) / "new-project-ticket-high-water"
-    if high_water.exists() or high_water.is_symlink():
-        raise ObservationError("Bootstrap acknowledgement is first-allocation only")
+    reservation = bootstrap_prior_reservation(root, head, common)
     historical_refs = bootstrap_historical_refs(root, head)
     preserved_noncanonical = receipt.get("preservedNoncanonicalWorktrees")
     preserved_worktrees = bootstrap_preserved_worktrees(
@@ -771,7 +911,7 @@ def bootstrap_owned_paths(root, manifest, expected_digest):
             or bootstrap_preserved_worktrees(
                 root, head, preserved_noncanonical=preserved_noncanonical,
             ) != preserved_worktrees
-            or high_water.exists() or high_water.is_symlink()):
+            or bootstrap_prior_reservation(root, head, common) != reservation):
         raise ObservationError("Bootstrap allocation state changed during observation")
     _, final_digest, final_dirty = dirty_observation(root)
     if final_digest != expected_digest or final_dirty != dirty:
@@ -2423,6 +2563,32 @@ def refresh_autonomy_board(root):
           file=sys.stderr)
 
 
+def known_causes(root):
+    """Return the causes of errors to fix before new work; print the weaker ones as warnings.
+
+    The evidence comes from the optional host tool `benefit` (PyPI, 0.2.0 or newer).
+    Without a tool, or without an answer it can trust, nothing blocks.
+    """
+    tool = shutil.which("benefit")
+    if not tool:
+        return []
+    try:
+        done = subprocess.run([tool, "--json", "check", str(Path(root).resolve())], capture_output=True,
+                              text=True, timeout=KNOWN_CAUSES_SECONDS, check=False, stdin=subprocess.DEVNULL)
+        report = json.loads(done.stdout)
+        if report["schema"] != "semcod.benefit/check/v1" or type(report["blocked"]) is not bool:
+            return []
+        found = [(item["level"], f"{item['message']} -> {item['fix']}") for item in report["findings"]]
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return []
+    weaker = [text for level, text in found if level != "must"]
+    for text in weaker[:KNOWN_CAUSES_SHOWN]:
+        print(f"benefit warning: {text}", file=sys.stderr)
+    if len(weaker) > KNOWN_CAUSES_SHOWN:
+        print(f"benefit warning: {len(weaker) - KNOWN_CAUSES_SHOWN} more; run `benefit check`", file=sys.stderr)
+    return [text for level, text in found if level == "must"] if report["blocked"] else []
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
@@ -2504,6 +2670,17 @@ def main(argv=None):
         return 3
     if args.allocation_check and payload["route"] != "NEW_TICKET_CANDIDATE":
         payload["diagnostic"] = CODE
+    elif args.allocation_check:
+        causes = known_causes(args.root)
+        accepted = os.environ.get(ACCEPT_KNOWN_CAUSES, "").strip()
+        if causes and not accepted:
+            print(json.dumps({"schema": SCHEMA, "readOnly": True, "grantsAuthority": False,
+                              "createsWorktree": False, "route": "RECONCILE", "diagnostic": CODE,
+                              "reason": "Fix known causes of errors before new work: " + "; ".join(causes)
+                                        + f". To start this work first, set {ACCEPT_KNOWN_CAUSES} to the reason."}))
+            return 3
+        if causes:
+            print(f"known causes of errors accepted ({accepted}): " + "; ".join(causes), file=sys.stderr)
     refresh_autonomy_board(args.root)
     print(json.dumps(payload, sort_keys=True, ensure_ascii=True))
     return 3 if payload["diagnostic"] else 0
