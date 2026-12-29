@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-112",
+  "summary": "publish versioned criterion evidence PR-113.json for gv-01 and r62-readback.json for adopt-04",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-112/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/PR-113.json",
+    "docs/evidence/r62-readback.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "a44f65df6095a1e608e57d7a3272ba9dceefeb45",
+    "targetBranch": "main",
+    "outcome": "Publish versioned criterion evidence docs/evidence/PR-113.json (gv-01, PR #113) and docs/evidence/r62-readback.json (adopt-04, PR #118) using wellmanifest.urg/criterion-evidence-record/v1alpha1 pinned to independently reviewed merge_commit fixture SHA-256 digests, preserving acceptance_granted=false and production_gate=HOLD. Unreviewed PR #114 (gv-02, reviews=[]) is intentionally excluded.",
+    "nonGoals": [
+      "Do not bind unreviewed PR #114 (gv-02)",
+      "Do not modify source code, tests, or grant acceptance_granted / execution authority"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Follow the standard wellmanifest.urg/criterion-evidence-record/v1alpha1 schema pinned to independently reviewed merged PR fixture blob digests.",
+      "components": [
+        {
+          "name": "gitev-criterion-evidence",
+          "paths": [
+            "docs/evidence/PR-113.json",
+            "docs/evidence/r62-readback.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=semcod/gitev pytest -q semcod/gitev/tests/test_pinned_snapshot.py semcod/gitev/tests/test_code_dsl_targets.py",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "docs/evidence/PR-113.json"
+      }
+    ]
+  }
+}
