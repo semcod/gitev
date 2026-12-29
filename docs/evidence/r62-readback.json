@@ -1,0 +1,31 @@
+{
+  "schema": "wellmanifest.urg/criterion-evidence-record/v1alpha1",
+  "task_ref": "semcod/gitev/adopt-04",
+  "repository": "semcod/gitev",
+  "pr_number": 118,
+  "pr_url": "https://github.com/semcod/gitev/pull/118",
+  "head_sha": "d3a09c40d8be6dc43c62dffb96d83da5842130d6",
+  "merge_commit": "88d12df03ec4a8fae50f01889a82b44da16fa40f",
+  "review_id": "PRR_kwDOWTpisM8AAAABg9ldAw",
+  "fixture_files": {
+    "semcod/gitev/CODE-DSL-TARGETS.md": "542b88d122c8eb2f5349b130f614c5cfe0f63388e2b7358c424a36d789e4239e",
+    "semcod/gitev/gitev/code_dsl_targets.py": "f2f098901022b3a3a953ee5099c41c541c76d5990ca303c07e8ab0d9a5230993",
+    "semcod/gitev/tests/test_code_dsl_targets.py": "480e264e4d311dc619f30149bf0bafb3b4866784dd6a1166d851acb474e56b70"
+  },
+  "evidence_records": [
+    {
+      "criterion_id": "semcod/gitev/adopt-04#primary:0bce17f95abcc2cb",
+      "criterion_version": 1,
+      "criterion_sha256": "0bce17f95abcc2cbae95c8e1ca4f2ff8a961c99323152d6fc311b1e5f27dcae6",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/semcod/gitev/pull/118@88d12df03ec4a8fae50f01889a82b44da16fa40f",
+      "observed_at": "2026-12-25T11:26:39Z",
+      "review_id": "PRR_kwDOWTpisM8AAAABg9ldAw",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    }
+  ]
+}
