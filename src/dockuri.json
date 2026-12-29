@@ -1,0 +1,177 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "semcod-gitev",
+  "version": "1.0.0",
+  "repository": "https://github.com/semcod/gitev",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "digest_gitev_json_strict",
+      "uri": "proc://semcod-gitev/digest-json-strict/v1",
+      "description": "Compute the canonical SHA-256 hex digest for a JSON-serializable value, rejecting NaN and Infinity.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "semcod/gitev/gitev/fingerprints.py:digest_json_strict",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "description": "JSON-serializable value (NaN/Infinity rejected) to canonicalize and digest."
+          }
+        }
+      }
+    },
+    {
+      "id": "digest_gitev_json_compact",
+      "uri": "proc://semcod-gitev/digest-json-compact/v1",
+      "description": "Compute the compact canonical SHA-256 hex digest for a JSON-serializable value.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "semcod/gitev/gitev/fingerprints.py:digest_json_compact",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "description": "JSON-serializable value to canonicalize in compact form and digest."
+          }
+        }
+      }
+    },
+    {
+      "id": "normalize_gitev_convergence_graph",
+      "uri": "proc://semcod-gitev/normalize-convergence-graph/v1",
+      "description": "Normalize a grapholog.graph.v1 document into symbol ownership mappings and directed call/import edges.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "semcod/gitev/gitev/convergence.py:normalize",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "graph"
+        ],
+        "properties": {
+          "graph": {
+            "type": "object",
+            "description": "Graph document conforming to grapholog.graph.v1."
+          },
+          "aliases": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional symbol identity alias mapping."
+          }
+        }
+      }
+    },
+    {
+      "id": "compare_gitev_convergence",
+      "uri": "proc://semcod-gitev/compare-convergence/v1",
+      "description": "Compare baseline and candidate architecture graphs against an expected graph without granting execution authority.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "semcod/gitev/gitev/convergence.py:compare",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseline",
+          "candidate",
+          "expected"
+        ],
+        "properties": {
+          "baseline": {
+            "type": "object",
+            "description": "Baseline grapholog.graph.v1 graph."
+          },
+          "candidate": {
+            "type": "object",
+            "description": "Candidate grapholog.graph.v1 graph."
+          },
+          "expected": {
+            "type": "object",
+            "description": "Expected target grapholog.graph.v1 graph."
+          },
+          "aliases": {
+            "type": "object",
+            "description": "Optional per-graph alias mappings keyed by baseline, candidate, and expected."
+          }
+        }
+      }
+    },
+    {
+      "id": "select_gitev_strategy_candidate",
+      "uri": "proc://semcod-gitev/select-strategy-candidate/v1",
+      "description": "Rank eligible strategy benchmark rows purely from recorded metrics without authorizing execution or publication.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "semcod/gitev/gitev/candidate_selection.py:select",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report"
+        ],
+        "properties": {
+          "report": {
+            "type": "object",
+            "description": "Strategy benchmark report with validation contract, rows, and worktree states."
+          }
+        }
+      }
+    },
+    {
+      "id": "project_gitev_architecture_decisions",
+      "uri": "proc://semcod-gitev/project-architecture-decisions/v1",
+      "description": "Project Pareto architecture candidates within explicit scopes into a bounded advisory decision packet.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "semcod/gitev/gitev/architecture_decision.py:project",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report",
+          "revision",
+          "scopes"
+        ],
+        "properties": {
+          "report": {
+            "type": "object",
+            "description": "Architecture report containing pareto algorithm names and variants."
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "description": "64-character lowercase hexadecimal revision digest."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Allowed repository scope URIs."
+          }
+        }
+      }
+    }
+  ]
+}
