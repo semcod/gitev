@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import sys
 import unittest
 from collections.abc import Callable
@@ -50,6 +51,40 @@ def _resolve_runtime_ref(runtime_ref: str) -> Callable[..., Any]:
         msg = f"Runtime ref is not callable: {runtime_ref}"
         raise TypeError(msg)
     return target  # type: ignore[no-any-return]
+
+
+def _assert_schema_closed(schema: Any) -> None:
+    if not isinstance(schema, dict) or not schema:
+        raise AssertionError("outputSchema must be a non-empty dict")
+    for kw in ("anyOf", "oneOf"):
+        branches = schema.get(kw)
+        if isinstance(branches, list) and branches:
+            for branch in branches:
+                _assert_schema_closed(branch)
+            return
+    schema_type = schema.get("type")
+    if not (schema_type or "const" in schema or "enum" in schema):
+        raise AssertionError(f"outputSchema missing type/const/enum: {schema!r}")
+    if schema_type == "object":
+        additional = schema.get("additionalProperties")
+        props = schema.get("properties")
+        if additional is False:
+            if not isinstance(props, dict) or not props:
+                raise AssertionError(f"Closed object schema needs properties: {schema!r}")
+            for prop_schema in props.values():
+                _assert_schema_closed(prop_schema)
+        elif isinstance(additional, dict) and additional:
+            _assert_schema_closed(additional)
+            if isinstance(props, dict):
+                for prop_schema in props.values():
+                    _assert_schema_closed(prop_schema)
+        else:
+            raise AssertionError(f"Open object schema rejected: {schema!r}")
+    elif schema_type == "array":
+        items = schema.get("items")
+        if not isinstance(items, dict) or not items:
+            raise AssertionError(f"Open array schema rejected: {schema!r}")
+        _assert_schema_closed(items)
 
 
 class TestDockuriManifest(unittest.TestCase):
@@ -107,18 +142,23 @@ class TestDockuriManifest(unittest.TestCase):
             self.assertIs(input_schema["additionalProperties"], False)
             self.assertIsInstance(input_schema["properties"], dict)
 
+            _assert_schema_closed(op.get("outputSchema"))
+
     def test_runtime_refs_resolve_and_invoke_all_six_operations(self) -> None:
         manifest = _load_manifest()
         by_id: dict[str, Callable[..., Any]] = {}
+        schemas_by_id: dict[str, dict[str, Any]] = {}
         for op in manifest["operations"]:
             by_id[op["id"]] = _resolve_runtime_ref(op["runtimeRef"])
+            schemas_by_id[op["id"]] = op["outputSchema"]
 
         digest_strict = by_id["digest_gitev_json_strict"]
         digest_a = digest_strict({"b": 2, "a": 1})
         digest_b = digest_strict({"a": 1, "b": 2})
         self.assertEqual(digest_a, digest_b)
-        self.assertEqual(len(digest_a), 64)
-        self.assertTrue(all(ch in "0123456789abcdef" for ch in digest_a))
+        self.assertIsNotNone(
+            re.fullmatch(schemas_by_id["digest_gitev_json_strict"]["pattern"], digest_a)
+        )
         with self.assertRaises(ValueError):
             digest_strict({"bad": float("nan")})
 
@@ -177,6 +217,10 @@ class TestDockuriManifest(unittest.TestCase):
 
         compare_convergence = by_id["compare_gitev_convergence"]
         cmp_res = compare_convergence(g_base, g_exp, g_exp)
+        cmp_schema = schemas_by_id["compare_gitev_convergence"]
+        self.assertEqual(set(cmp_res.keys()), set(cmp_schema["properties"].keys()))
+        self.assertEqual(set(cmp_res["metrics"].keys()), {"baseline", "candidate", "expected"})
+        self.assertIn(cmp_res["direction"], cmp_schema["properties"]["direction"]["enum"])
         self.assertEqual(cmp_res["direction"], "improved")
         self.assertIs(cmp_res["execution_authorized"], False)
         self.assertIs(cmp_res["behavioral_verified"], False)
@@ -208,6 +252,9 @@ class TestDockuriManifest(unittest.TestCase):
                 "worktrees": worktrees,
             }
         )
+        sel_schema = schemas_by_id["select_gitev_strategy_candidate"]
+        self.assertEqual(set(sel.keys()), set(sel_schema["properties"].keys()))
+        self.assertIn(sel["status"], sel_schema["properties"]["status"]["enum"])
         self.assertEqual(sel["status"], "experimental_candidate")
         self.assertEqual(sel["winner"], "deterministic")
         self.assertIs(sel["execution_authorized"], False)
@@ -235,7 +282,13 @@ class TestDockuriManifest(unittest.TestCase):
             "0" * 64,
             ["scope://github.com/org/a"],
         )
+        proj_schema = schemas_by_id["project_gitev_architecture_decisions"]
+        self.assertEqual(set(proj.keys()), set(proj_schema["properties"].keys()))
         self.assertEqual(len(proj["candidates"]), 1)
+        self.assertEqual(
+            set(proj["candidates"][0].keys()),
+            set(proj_schema["properties"]["candidates"]["items"]["properties"].keys()),
+        )
         self.assertEqual(proj["options"], ["0", "MORE_EVIDENCE", "STOP"])
         self.assertEqual(proj["scopes"], ["scope://github.com/org/a"])
 

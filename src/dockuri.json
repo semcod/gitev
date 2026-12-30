@@ -25,6 +25,10 @@
             "description": "JSON-serializable value (NaN/Infinity rejected) to canonicalize and digest."
           }
         }
+      },
+      "outputSchema": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
       }
     },
     {
@@ -46,6 +50,10 @@
             "description": "JSON-serializable value to canonicalize in compact form and digest."
           }
         }
+      },
+      "outputSchema": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
       }
     },
     {
@@ -74,6 +82,34 @@
             },
             "description": "Optional symbol identity alias mapping."
           }
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -111,6 +147,278 @@
             "description": "Optional per-graph alias mappings keyed by baseline, candidate, and expected."
           }
         }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metrics",
+          "distance_before",
+          "distance_after",
+          "improvement",
+          "direction",
+          "missing_symbols",
+          "added_symbols",
+          "behavioral_verified",
+          "freshness_verified",
+          "execution_authorized"
+        ],
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "baseline",
+              "candidate",
+              "expected"
+            ],
+            "properties": {
+              "baseline": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "symbols",
+                  "repositories",
+                  "edges",
+                  "cross_edges",
+                  "cross_ratio",
+                  "cyclic_repository_groups"
+                ],
+                "properties": {
+                  "symbols": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "repositories": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "edges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cross_edges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cross_ratio": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cyclic_repository_groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "candidate": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "symbols",
+                  "repositories",
+                  "edges",
+                  "cross_edges",
+                  "cross_ratio",
+                  "cyclic_repository_groups"
+                ],
+                "properties": {
+                  "symbols": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "repositories": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "edges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cross_edges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cross_ratio": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cyclic_repository_groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "symbols",
+                  "repositories",
+                  "edges",
+                  "cross_edges",
+                  "cross_ratio",
+                  "cyclic_repository_groups"
+                ],
+                "properties": {
+                  "symbols": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "repositories": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "edges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cross_edges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cross_ratio": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cyclic_repository_groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "distance_before": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "placement_mismatches",
+              "edge_mismatches"
+            ],
+            "properties": {
+              "placement_mismatches": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "edge_mismatches": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "distance_after": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "placement_mismatches",
+              "edge_mismatches"
+            ],
+            "properties": {
+              "placement_mismatches": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "edge_mismatches": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "improvement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "placement_mismatches",
+              "edge_mismatches"
+            ],
+            "properties": {
+              "placement_mismatches": {
+                "type": "integer"
+              },
+              "edge_mismatches": {
+                "type": "integer"
+              }
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "improved",
+              "regressed",
+              "unchanged",
+              "mixed"
+            ]
+          },
+          "missing_symbols": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "added_symbols": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "behavioral_verified": {
+            "type": "boolean",
+            "const": false
+          },
+          "freshness_verified": {
+            "type": "boolean",
+            "const": false
+          },
+          "execution_authorized": {
+            "type": "boolean",
+            "const": false
+          }
+        }
       }
     },
     {
@@ -131,6 +439,106 @@
           "report": {
             "type": "object",
             "description": "Strategy benchmark report with validation contract, rows, and worktree states."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "winner",
+          "ranking",
+          "excluded",
+          "ranking_policy",
+          "behavioral_verified",
+          "execution_authorized",
+          "publication_authorized"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "experimental_candidate",
+              "no_candidate"
+            ]
+          },
+          "winner": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ranking": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "strategy",
+                "calls",
+                "tokens",
+                "seconds"
+              ],
+              "properties": {
+                "strategy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "calls": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "seconds": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "strategy",
+                "reason"
+              ],
+              "properties": {
+                "strategy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "ranking_policy": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "behavioral_verified": {
+            "type": "boolean",
+            "const": false
+          },
+          "execution_authorized": {
+            "type": "boolean",
+            "const": false
+          },
+          "publication_authorized": {
+            "type": "boolean",
+            "const": false
           }
         }
       }
@@ -169,6 +577,110 @@
               "minLength": 1
             },
             "description": "Allowed repository scope URIs."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report_sha256",
+          "revision",
+          "scopes",
+          "candidates",
+          "options",
+          "toon",
+          "gbnf"
+        ],
+        "properties": {
+          "report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "entities",
+                "metrics",
+                "algorithms",
+                "choice"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "entities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "metrics": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "internal_edges",
+                    "incoming_edges",
+                    "outgoing_edges"
+                  ],
+                  "properties": {
+                    "internal_edges": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "incoming_edges": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "outgoing_edges": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "algorithms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "choice": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "toon": {
+            "type": "string"
+          },
+          "gbnf": {
+            "type": "string"
           }
         }
       }
